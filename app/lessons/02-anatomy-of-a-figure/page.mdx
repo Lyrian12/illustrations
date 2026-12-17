@@ -1,0 +1,122 @@
+import { LessonHeader, LessonFooter } from "@/components/lesson/LessonNav";
+import PaywallFigure from "@/components/figures/PaywallFigure";
+import HaloDemo from "@/components/figures/HaloDemo";
+
+export const metadata = { title: "Anatomy of a figure" };
+
+<LessonHeader slug="02-anatomy-of-a-figure" />
+
+# Anatomy of a figure
+
+Before drawing anything, build the frame every figure sits in. It's deliberately plain:
+no card, no background, no radius. Just two hairlines and a title.
+
+```text
+┌ figure.chart ────────────────────────────────────────────┐  margin 32 0 · border-bottom 1px
+│ .head   "Figure 2  Paywall and Free"                     │  min-height 40 · border-bottom 1px
+├──────────────────────────────────────────────────────────┤
+│ .panel  (margin-inline −8, padding 24 8 20, overflow-x)  │
+│   .canvas (padding 16 4 12, flex column, gap 4)          │
+│     <svg viewBox="…" width="100%">                       │
+│     .labels  (optional HTML captions)                    │
+└──────────────────────────────────────────────────────────┘
+```
+
+The component is `components/figures/Figure.tsx`. Its styles are in
+`components/figures/figure.module.css`.
+
+```tsx
+<figure className={s.chart} data-chart aria-label={label}>
+  <div className={s.head}><span className={s.title}>{title}</span></div>
+  <div className={s.panel}>{children}</div>
+</figure>
+```
+
+## 1. Automatic numbering
+
+Each figure increments a CSS counter, and the title prints it with `::before`. You never
+type "Figure 3". The lesson layout resets the counter, so numbering starts at 1 on every page.
+
+```css
+.prose { counter-reset: figure; }
+.chart { counter-increment: figure; }
+.title::before { content: "Figure " counter(figure); margin-right: 8px; color: var(--text-tertiary); }
+```
+
+## 2. The viewBox is your drawing grid
+
+The SVG has `width: 100%` and `height: auto`. Coordinates live in the **viewBox**, not in
+pixels. A viewBox of `0 6 480 122` means: the visible area starts at (0, 6) and is 480
+units wide and 122 tall. The drawing scales with the column, and every number you write
+stays a simple, readable integer.
+
+Here's the paywall figure's viewBox with the grid shown. The blue dashed rectangle is the
+edge of the viewBox, and grid lines are every 24 units:
+
+<PaywallFigure step={1} />
+
+Two habits that keep figures clean:
+
+- **Work on a coarse grid.** Positions are multiples of 4 or 8. Content starts at
+  x = 24 and ends 24 before the edge (456).
+- **Crop the viewBox to the content.** The `6` in `0 6 480 122` trims empty space above the
+  first label. The parts of the drawing still line up because only the visible window moved.
+
+## 3. Never smaller than readable
+
+A drawing that scales down also scales its text down. The fix is a minimum width
+calculated from the viewBox:
+
+```css
+.svg {
+  --canvas: 480;      /* viewBox width            */
+  --label-size: 10;   /* font-size inside the SVG */
+  min-width: calc(var(--canvas) * 11px / var(--label-size));   /* = 528px */
+}
+.panel { overflow: auto hidden; margin-inline: -8px; padding-inline: 8px; }
+```
+
+At 528px wide, one viewBox unit is 1.1px, so a 10-unit label renders at 11px. Below that
+width, the `.panel` **scrolls sideways** instead of shrinking the text. Narrow the window to
+see it. The negative margin gives dots and text halos 8px to spill past the column without
+being clipped.
+
+## 4. Text halos
+
+Labels often sit on top of guide lines. Instead of masks or a background rectangle, every
+label gets a thick stroke in the **page background colour**, painted *under* the fill:
+
+```css
+.text {
+  fill: var(--text-tertiary);
+  stroke: var(--figure-surface);   /* = page background */
+  stroke-width: 8px;
+  stroke-linejoin: round;
+  paint-order: stroke;             /* stroke first, fill on top */
+}
+```
+
+<HaloDemo />
+
+## 5. Tokens, not colours
+
+The figures never use a hex value. Everything comes from a 12-step gray ramp that flips in
+dark mode (see `app/globals.css`):
+
+| Role | Token | Used for |
+|---|---|---|
+| ink | `color-mix(in oklab, var(--gray-12) 35%, var(--gray-11))` | dots, solid lines |
+| support | `var(--gray-9)` | dashed guides, outlines, leaders |
+| tertiary | `var(--text-tertiary)` | labels |
+| surface | `var(--background-primary)` | text halos |
+| accent | `var(--blue)` | one highlighted thing, at most |
+
+Switch your system to dark mode and every figure follows.
+
+## 6. Accessibility
+
+The SVG is decoration for sighted readers. The idea itself goes in one sentence on the
+figure: `aria-label="Behind the wall, one in four gets through."`. The `<svg>` and the
+caption row get `aria-hidden="true"`.
+
+<LessonFooter slug="02-anatomy-of-a-figure" />

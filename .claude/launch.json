@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "illustrations", "runtimeExecutable": "/home/lyrian22/.bun/bin/bun", "runtimeArgs": ["run", "dev", "--port", "3100"], "port": 3100 }
+  ]
+}

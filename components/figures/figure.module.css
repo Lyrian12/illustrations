@@ -1,0 +1,220 @@
+/*
+ * Every style and keyframe the figures use. Lessons 02–05 walk through it.
+ * Class names match the reference site's roles: guide, line, dot, plate, chip, ink, focus…
+ */
+
+/* ─── Frame (lesson 02) ─────────────────────────────────────────────── */
+.chart {
+  --figure-accent: var(--blue);
+  --figure-line: var(--gray-9);
+  --figure-plate: color-mix(in oklab, var(--gray-1) 82%, transparent);
+  --figure-surface: var(--background-primary);
+
+  counter-increment: figure;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 32px 0;
+  border-bottom: 1px solid var(--border-secondary);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 40px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-secondary);
+}
+
+.title { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--text-primary); }
+.title::before {
+  content: "Figure " counter(figure);
+  margin-right: 8px;
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+.panel {
+  min-width: 0;
+  margin-inline: -8px;
+  padding: 24px 8px 20px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-secondary) transparent;
+}
+
+/* ─── Canvas ────────────────────────────────────────────────────────── */
+.canvas,
+.svg {
+  --ink: color-mix(in oklab, var(--gray-12) 35%, var(--gray-11));
+  --support: var(--gray-9);
+  --canvas: 480;
+  --label-size: 10;
+}
+
+.canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: calc(var(--canvas) * 11px / var(--label-size));
+  padding: 16px 4px 12px;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  min-width: calc(var(--canvas) * 11px / var(--label-size));
+  height: auto;
+  overflow: visible;
+}
+
+.guide { stroke: var(--support); stroke-width: 1px; stroke-dasharray: 2 4; }
+.line { fill: none; stroke: var(--ink); stroke-width: 1.25px; stroke-linecap: round; stroke-linejoin: round; }
+.dot { fill: var(--ink); }
+
+.text {
+  font-size: 10px;
+  font-weight: 450;
+  letter-spacing: 0;
+  text-wrap: nowrap;
+  fill: var(--text-tertiary);
+  stroke: var(--figure-surface);
+  stroke-width: 8px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.labels { display: flex; justify-content: space-between; padding: 0 5%; }
+.labels span { font-size: 12px; line-height: 20px; color: var(--text-tertiary); }
+
+/* ─── Teaching overlays (only used in step-by-step demos) ───────────── */
+.grid { stroke: color-mix(in oklab, var(--blue) 22%, transparent); stroke-width: 0.5px; }
+.gridText { font-size: 7px; fill: color-mix(in oklab, var(--blue) 70%, var(--gray-9)); font-variant-numeric: tabular-nums; }
+.viewport { fill: none; stroke: var(--blue); stroke-width: 0.75px; stroke-dasharray: 3 3; }
+.control { fill: none; stroke: var(--blue); stroke-width: 0.75px; stroke-dasharray: 2 2; }
+.controlDot { fill: var(--blue); }
+.nohalo { stroke: none; }
+
+/* ─── Motion (lessons 03–04) ────────────────────────────────────────── */
+.moving { display: none; }
+.still { display: inline; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .moving { display: inline; }
+  .still { display: none; }
+
+  .flow { animation: flow 8s linear infinite; }
+  .blocked { animation: blocked 8s linear infinite; }
+
+  .tree { animation: fade 6s ease infinite; }
+  .edge { stroke-dasharray: 1; animation-duration: 6s; animation-iteration-count: infinite; }
+  .node { transform-box: fill-box; transform-origin: 50% 50%; animation-duration: 6s; animation-iteration-count: infinite; }
+  .edge.a { animation-name: draw-a; }
+  .edge.b { animation-name: draw-b; }
+  .edge.c { animation-name: draw-c; }
+  .edge.d { animation-name: draw-d; }
+  .node.a { animation-name: pop-a; }
+  .node.b { animation-name: pop-b; }
+  .node.c { animation-name: pop-c; }
+  .node.d { animation-name: pop-d; }
+}
+
+@keyframes flow {
+  0% { opacity: 0; transform: translate(0); }
+  6%, 94% { opacity: 1; }
+  100% { opacity: 0; transform: translate(432px); }
+}
+
+@keyframes blocked {
+  0% { opacity: 0; transform: translate(0); }
+  6% { opacity: 1; }
+  47% { opacity: 1; transform: translate(204px); }
+  62%, 100% { opacity: 0; transform: translate(204px); }
+}
+
+@keyframes fade {
+  0%, 84% { opacity: 1; }
+  94%, 100% { opacity: 0; }
+}
+
+@keyframes draw-a {
+  0% { opacity: 0; stroke-dashoffset: 1; animation-timing-function: step-end; }
+  4% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+  14%, 100% { opacity: 1; stroke-dashoffset: 0; }
+}
+@keyframes draw-b {
+  0% { opacity: 0; stroke-dashoffset: 1; animation-timing-function: step-end; }
+  15% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+  25%, 100% { opacity: 1; stroke-dashoffset: 0; }
+}
+@keyframes draw-c {
+  0% { opacity: 0; stroke-dashoffset: 1; animation-timing-function: step-end; }
+  26% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+  36%, 100% { opacity: 1; stroke-dashoffset: 0; }
+}
+@keyframes draw-d {
+  0% { opacity: 0; stroke-dashoffset: 1; animation-timing-function: step-end; }
+  37% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+  47%, 100% { opacity: 1; stroke-dashoffset: 0; }
+}
+
+@keyframes pop-a {
+  0%, 12.5% { transform: scale(0); animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+  18%, 100% { transform: scale(1); }
+}
+@keyframes pop-b {
+  0%, 23.5% { transform: scale(0); animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+  29%, 100% { transform: scale(1); }
+}
+@keyframes pop-c {
+  0%, 34.5% { transform: scale(0); animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+  40%, 100% { transform: scale(1); }
+}
+@keyframes pop-d {
+  0%, 45.5% { transform: scale(0); animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+  51%, 100% { transform: scale(1); }
+}
+
+/* ─── Wallet States (lesson 05) ─────────────────────────────────────── */
+.walletSvg {
+  --canvas: 560;
+  --label-size: 11;
+  display: block;
+  width: 100%;
+  min-width: calc(var(--canvas) * 11px / var(--label-size));
+  height: auto;
+  overflow: visible;
+}
+
+.plate { fill: var(--figure-plate); stroke: var(--figure-line); stroke-width: 0.75px; stroke-linejoin: round; }
+.sheet {
+  fill: color-mix(in oklab, var(--gray-1) 40%, transparent);
+  stroke: var(--figure-line);
+  stroke-width: 0.75px;
+  stroke-linejoin: round;
+  stroke-dasharray: 2 3;
+}
+.chip { fill: color-mix(in oklab, var(--gray-12) 14%, transparent); stroke: var(--figure-line); stroke-width: 0.5px; }
+.ink { fill: color-mix(in oklab, var(--gray-12) 18%, transparent); }
+.focus { fill: color-mix(in oklab, var(--figure-accent) 22%, transparent); stroke: var(--figure-accent); stroke-width: 0.75px; }
+.leader { fill: none; stroke: var(--figure-line); stroke-width: 1px; }
+
+.name,
+.spec {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-wrap: nowrap;
+  stroke: var(--figure-surface);
+  stroke-width: 8px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.name { font-weight: 500; fill: var(--text-primary); }
+.spec { fill: var(--text-tertiary); }
