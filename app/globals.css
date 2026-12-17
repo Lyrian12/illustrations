@@ -11,6 +11,7 @@
   --gray-11: #4f4f4f;
   --gray-12: #080808;
   --blue: #41a4ff;
+  --red: #e5484d;
 
   --text-primary: var(--gray-12);
   --text-secondary: color-mix(in oklab, var(--gray-12) 80%, var(--gray-11));
@@ -30,6 +31,7 @@
     --gray-10: #7d7d7d;
     --gray-11: #bcbcbc;
     --gray-12: #ffffff;
+    --red: #ff6369;
   }
 }
 

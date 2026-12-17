@@ -9,20 +9,69 @@
       "year": 2017,
       "illustration": "A row of grid cells between two draggable endpoints, found by stepping evenly along the segment and snapping each point to a cell.",
       "category": "process",
-      "stack": ["SVG", "D3.js v4", "JavaScript", "CSS"],
-      "techniques": ["svg-grid", "d3-drag", "enter-exit-join", "diagram-class", "layers", "drag-handles"],
+      "stack": [
+        "SVG",
+        "D3.js v4",
+        "JavaScript",
+        "CSS"
+      ],
+      "techniques": [
+        "svg-grid",
+        "d3-drag",
+        "enter-exit-join",
+        "diagram-class",
+        "layers",
+        "drag-handles"
+      ],
       "steps": [
-        {"title": "Draw the grid as SVG rects", "detail": "Nested loops append 25×10 rects, each a 22px square with white fill and gray stroke. Sizes are hard-coded first; calculation is deferred until needed.", "inferred": false},
-        {"title": "Interpolate cells along the segment", "detail": "N is the larger of the x and y distances. For i from 0 to N, t = i/N; lerp x and y, round both, and color that cell.", "inferred": false},
-        {"title": "Drag endpoints with d3-drag", "detail": "Each endpoint is a red circle of 0.75-cell radius at its cell centre. On drag, pointer position ÷ cell size, floored, picks the cell.", "inferred": false},
-        {"title": "Separate algorithm from drawing", "detail": "A pure function returns the cells; a redraw function uses d3's enter/exit/merge pattern to add, reuse or remove rects after each drag.", "inferred": false},
-        {"title": "Wrap layers in a Diagram class", "detail": "A Diagram builds grid, track, interpolation and handle layers; each add() registers an update callback that update() runs.", "inferred": false},
-        {"title": "Polish visuals and hit areas", "detail": "The track gets wider and translucent; handles pair a small visible circle with a larger invisible one for grabbing; HSL colors and shadows mark interactive parts.", "inferred": false}
+        {
+          "title": "Draw the grid as SVG rects",
+          "detail": "Nested loops append 25×10 rects, each a 22px square with white fill and gray stroke. Sizes are hard-coded first; calculation is deferred until needed.",
+          "inferred": false
+        },
+        {
+          "title": "Interpolate cells along the segment",
+          "detail": "N is the larger of the x and y distances. For i from 0 to N, t = i/N; lerp x and y, round both, and color that cell.",
+          "inferred": false
+        },
+        {
+          "title": "Drag endpoints with d3-drag",
+          "detail": "Each endpoint is a red circle of 0.75-cell radius at its cell centre. On drag, pointer position ÷ cell size, floored, picks the cell.",
+          "inferred": false
+        },
+        {
+          "title": "Separate algorithm from drawing",
+          "detail": "A pure function returns the cells; a redraw function uses d3's enter/exit/merge pattern to add, reuse or remove rects after each drag.",
+          "inferred": false
+        },
+        {
+          "title": "Wrap layers in a Diagram class",
+          "detail": "A Diagram builds grid, track, interpolation and handle layers; each add() registers an update callback that update() runs.",
+          "inferred": false
+        },
+        {
+          "title": "Polish visuals and hit areas",
+          "detail": "The track gets wider and translucent; handles pair a small visible circle with a larger invisible one for grabbing; HSL colors and shadows mark interactive parts.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://www.redblobgames.com/making-of/line-drawing/"},
-        {"label": "Source code", "url": "https://github.com/redblobgames/making-of-line-drawing"},
-        {"label": "The tutorial being built", "url": "https://www.redblobgames.com/grids/line-drawing/"}
+        {
+          "label": "Article",
+          "url": "https://www.redblobgames.com/making-of/line-drawing/"
+        },
+        {
+          "label": "Full step-by-step lesson (this course)",
+          "url": "/lessons/10-line-on-a-grid"
+        },
+        {
+          "label": "Source code",
+          "url": "https://github.com/redblobgames/making-of-line-drawing"
+        },
+        {
+          "label": "The tutorial being built",
+          "url": "https://www.redblobgames.com/grids/line-drawing/"
+        }
       ]
     },
     {
@@ -32,20 +81,65 @@
       "year": 2022,
       "illustration": "Grid tiles colored by whether their centers fall inside a circle whose center and radius the reader can drag.",
       "category": "process",
-      "stack": ["Vue.js 2", "SVG", "JavaScript", "CSS"],
-      "techniques": ["v-for", "two-way-binding", "pointer-capture", "drag-handles", "reusable-component", "svg-markers"],
+      "stack": [
+        "Vue.js 2",
+        "SVG",
+        "JavaScript",
+        "CSS"
+      ],
+      "techniques": [
+        "v-for",
+        "two-way-binding",
+        "pointer-capture",
+        "drag-handles",
+        "reusable-component",
+        "svg-markers"
+      ],
       "steps": [
-        {"title": "Build one tile, then repeat it", "detail": "One SVG rect is written by hand, then Vue's v-for renders one per grid position, at column and row × 22.", "inferred": false},
-        {"title": "Port the distance test", "detail": "Each tile's distance to the center is compared to the radius; the color choice moves from the template into a CSS class.", "inferred": false},
-        {"title": "Bind sliders to Vue data", "detail": "Center and radius live in Vue data; range inputs bind both ways, so the diagram updates from either control.", "inferred": false},
-        {"title": "Drag with pointer events", "detail": "Pointer coordinates convert to SVG space and back to grid, rounded and clamped; pointer capture keeps the drag alive off the handle.", "inferred": false},
-        {"title": "Make a reusable handle component", "detail": "Position, color and size become props; the handle emits an update event, and a computed getter/setter converts grid ↔ diagram coordinates.", "inferred": false},
-        {"title": "Add a measured radius arrow", "detail": "A line with SVG marker arrowheads shows the radius with a label; the caption text is generated from the current radius.", "inferred": false}
+        {
+          "title": "Build one tile, then repeat it",
+          "detail": "One SVG rect is written by hand, then Vue's v-for renders one per grid position, at column and row × 22.",
+          "inferred": false
+        },
+        {
+          "title": "Port the distance test",
+          "detail": "Each tile's distance to the center is compared to the radius; the color choice moves from the template into a CSS class.",
+          "inferred": false
+        },
+        {
+          "title": "Bind sliders to Vue data",
+          "detail": "Center and radius live in Vue data; range inputs bind both ways, so the diagram updates from either control.",
+          "inferred": false
+        },
+        {
+          "title": "Drag with pointer events",
+          "detail": "Pointer coordinates convert to SVG space and back to grid, rounded and clamped; pointer capture keeps the drag alive off the handle.",
+          "inferred": false
+        },
+        {
+          "title": "Make a reusable handle component",
+          "detail": "Position, color and size become props; the handle emits an update event, and a computed getter/setter converts grid ↔ diagram coordinates.",
+          "inferred": false
+        },
+        {
+          "title": "Add a measured radius arrow",
+          "detail": "A line with SVG marker arrowheads shows the radius with a label; the caption text is generated from the current radius.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://www.redblobgames.com/making-of/circle-drawing/"},
-        {"label": "Source code (final)", "url": "https://github.com/redblobgames/making-of-circle-drawing/tree/main/21/"},
-        {"label": "Source code (sliders only)", "url": "https://github.com/redblobgames/making-of-circle-drawing/tree/main/no-draggable/"}
+        {
+          "label": "Article",
+          "url": "https://www.redblobgames.com/making-of/circle-drawing/"
+        },
+        {
+          "label": "Source code (final)",
+          "url": "https://github.com/redblobgames/making-of-circle-drawing/tree/main/21/"
+        },
+        {
+          "label": "Source code (sliders only)",
+          "url": "https://github.com/redblobgames/making-of-circle-drawing/tree/main/no-draggable/"
+        }
       ],
       "notes": "About 130 lines of JS with drag handles versus about 55 with sliders only."
     },
@@ -56,18 +150,52 @@
       "year": 2018,
       "illustration": "The five-stage controls → input → algorithm → output → visualization flow behind interactive diagrams, and why hand-wiring dependencies gets error-prone.",
       "category": "process",
-      "stack": ["D3.js", "Vue"],
-      "techniques": ["data-flow", "observer-pattern", "full-redraw", "dependency-tracking"],
+      "stack": [
+        "D3.js",
+        "Vue"
+      ],
+      "techniques": [
+        "data-flow",
+        "observer-pattern",
+        "full-redraw",
+        "dependency-tracking"
+      ],
       "steps": [
-        {"title": "Split each diagram into five stages", "detail": "Controls feed inputs, inputs feed an algorithm, which produces output that becomes the visualization. Only controls and visuals are seen.", "inferred": false},
-        {"title": "Start with full redraw", "detail": "Erase and redraw everything after any change. Simple, but some pages got too slow.", "inferred": false},
-        {"title": "Rerun only what's affected", "detail": "In the hexagon page, hover only recolors while orientation reshapes; tracking these dependencies by hand caused bugs.", "inferred": false},
-        {"title": "Use observers for shared state", "detail": "On the A* page diagrams register interest in the map and get notified; still manual, so he redrew everything anyway.", "inferred": false},
-        {"title": "Track dependencies automatically", "detail": "A reactive system (ObservableHQ, Vue) records what depends on what and updates only the affected parts.", "inferred": false}
+        {
+          "title": "Split each diagram into five stages",
+          "detail": "Controls feed inputs, inputs feed an algorithm, which produces output that becomes the visualization. Only controls and visuals are seen.",
+          "inferred": false
+        },
+        {
+          "title": "Start with full redraw",
+          "detail": "Erase and redraw everything after any change. Simple, but some pages got too slow.",
+          "inferred": false
+        },
+        {
+          "title": "Rerun only what's affected",
+          "detail": "In the hexagon page, hover only recolors while orientation reshapes; tracking these dependencies by hand caused bugs.",
+          "inferred": false
+        },
+        {
+          "title": "Use observers for shared state",
+          "detail": "On the A* page diagrams register interest in the map and get notified; still manual, so he redrew everything anyway.",
+          "inferred": false
+        },
+        {
+          "title": "Track dependencies automatically",
+          "detail": "A reactive system (ObservableHQ, Vue) records what depends on what and updates only the affected parts.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://www.redblobgames.com/making-of/diagram-structure/"},
-        {"label": "Related (notebooks)", "url": "https://observablehq.com/@redblobgames"}
+        {
+          "label": "Article",
+          "url": "https://www.redblobgames.com/making-of/diagram-structure/"
+        },
+        {
+          "label": "Related (notebooks)",
+          "url": "https://observablehq.com/@redblobgames"
+        }
       ]
     },
     {
@@ -77,15 +205,45 @@
       "year": 2019,
       "illustration": "A small visible drag handle with a larger invisible circle underneath, so the point is easy to grab while staying visually small.",
       "category": "ui-component",
-      "stack": ["SVG", "CSS", "JavaScript"],
-      "techniques": ["expanded-hit-area", "pointer-events", "drag-handles", "cursor-feedback"],
-      "steps": [
-        {"title": "Draw the visible handle", "detail": "A small circle at the point's position, styled as what the reader sees — but not the element that receives input.", "inferred": false},
-        {"title": "Add an invisible larger circle", "detail": "A bigger transparent circle at the same spot is the draggable element; dragging it updates the position the visible circle draws from.", "inferred": false},
-        {"title": "Pass pointer events through", "detail": "CSS gives the invisible circle pointer events and a grab cursor, and makes the visible one ignore pointer events.", "inferred": false},
-        {"title": "Handle cursor and canvas cases", "detail": "Hide the cursor or use a crosshair while dragging; on canvas, use nearest-object search or a Voronoi lookup instead.", "inferred": false}
+      "stack": [
+        "SVG",
+        "CSS",
+        "JavaScript"
       ],
-      "references": [{"label": "Article", "url": "https://www.redblobgames.com/making-of/little-things/"}]
+      "techniques": [
+        "expanded-hit-area",
+        "pointer-events",
+        "drag-handles",
+        "cursor-feedback"
+      ],
+      "steps": [
+        {
+          "title": "Draw the visible handle",
+          "detail": "A small circle at the point's position, styled as what the reader sees — but not the element that receives input.",
+          "inferred": false
+        },
+        {
+          "title": "Add an invisible larger circle",
+          "detail": "A bigger transparent circle at the same spot is the draggable element; dragging it updates the position the visible circle draws from.",
+          "inferred": false
+        },
+        {
+          "title": "Pass pointer events through",
+          "detail": "CSS gives the invisible circle pointer events and a grab cursor, and makes the visible one ignore pointer events.",
+          "inferred": false
+        },
+        {
+          "title": "Handle cursor and canvas cases",
+          "detail": "Hide the cursor or use a crosshair while dragging; on canvas, use nearest-object search or a Voronoi lookup instead.",
+          "inferred": false
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://www.redblobgames.com/making-of/little-things/"
+        }
+      ]
     },
     {
       "url": "https://www.redblobgames.com/making-of/diagram-design/",
@@ -94,16 +252,48 @@
       "year": 2022,
       "illustration": "Many variants of one hexagon width/height/radius diagram, teaching how to judge a diagram against the purpose it serves.",
       "category": "process",
-      "stack": ["SVG"],
-      "techniques": ["variant-iteration", "purpose-driven-design", "rotation-groups", "measure-lines"],
-      "steps": [
-        {"title": "Start with all radii", "detail": "The first variant draws every radius from the center to show none is special; later variants trim spokes to cut clutter.", "inferred": false},
-        {"title": "Trim to one radius per label", "detail": "One spoke per radius with its label beside it; also tries orthogonal lines, arrows, and faint instead of bold measure lines.", "inferred": false},
-        {"title": "Compare diameters", "detail": "Diameters side by side, plus an equilateral triangle relating the two radii; only one diameter serves the width/height goal.", "inferred": false},
-        {"title": "Judge against purpose", "detail": "Each variant is scored on whether it supports the width, height and spacing values the page needs, not on looks.", "inferred": false},
-        {"title": "Plan rotation groups", "detail": "Switching flat-top/pointy-top rotates grouped elements together; six groups were estimated for the final design.", "inferred": false}
+      "stack": [
+        "SVG"
       ],
-      "references": [{"label": "Article", "url": "https://www.redblobgames.com/making-of/diagram-design/"}]
+      "techniques": [
+        "variant-iteration",
+        "purpose-driven-design",
+        "rotation-groups",
+        "measure-lines"
+      ],
+      "steps": [
+        {
+          "title": "Start with all radii",
+          "detail": "The first variant draws every radius from the center to show none is special; later variants trim spokes to cut clutter.",
+          "inferred": false
+        },
+        {
+          "title": "Trim to one radius per label",
+          "detail": "One spoke per radius with its label beside it; also tries orthogonal lines, arrows, and faint instead of bold measure lines.",
+          "inferred": false
+        },
+        {
+          "title": "Compare diameters",
+          "detail": "Diameters side by side, plus an equilateral triangle relating the two radii; only one diameter serves the width/height goal.",
+          "inferred": false
+        },
+        {
+          "title": "Judge against purpose",
+          "detail": "Each variant is scored on whether it supports the width, height and spacing values the page needs, not on looks.",
+          "inferred": false
+        },
+        {
+          "title": "Plan rotation groups",
+          "detail": "Switching flat-top/pointy-top rotates grouped elements together; six groups were estimated for the final design.",
+          "inferred": false
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://www.redblobgames.com/making-of/diagram-design/"
+        }
+      ]
     },
     {
       "url": "https://www.redblobgames.com/pathfinding/a-star/making-of.html",
@@ -112,18 +302,54 @@
       "year": 2014,
       "illustration": "A map with walls and terrain, a draggable start and goal, and stacked layers that redraw the search and path.",
       "category": "process",
-      "stack": ["JavaScript", "D3.js", "SVG"],
-      "techniques": ["layers", "layer-specs", "redraw-all", "drag-handles", "shared-graph"],
+      "stack": [
+        "JavaScript",
+        "D3.js",
+        "SVG"
+      ],
+      "techniques": [
+        "layers",
+        "layer-specs",
+        "redraw-all",
+        "drag-handles",
+        "shared-graph"
+      ],
       "steps": [
-        {"title": "Set up graph and layout", "detail": "A 40×20 square grid wrapped in a layout object of size 15; the graph is all the search sees, the layout maps cells to drawing coordinates.", "inferred": false},
-        {"title": "Define search options", "detail": "Start cell, a mutable goal and a cost function adding a Manhattan heuristic; the mutable goal lets a dragged marker update the search.", "inferred": false},
-        {"title": "Compose a Diagram from layers", "detail": "A Diagram takes a container, graph, options, layout and a list of layers: base, editable map, path, and two draggable markers.", "inferred": false},
-        {"title": "Redraw everything on change", "detail": "Editing the map, moving a marker or a slider reruns the search and redraws all layers; a per-tile check skips unchanged tiles.", "inferred": false},
-        {"title": "Hand-wire shared data", "detail": "Side-by-side diagrams share map and markers through manual connections — not worth abstracting for about 20 diagrams.", "inferred": false}
+        {
+          "title": "Set up graph and layout",
+          "detail": "A 40×20 square grid wrapped in a layout object of size 15; the graph is all the search sees, the layout maps cells to drawing coordinates.",
+          "inferred": false
+        },
+        {
+          "title": "Define search options",
+          "detail": "Start cell, a mutable goal and a cost function adding a Manhattan heuristic; the mutable goal lets a dragged marker update the search.",
+          "inferred": false
+        },
+        {
+          "title": "Compose a Diagram from layers",
+          "detail": "A Diagram takes a container, graph, options, layout and a list of layers: base, editable map, path, and two draggable markers.",
+          "inferred": false
+        },
+        {
+          "title": "Redraw everything on change",
+          "detail": "Editing the map, moving a marker or a slider reruns the search and redraws all layers; a per-tile check skips unchanged tiles.",
+          "inferred": false
+        },
+        {
+          "title": "Hand-wire shared data",
+          "detail": "Side-by-side diagrams share map and markers through manual connections — not worth abstracting for about 20 diagrams.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://www.redblobgames.com/pathfinding/a-star/making-of.html"},
-        {"label": "Demo", "url": "https://www.redblobgames.com/pathfinding/a-star/introduction.html"}
+        {
+          "label": "Article",
+          "url": "https://www.redblobgames.com/pathfinding/a-star/making-of.html"
+        },
+        {
+          "label": "Demo",
+          "url": "https://www.redblobgames.com/pathfinding/a-star/introduction.html"
+        }
       ],
       "notes": "Describes the 2014 design, not the 2020 redesign."
     },
@@ -134,17 +360,48 @@
       "year": 2013,
       "illustration": "Interactive hex-grid diagrams for coordinates, neighbors and distances, all driven by one shared hex algorithm library.",
       "category": "explorable-essay",
-      "stack": ["JavaScript", "Vue.js", "XHTML templates"],
-      "techniques": ["code-generation", "shared-algorithm-library", "vue-templates", "preprocessing"],
+      "stack": [
+        "JavaScript",
+        "Vue.js",
+        "XHTML templates"
+      ],
+      "techniques": [
+        "code-generation",
+        "shared-algorithm-library",
+        "vue-templates",
+        "preprocessing"
+      ],
       "steps": [
-        {"title": "Core algorithms in one library", "detail": "lib.js holds the core hex algorithms, generated from the author's implementation guide.", "inferred": false},
-        {"title": "Extra algorithms separately", "detail": "hex-algorithms.js holds additional algorithms that the diagrams call.", "inferred": false},
-        {"title": "Wire diagrams with Vue", "detail": "diagrams.js and index.js hold the interactive code; Vue injects the diagrams into templates.", "inferred": false},
-        {"title": "Preprocess templates", "detail": "The page template is XHTML (index.bxml) run through a preprocessor to produce the published page.", "inferred": false}
+        {
+          "title": "Core algorithms in one library",
+          "detail": "lib.js holds the core hex algorithms, generated from the author's implementation guide.",
+          "inferred": false
+        },
+        {
+          "title": "Extra algorithms separately",
+          "detail": "hex-algorithms.js holds additional algorithms that the diagrams call.",
+          "inferred": false
+        },
+        {
+          "title": "Wire diagrams with Vue",
+          "detail": "diagrams.js and index.js hold the interactive code; Vue injects the diagrams into templates.",
+          "inferred": false
+        },
+        {
+          "title": "Preprocess templates",
+          "detail": "The page template is XHTML (index.bxml) run through a preprocessor to produce the published page.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://www.redblobgames.com/grids/hexagons/"},
-        {"label": "Implementation guide", "url": "https://www.redblobgames.com/grids/hexagons/implementation.html"}
+        {
+          "label": "Article",
+          "url": "https://www.redblobgames.com/grids/hexagons/"
+        },
+        {
+          "label": "Implementation guide",
+          "url": "https://www.redblobgames.com/grids/hexagons/implementation.html"
+        }
       ],
       "notes": "Build details come from a summary of the page footer rather than verbatim text."
     },
@@ -155,18 +412,52 @@
       "year": 2014,
       "illustration": "Side-by-side searches of one map by Dijkstra, Greedy Best-First and A*, teaching how the frontier's ordering changes exploration and path quality.",
       "category": "explorable-essay",
-      "stack": ["JavaScript"],
-      "techniques": ["priority-queue", "came-from", "frontier-expansion", "side-by-side", "drag-handles"],
+      "stack": [
+        "JavaScript"
+      ],
+      "techniques": [
+        "priority-queue",
+        "came-from",
+        "frontier-expansion",
+        "side-by-side",
+        "drag-handles"
+      ],
       "steps": [
-        {"title": "Model the map as a graph", "detail": "Locations and connections are all the search sees; walls block, terrain sets costs. Start and goal are draggable.", "inferred": false},
-        {"title": "Expand a frontier", "detail": "Pop a location, visit its neighbors, add unreached ones; a came-from table lets the path be traced backwards.", "inferred": false},
-        {"title": "Order the frontier", "detail": "BFS uses a queue; Dijkstra orders by cost so far, Greedy by estimate, A* by cost plus estimate.", "inferred": false},
-        {"title": "Stop early at the goal", "detail": "Break when the goal is removed from the frontier, not added, so it still works with movement costs.", "inferred": false},
-        {"title": "Compare on one map", "detail": "Several searches on the same map side by side show the different frontier shapes. How the panels are built isn't described.", "inferred": true}
+        {
+          "title": "Model the map as a graph",
+          "detail": "Locations and connections are all the search sees; walls block, terrain sets costs. Start and goal are draggable.",
+          "inferred": false
+        },
+        {
+          "title": "Expand a frontier",
+          "detail": "Pop a location, visit its neighbors, add unreached ones; a came-from table lets the path be traced backwards.",
+          "inferred": false
+        },
+        {
+          "title": "Order the frontier",
+          "detail": "BFS uses a queue; Dijkstra orders by cost so far, Greedy by estimate, A* by cost plus estimate.",
+          "inferred": false
+        },
+        {
+          "title": "Stop early at the goal",
+          "detail": "Break when the goal is removed from the frontier, not added, so it still works with movement costs.",
+          "inferred": false
+        },
+        {
+          "title": "Compare on one map",
+          "detail": "Several searches on the same map side by side show the different frontier shapes. How the panels are built isn't described.",
+          "inferred": true
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://www.redblobgames.com/pathfinding/a-star/introduction.html"},
-        {"label": "Implementation guide", "url": "https://www.redblobgames.com/pathfinding/a-star/implementation.html"}
+        {
+          "label": "Article",
+          "url": "https://www.redblobgames.com/pathfinding/a-star/introduction.html"
+        },
+        {
+          "label": "Implementation guide",
+          "url": "https://www.redblobgames.com/pathfinding/a-star/implementation.html"
+        }
       ]
     },
     {
@@ -176,18 +467,53 @@
       "year": 2012,
       "illustration": "A draggable viewpoint whose visible area is built by sweeping a ray around it and keeping the nearest wall.",
       "category": "diagram",
-      "stack": ["Haxe", "JavaScript (compiled)"],
-      "techniques": ["angular-sweep", "sorted-endpoints", "sweep-slider", "triangle-fill", "drag-handles"],
+      "stack": [
+        "Haxe",
+        "JavaScript (compiled)"
+      ],
+      "techniques": [
+        "angular-sweep",
+        "sorted-endpoints",
+        "sweep-slider",
+        "triangle-fill",
+        "drag-handles"
+      ],
       "steps": [
-        {"title": "Collect wall segments", "detail": "Walls are segments the reader can drag in and out; each contributes two endpoints to the sweep.", "inferred": false},
-        {"title": "Sort endpoints by angle", "detail": "Compute each endpoint's angle around the viewpoint and sort, so the sweep visits each once.", "inferred": false},
-        {"title": "Sweep and track walls", "detail": "A slider moves the ray; an open list holds walls it crosses, the nearest drawn white.", "inferred": false},
-        {"title": "Emit triangles on change", "detail": "When the nearest wall changes, close the current triangle by intersecting the previous wall with the ray; their union is the visible area.", "inferred": false},
-        {"title": "Combine outputs", "detail": "Intersect with a circle or cone to limit vision, or a gradient so light falls off.", "inferred": false}
+        {
+          "title": "Collect wall segments",
+          "detail": "Walls are segments the reader can drag in and out; each contributes two endpoints to the sweep.",
+          "inferred": false
+        },
+        {
+          "title": "Sort endpoints by angle",
+          "detail": "Compute each endpoint's angle around the viewpoint and sort, so the sweep visits each once.",
+          "inferred": false
+        },
+        {
+          "title": "Sweep and track walls",
+          "detail": "A slider moves the ray; an open list holds walls it crosses, the nearest drawn white.",
+          "inferred": false
+        },
+        {
+          "title": "Emit triangles on change",
+          "detail": "When the nearest wall changes, close the current triangle by intersecting the previous wall with the ray; their union is the visible area.",
+          "inferred": false
+        },
+        {
+          "title": "Combine outputs",
+          "detail": "Intersect with a circle or cone to limit vision, or a gradient so light falls off.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://www.redblobgames.com/articles/visibility/"},
-        {"label": "Source code (Haxe)", "url": "https://www.redblobgames.com/articles/visibility/Visibility.hx"}
+        {
+          "label": "Article",
+          "url": "https://www.redblobgames.com/articles/visibility/"
+        },
+        {
+          "label": "Source code (Haxe)",
+          "url": "https://www.redblobgames.com/articles/visibility/Visibility.hx"
+        }
       ]
     },
     {
@@ -197,19 +523,60 @@
       "year": 2015,
       "illustration": "Elevation and moisture grids built from layered noise, reshaped by an exponent and mapped to biomes by thresholds.",
       "category": "data-viz",
-      "stack": ["JavaScript", "simplex-noise", "alea"],
-      "techniques": ["fractal-octaves", "exponent-reshaping", "two-noise-fields", "biome-lookup", "seeded-noise", "sliders"],
+      "stack": [
+        "JavaScript",
+        "simplex-noise",
+        "alea"
+      ],
+      "techniques": [
+        "fractal-octaves",
+        "exponent-reshaping",
+        "two-noise-fields",
+        "biome-lookup",
+        "seeded-noise",
+        "sliders"
+      ],
       "steps": [
-        {"title": "Sample noise on a normalized grid", "detail": "Each cell gets x/width − 0.5 and y/height − 0.5; noise in −1..1 is rescaled to 0..1.", "inferred": false},
-        {"title": "Sum octaves", "detail": "Add noise at doubling frequencies with amplitudes 1, 0.5, 0.25…, then divide by the sum of amplitudes.", "inferred": false},
-        {"title": "Raise to an exponent", "detail": "A power above 1 pushes mid values into valleys while peaks stay high, flattening lowlands.", "inferred": false},
-        {"title": "Add a second noise field", "detail": "Moisture uses its own differently seeded generator; identical seeds would make dull matching fields.", "inferred": false},
-        {"title": "Pick biomes by thresholds", "detail": "A nested if-chain on elevation and moisture returns ocean, beach, forest, snow, tundra…", "inferred": false},
-        {"title": "Expose sliders", "detail": "An exponent slider and six octave weights per field rerun the loop on change; per-cell drawing isn't shown.", "inferred": true}
+        {
+          "title": "Sample noise on a normalized grid",
+          "detail": "Each cell gets x/width − 0.5 and y/height − 0.5; noise in −1..1 is rescaled to 0..1.",
+          "inferred": false
+        },
+        {
+          "title": "Sum octaves",
+          "detail": "Add noise at doubling frequencies with amplitudes 1, 0.5, 0.25…, then divide by the sum of amplitudes.",
+          "inferred": false
+        },
+        {
+          "title": "Raise to an exponent",
+          "detail": "A power above 1 pushes mid values into valleys while peaks stay high, flattening lowlands.",
+          "inferred": false
+        },
+        {
+          "title": "Add a second noise field",
+          "detail": "Moisture uses its own differently seeded generator; identical seeds would make dull matching fields.",
+          "inferred": false
+        },
+        {
+          "title": "Pick biomes by thresholds",
+          "detail": "A nested if-chain on elevation and moisture returns ocean, beach, forest, snow, tundra…",
+          "inferred": false
+        },
+        {
+          "title": "Expose sliders",
+          "detail": "An exponent slider and six octave weights per field rerun the loop on change; per-cell drawing isn't shown.",
+          "inferred": true
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://www.redblobgames.com/maps/terrain-from-noise/"},
-        {"label": "Library", "url": "https://github.com/jwagner/simplex-noise.js"}
+        {
+          "label": "Article",
+          "url": "https://www.redblobgames.com/maps/terrain-from-noise/"
+        },
+        {
+          "label": "Library",
+          "url": "https://github.com/jwagner/simplex-noise.js"
+        }
       ]
     },
     {
@@ -219,18 +586,51 @@
       "year": 2018,
       "illustration": "Two side-by-side A* diagrams sharing one map editor and one slider, showing how shared inputs and observers link diagrams.",
       "category": "process",
-      "stack": ["JavaScript"],
-      "techniques": ["observer-pattern", "shared-state", "side-by-side", "redraw-all"],
+      "stack": [
+        "JavaScript"
+      ],
+      "techniques": [
+        "observer-pattern",
+        "shared-state",
+        "side-by-side",
+        "redraw-all"
+      ],
       "steps": [
-        {"title": "Map editor as shared input", "detail": "Paint terrain (wall, forest, desert) to define the graph both diagrams use.", "inferred": false},
-        {"title": "Slider and timer as shared state", "detail": "A slider sets the step and a play/pause timer advances it; both diagrams read it.", "inferred": false},
-        {"title": "Search separately per diagram", "detail": "Each diagram runs its own search on the same inputs and draws contour lines of the result.", "inferred": false},
-        {"title": "Observers for map changes", "detail": "Diagrams register interest in the map and get notified, replacing error-prone manual linking.", "inferred": false},
-        {"title": "Redraw everything", "detail": "In practice features added up, so everything redraws on any change.", "inferred": false}
+        {
+          "title": "Map editor as shared input",
+          "detail": "Paint terrain (wall, forest, desert) to define the graph both diagrams use.",
+          "inferred": false
+        },
+        {
+          "title": "Slider and timer as shared state",
+          "detail": "A slider sets the step and a play/pause timer advances it; both diagrams read it.",
+          "inferred": false
+        },
+        {
+          "title": "Search separately per diagram",
+          "detail": "Each diagram runs its own search on the same inputs and draws contour lines of the result.",
+          "inferred": false
+        },
+        {
+          "title": "Observers for map changes",
+          "detail": "Diagrams register interest in the map and get notified, replacing error-prone manual linking.",
+          "inferred": false
+        },
+        {
+          "title": "Redraw everything",
+          "detail": "In practice features added up, so everything redraws on any change.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://simblob.blogspot.com/2018/02/how-i-implement-my-interactive-diagrams.html"},
-        {"label": "Demo", "url": "https://www.redblobgames.com/pathfinding/a-star/introduction.html"}
+        {
+          "label": "Article",
+          "url": "https://simblob.blogspot.com/2018/02/how-i-implement-my-interactive-diagrams.html"
+        },
+        {
+          "label": "Demo",
+          "url": "https://www.redblobgames.com/pathfinding/a-star/introduction.html"
+        }
       ],
       "notes": "Read via a summary of the post."
     },
@@ -241,17 +641,49 @@
       "year": 2018,
       "illustration": "A left-to-right flow of controls, input, algorithm, output and visualization, teaching that separating computation from drawing keeps diagrams easy to update.",
       "category": "diagram",
-      "stack": ["D3.js", "ObservableHQ", "Vue"],
-      "techniques": ["data-flow", "dependency-tracking", "separation-of-concerns", "virtual-dom"],
+      "stack": [
+        "D3.js",
+        "ObservableHQ",
+        "Vue"
+      ],
+      "techniques": [
+        "data-flow",
+        "dependency-tracking",
+        "separation-of-concerns",
+        "virtual-dom"
+      ],
       "steps": [
-        {"title": "Split the stages", "detail": "Controls, input, algorithm, output, visualization — drawn as a flow with arrows between stages.", "inferred": false},
-        {"title": "Keep algorithms pure", "detail": "Algorithms read input and produce output without touching controls or drawing, so they're reusable and testable.", "inferred": true},
-        {"title": "Choose what re-runs", "detail": "Rerun everything, rerun by hand per control, declare dependencies, or let a system track them.", "inferred": false},
-        {"title": "Let the system diff output", "detail": "Describe the full visualization and let a virtual-DOM-style system find what changed, instead of manual data joins.", "inferred": false},
-        {"title": "Auto-track in notebooks", "detail": "ObservableHQ tracks cell dependencies, so a changed control reruns only what depends on it.", "inferred": false}
+        {
+          "title": "Split the stages",
+          "detail": "Controls, input, algorithm, output, visualization — drawn as a flow with arrows between stages.",
+          "inferred": false
+        },
+        {
+          "title": "Keep algorithms pure",
+          "detail": "Algorithms read input and produce output without touching controls or drawing, so they're reusable and testable.",
+          "inferred": true
+        },
+        {
+          "title": "Choose what re-runs",
+          "detail": "Rerun everything, rerun by hand per control, declare dependencies, or let a system track them.",
+          "inferred": false
+        },
+        {
+          "title": "Let the system diff output",
+          "detail": "Describe the full visualization and let a virtual-DOM-style system find what changed, instead of manual data joins.",
+          "inferred": false
+        },
+        {
+          "title": "Auto-track in notebooks",
+          "detail": "ObservableHQ tracks cell dependencies, so a changed control reruns only what depends on it.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://simblob.blogspot.com/2018/03/how-i-implement-my-interactive-diagrams.html"}
+        {
+          "label": "Article",
+          "url": "https://simblob.blogspot.com/2018/03/how-i-implement-my-interactive-diagrams.html"
+        }
       ]
     },
     {
@@ -261,18 +693,56 @@
       "year": 2014,
       "illustration": "A grid where draggable endpoints define a line and sampled points are rounded to tiles, showing N = diagonal distance gives a gap-free line.",
       "category": "explorable-essay",
-      "stack": ["D3.js v3", "TypeScript"],
-      "techniques": ["linear-interpolation", "diagonal-distance", "grid-rasterization", "drag-handles"],
+      "stack": [
+        "D3.js v3",
+        "TypeScript"
+      ],
+      "techniques": [
+        "linear-interpolation",
+        "diagonal-distance",
+        "grid-rasterization",
+        "drag-handles"
+      ],
       "steps": [
-        {"title": "Two draggable endpoints", "detail": "p0 and p1 sit on the grid; dragging either updates which tiles the line marks.", "inferred": false},
-        {"title": "Compute N", "detail": "N is the larger of |dx| and |dy| — the number of diagonal steps between the endpoints.", "inferred": false},
-        {"title": "Lerp N+1 points", "detail": "For step 0..N, t = step/N; interpolate x and y. N = 0 is guarded so t stays 0.", "inferred": false},
-        {"title": "Round to tiles", "detail": "Round each point to the nearest cell; too few samples leave holes, too many overdraw.", "inferred": false},
-        {"title": "Let the reader vary N", "detail": "Changing N and watching gaps appear shows why the diagonal distance is the right count.", "inferred": false}
+        {
+          "title": "Two draggable endpoints",
+          "detail": "p0 and p1 sit on the grid; dragging either updates which tiles the line marks.",
+          "inferred": false
+        },
+        {
+          "title": "Compute N",
+          "detail": "N is the larger of |dx| and |dy| — the number of diagonal steps between the endpoints.",
+          "inferred": false
+        },
+        {
+          "title": "Lerp N+1 points",
+          "detail": "For step 0..N, t = step/N; interpolate x and y. N = 0 is guarded so t stays 0.",
+          "inferred": false
+        },
+        {
+          "title": "Round to tiles",
+          "detail": "Round each point to the nearest cell; too few samples leave holes, too many overdraw.",
+          "inferred": false
+        },
+        {
+          "title": "Let the reader vary N",
+          "detail": "Changing N and watching gaps appear shows why the diagonal distance is the right count.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://www.redblobgames.com/grids/line-drawing/"},
-        {"label": "Making of", "url": "https://www.redblobgames.com/making-of/line-drawing/"}
+        {
+          "label": "Article",
+          "url": "https://www.redblobgames.com/grids/line-drawing/"
+        },
+        {
+          "label": "Full step-by-step lesson (this course)",
+          "url": "/lessons/10-line-on-a-grid"
+        },
+        {
+          "label": "Making of",
+          "url": "https://www.redblobgames.com/making-of/line-drawing/"
+        }
       ]
     },
     {
@@ -282,18 +752,51 @@
       "year": 2019,
       "illustration": "An outline circle on a tile grid drawn with eight mirrored tiles per step, showing one octant's calculation covers the whole circle.",
       "category": "explorable-essay",
-      "stack": ["Vue.js"],
-      "techniques": ["octant-symmetry", "pythagorean-scanline", "bounding-box", "half-integer-radius"],
+      "stack": [
+        "Vue.js"
+      ],
+      "techniques": [
+        "octant-symmetry",
+        "pythagorean-scanline",
+        "bounding-box",
+        "half-integer-radius"
+      ],
       "steps": [
-        {"title": "Loop over one octant", "detail": "r runs from 0 to radius·√0.5, the shorter leg, covering one eighth of the circle.", "inferred": false},
-        {"title": "Compute the longer leg", "detail": "d = floor(√(radius² − r²)), the other leg of the triangle whose hypotenuse is the radius.", "inferred": false},
-        {"title": "Plot eight mirrored tiles", "detail": "Draw (±d, ±r) and (±r, ±d) around the center, reusing one pair for all eight reflections.", "inferred": false},
-        {"title": "Handle duplicates", "detail": "Tiles repeat at r = 0 and r = d; dedupe only if the application needs it.", "inferred": false},
-        {"title": "Use an N.5 radius", "detail": "Half-integer radii such as 2.5 look rounder than integer radii.", "inferred": false}
+        {
+          "title": "Loop over one octant",
+          "detail": "r runs from 0 to radius·√0.5, the shorter leg, covering one eighth of the circle.",
+          "inferred": false
+        },
+        {
+          "title": "Compute the longer leg",
+          "detail": "d = floor(√(radius² − r²)), the other leg of the triangle whose hypotenuse is the radius.",
+          "inferred": false
+        },
+        {
+          "title": "Plot eight mirrored tiles",
+          "detail": "Draw (±d, ±r) and (±r, ±d) around the center, reusing one pair for all eight reflections.",
+          "inferred": false
+        },
+        {
+          "title": "Handle duplicates",
+          "detail": "Tiles repeat at r = 0 and r = d; dedupe only if the application needs it.",
+          "inferred": false
+        },
+        {
+          "title": "Use an N.5 radius",
+          "detail": "Half-integer radii such as 2.5 look rounder than integer radii.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://www.redblobgames.com/grids/circle-drawing/"},
-        {"label": "Making of", "url": "https://www.redblobgames.com/making-of/circle-drawing/"}
+        {
+          "label": "Article",
+          "url": "https://www.redblobgames.com/grids/circle-drawing/"
+        },
+        {
+          "label": "Making of",
+          "url": "https://www.redblobgames.com/making-of/circle-drawing/"
+        }
       ]
     },
     {
@@ -303,18 +806,51 @@
       "year": 2022,
       "illustration": "Three similar right triangles colored per triangle; hovering an identity highlights its triangle and sides.",
       "category": "diagram",
-      "stack": ["SVG", "CSS"],
-      "techniques": ["svg-classes", "css-hover-highlight", "linked-text-and-diagram"],
+      "stack": [
+        "SVG",
+        "CSS"
+      ],
+      "techniques": [
+        "svg-classes",
+        "css-hover-highlight",
+        "linked-text-and-diagram"
+      ],
       "steps": [
-        {"title": "Start static", "detail": "An angle-slider version took about 2.5 hours and wasn't worth it; the static three-triangle diagram is the base.", "inferred": false},
-        {"title": "Color triangles, not axes", "detail": "Each of the three triangles gets a color so it maps to one equation in the list.", "inferred": false},
-        {"title": "Annotate parts with classes", "detail": "Each SVG element gets class names so one hover state can target the matching triangle and sides.", "inferred": false},
-        {"title": "List identities beside it", "detail": "cos² + sin² = 1, sin/cos = tan… each list entry is a hover target.", "inferred": false},
-        {"title": "Toggle visibility with CSS", "detail": "Hover or touch shows/hides SVG parts whose classes match the equation, without redrawing.", "inferred": false}
+        {
+          "title": "Start static",
+          "detail": "An angle-slider version took about 2.5 hours and wasn't worth it; the static three-triangle diagram is the base.",
+          "inferred": false
+        },
+        {
+          "title": "Color triangles, not axes",
+          "detail": "Each of the three triangles gets a color so it maps to one equation in the list.",
+          "inferred": false
+        },
+        {
+          "title": "Annotate parts with classes",
+          "detail": "Each SVG element gets class names so one hover state can target the matching triangle and sides.",
+          "inferred": false
+        },
+        {
+          "title": "List identities beside it",
+          "detail": "cos² + sin² = 1, sin/cos = tan… each list entry is a hover target.",
+          "inferred": false
+        },
+        {
+          "title": "Toggle visibility with CSS",
+          "detail": "Hover or touch shows/hides SVG parts whose classes match the equation, without redrawing.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://www.redblobgames.com/x/2223-betterexplained-trigonometry/"},
-        {"label": "Related", "url": "https://simblob.blogspot.com/2021/06/highlighting-diagrams-and-text-together.html"}
+        {
+          "label": "Article",
+          "url": "https://www.redblobgames.com/x/2223-betterexplained-trigonometry/"
+        },
+        {
+          "label": "Related",
+          "url": "https://simblob.blogspot.com/2021/06/highlighting-diagrams-and-text-together.html"
+        }
       ],
       "notes": "Original diagram credited to BetterExplained."
     },
@@ -325,18 +861,53 @@
       "year": 2013,
       "illustration": "A biarc diagram where the join point must lie on a colored circle, showing smooth joins form a circle and color encodes path length.",
       "category": "explorable-essay",
-      "stack": ["D3.js", "TypeScript"],
-      "techniques": ["biarc", "circular-arcs", "tangent-continuity", "constrained-drag", "length-colormap"],
+      "stack": [
+        "D3.js",
+        "TypeScript"
+      ],
+      "techniques": [
+        "biarc",
+        "circular-arcs",
+        "tangent-continuity",
+        "constrained-drag",
+        "length-colormap"
+      ],
       "steps": [
-        {"title": "Endpoints and tangents", "detail": "A biarc starts from two endpoints and their tangent directions; in a game, the tangent at an existing road is fixed.", "inferred": false},
-        {"title": "Find the join circle", "detail": "Points where the two arcs' tangents match all lie on one circle, so the control point must sit on it.", "inferred": false},
-        {"title": "Build two arcs", "detail": "From a control point on the circle, build one arc per endpoint matching its tangent. Code isn't shown.", "inferred": true},
-        {"title": "Constrain the control point", "detail": "Off the circle the join isn't smooth, so a player-facing UI should lock the point onto it.", "inferred": false},
-        {"title": "Color by length", "detail": "Each point on the circle is colored by resulting biarc length, since shorter is usually better.", "inferred": false}
+        {
+          "title": "Endpoints and tangents",
+          "detail": "A biarc starts from two endpoints and their tangent directions; in a game, the tangent at an existing road is fixed.",
+          "inferred": false
+        },
+        {
+          "title": "Find the join circle",
+          "detail": "Points where the two arcs' tangents match all lie on one circle, so the control point must sit on it.",
+          "inferred": false
+        },
+        {
+          "title": "Build two arcs",
+          "detail": "From a control point on the circle, build one arc per endpoint matching its tangent. Code isn't shown.",
+          "inferred": true
+        },
+        {
+          "title": "Constrain the control point",
+          "detail": "Off the circle the join isn't smooth, so a player-facing UI should lock the point onto it.",
+          "inferred": false
+        },
+        {
+          "title": "Color by length",
+          "detail": "Each point on the circle is colored by resulting biarc length, since shorter is usually better.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://www.redblobgames.com/articles/curved-paths/"},
-        {"label": "Related", "url": "https://www.ryanjuckett.com/biarc-interpolation/"}
+        {
+          "label": "Article",
+          "url": "https://www.redblobgames.com/articles/curved-paths/"
+        },
+        {
+          "label": "Related",
+          "url": "https://www.ryanjuckett.com/biarc-interpolation/"
+        }
       ]
     }
   ]

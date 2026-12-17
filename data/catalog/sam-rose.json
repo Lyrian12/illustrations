@@ -9,19 +9,63 @@
       "year": 2023,
       "illustration": "A live simulation where requests flow from a balancer to servers of different power, comparing round robin, weighted variants, least connections and PEWMA by drops and latency.",
       "category": "svg-animation",
-      "stack": ["Lit", "SVG", "PixiJS (original version)"],
-      "techniques": ["simulation", "playback-controls", "randomised-parameters", "ewma", "percentile-chart"],
+      "stack": [
+        "Lit",
+        "SVG",
+        "PixiJS (original version)"
+      ],
+      "techniques": [
+        "simulation",
+        "playback-controls",
+        "randomised-parameters",
+        "ewma",
+        "percentile-chart"
+      ],
       "steps": [
-        {"title": "Model servers and requests", "detail": "Each server has a power shown as a grey shade and a processing time per request. Requests arrive at a set rate with variable cost; a full queue drops new arrivals.", "inferred": false},
-        {"title": "Drive a time-stepped loop", "detail": "Play, reset and shuffle controls plus a speed slider advance the run; shuffle re-randomises server power mid-run. Tick mechanics aren't shown.", "inferred": true},
-        {"title": "Choose a server per algorithm", "detail": "Round robin cycles; weighted variants use power or recent latency; least connections picks the fewest in-flight requests; PEWMA picks lowest EWMA × (queue + 1).", "inferred": false},
-        {"title": "Track latency as an EWMA", "detail": "Each server's latency is an exponentially weighted moving average, so recent samples count more.", "inferred": false},
-        {"title": "Render with Lit and SVG", "detail": "The current version draws simulations and charts as SVG in a Lit component; the first version used PixiJS.", "inferred": false},
-        {"title": "Compare fixed-input runs", "detail": "Each algorithm ran 60 seconds on identical inputs, measured every second, shown as median/95th/99th percentile bars and histograms.", "inferred": false}
+        {
+          "title": "Model servers and requests",
+          "detail": "Each server has a power shown as a grey shade and a processing time per request. Requests arrive at a set rate with variable cost; a full queue drops new arrivals.",
+          "inferred": false
+        },
+        {
+          "title": "Drive a time-stepped loop",
+          "detail": "Play, reset and shuffle controls plus a speed slider advance the run; shuffle re-randomises server power mid-run. Tick mechanics aren't shown.",
+          "inferred": true
+        },
+        {
+          "title": "Choose a server per algorithm",
+          "detail": "Round robin cycles; weighted variants use power or recent latency; least connections picks the fewest in-flight requests; PEWMA picks lowest EWMA × (queue + 1).",
+          "inferred": false
+        },
+        {
+          "title": "Track latency as an EWMA",
+          "detail": "Each server's latency is an exponentially weighted moving average, so recent samples count more.",
+          "inferred": false
+        },
+        {
+          "title": "Render with Lit and SVG",
+          "detail": "The current version draws simulations and charts as SVG in a Lit component; the first version used PixiJS.",
+          "inferred": false
+        },
+        {
+          "title": "Compare fixed-input runs",
+          "detail": "Each algorithm ran 60 seconds on identical inputs, measured every second, shown as median/95th/99th percentile bars and histograms.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://samwho.dev/load-balancing/"},
-        {"label": "Related (nginx default method)", "url": "https://nginx.org/en/docs/http/load_balancing.html"}
+        {
+          "label": "Article",
+          "url": "https://samwho.dev/load-balancing/"
+        },
+        {
+          "label": "Full step-by-step lesson (this course)",
+          "url": "/lessons/07-round-robin"
+        },
+        {
+          "label": "Related (nginx default method)",
+          "url": "https://nginx.org/en/docs/http/load_balancing.html"
+        }
       ]
     },
     {
@@ -31,21 +75,69 @@
       "year": 2023,
       "illustration": "A 16-cell grid that maps 10,000 hash outputs by modulo, contrasting uniform murmur3 output with the stripes of a naive string-sum hash.",
       "category": "data-viz",
-      "stack": ["JavaScript"],
-      "techniques": ["modulo-grid", "slider-reveal", "avalanche-histogram", "bucket-hash-map", "playground"],
+      "stack": [
+        "JavaScript"
+      ],
+      "techniques": [
+        "modulo-grid",
+        "slider-reveal",
+        "avalanche-histogram",
+        "bucket-hash-map",
+        "playground"
+      ],
       "steps": [
-        {"title": "Define a weak and a strong hash", "detail": "A naive string-sum hash reduced by modulo is the weak case; murmur3, from a linked JavaScript source, is the strong one.", "inferred": false},
-        {"title": "Generate test datasets", "detail": "10,000 random strings, the numbers 1–10,000 as strings, and the top 10,000 English words from a public frequency list.", "inferred": false},
-        {"title": "Map outputs onto a grid", "detail": "Each hash modulo 16 picks a cell that brightens per visit; a slider replays placement so the fill pattern is visible.", "inferred": false},
-        {"title": "Measure avalanche", "detail": "Flip one input bit and count changed output bits; a good hash averages about half. Results are histograms of percentage flipped.", "inferred": false},
-        {"title": "Build a bucket hash map", "detail": "Keys go to one of three buckets by hash modulo bucket count, then a linear scan finds the entry; uneven buckets reveal poor distribution.", "inferred": false},
-        {"title": "Measure collisions", "detail": "The naive hash collided over 89% of the time on some datasets; murmur3 showed none. Seeding is then shown to randomise outputs.", "inferred": false}
+        {
+          "title": "Define a weak and a strong hash",
+          "detail": "A naive string-sum hash reduced by modulo is the weak case; murmur3, from a linked JavaScript source, is the strong one.",
+          "inferred": false
+        },
+        {
+          "title": "Generate test datasets",
+          "detail": "10,000 random strings, the numbers 1–10,000 as strings, and the top 10,000 English words from a public frequency list.",
+          "inferred": false
+        },
+        {
+          "title": "Map outputs onto a grid",
+          "detail": "Each hash modulo 16 picks a cell that brightens per visit; a slider replays placement so the fill pattern is visible.",
+          "inferred": false
+        },
+        {
+          "title": "Measure avalanche",
+          "detail": "Flip one input bit and count changed output bits; a good hash averages about half. Results are histograms of percentage flipped.",
+          "inferred": false
+        },
+        {
+          "title": "Build a bucket hash map",
+          "detail": "Keys go to one of three buckets by hash modulo bucket count, then a linear scan finds the entry; uneven buckets reveal poor distribution.",
+          "inferred": false
+        },
+        {
+          "title": "Measure collisions",
+          "detail": "The naive hash collided over 89% of the time on some datasets; murmur3 showed none. Seeding is then shown to randomise outputs.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://samwho.dev/hashing/"},
-        {"label": "Demo (hashing playground)", "url": "https://samwho.dev/hashing-playground/"},
-        {"label": "Source code (murmurhash3 JS)", "url": "https://github.com/garycourt/murmurhash-js/blob/master/murmurhash3_gc.js"},
-        {"label": "Related (smhasher)", "url": "https://github.com/rurban/smhasher"}
+        {
+          "label": "Article",
+          "url": "https://samwho.dev/hashing/"
+        },
+        {
+          "label": "Full step-by-step lesson (this course)",
+          "url": "/lessons/08-hash-buckets"
+        },
+        {
+          "label": "Demo (hashing playground)",
+          "url": "https://samwho.dev/hashing-playground/"
+        },
+        {
+          "label": "Source code (murmurhash3 JS)",
+          "url": "https://github.com/garycourt/murmurhash-js/blob/master/murmurhash3_gc.js"
+        },
+        {
+          "label": "Related (smhasher)",
+          "url": "https://github.com/rurban/smhasher"
+        }
       ]
     },
     {
@@ -55,19 +147,61 @@
       "year": 2024,
       "illustration": "A 32-bit array of circles where each added value lights three bits chosen by sha1, sha256 and sha512 modulo 32, teaching why membership checks give false positives but never false negatives.",
       "category": "ui-component",
-      "stack": ["JavaScript"],
-      "techniques": ["bit-array", "multi-hash-indexing", "rings-overlay", "false-positive-curve", "sliders"],
+      "stack": [
+        "JavaScript"
+      ],
+      "techniques": [
+        "bit-array",
+        "multi-hash-indexing",
+        "rings-overlay",
+        "false-positive-curve",
+        "sliders"
+      ],
       "steps": [
-        {"title": "Lay out a 32-bit array", "detail": "32 circles, one per bit, all starting at zero. Every demo in the post uses this fixed size.", "inferred": false},
-        {"title": "Hash each value three ways", "detail": "Hash the input with sha1, sha256 and sha512, each modulo 32, to get three indices; rings preview which bits each would set.", "inferred": false},
-        {"title": "Set bits and show overlap", "detail": "The chosen bits turn on. Repeated or already-set bits mean fewer than three new bits light, and the widget shows this.", "inferred": false},
-        {"title": "Plot the false-positive rate", "detail": "The rate is approximated as x³ where x is the fraction of set bits; a slider over the graph updates it.", "inferred": false},
-        {"title": "Apply sizing formulas", "detail": "Optimal bit count is −n·ln(p)/(ln 2)², and hash count is (m/n)·ln 2, rounded up.", "inferred": false},
-        {"title": "Add a counting variant", "detail": "4- or 8-bit counters replace bits so removals can decrement; add/remove buttons show how removing a shared bit can erase other items.", "inferred": false}
+        {
+          "title": "Lay out a 32-bit array",
+          "detail": "32 circles, one per bit, all starting at zero. Every demo in the post uses this fixed size.",
+          "inferred": false
+        },
+        {
+          "title": "Hash each value three ways",
+          "detail": "Hash the input with sha1, sha256 and sha512, each modulo 32, to get three indices; rings preview which bits each would set.",
+          "inferred": false
+        },
+        {
+          "title": "Set bits and show overlap",
+          "detail": "The chosen bits turn on. Repeated or already-set bits mean fewer than three new bits light, and the widget shows this.",
+          "inferred": false
+        },
+        {
+          "title": "Plot the false-positive rate",
+          "detail": "The rate is approximated as x³ where x is the fraction of set bits; a slider over the graph updates it.",
+          "inferred": false
+        },
+        {
+          "title": "Apply sizing formulas",
+          "detail": "Optimal bit count is −n·ln(p)/(ln 2)², and hash count is (m/n)·ln 2, rounded up.",
+          "inferred": false
+        },
+        {
+          "title": "Add a counting variant",
+          "detail": "4- or 8-bit counters replace bits so removals can decrement; add/remove buttons show how removing a shared bit can erase other items.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://samwho.dev/bloom-filters/"},
-        {"label": "Prerequisite (hashing)", "url": "https://samwho.dev/hashing/"}
+        {
+          "label": "Article",
+          "url": "https://samwho.dev/bloom-filters/"
+        },
+        {
+          "label": "Full step-by-step lesson (this course)",
+          "url": "/lessons/09-bloom-filter"
+        },
+        {
+          "label": "Prerequisite (hashing)",
+          "url": "https://samwho.dev/hashing/"
+        }
       ]
     },
     {
@@ -77,19 +211,57 @@
       "year": 2023,
       "illustration": "A grid where each square is one byte, with malloc and free events scrubbed on a timeline, showing how free lists, coalescing and fragmentation arise.",
       "category": "svg-animation",
-      "stack": ["JavaScript", "GSAP"],
-      "techniques": ["timeline-scrub", "byte-grid", "free-list", "coalescing", "playground"],
+      "stack": [
+        "JavaScript",
+        "GSAP"
+      ],
+      "techniques": [
+        "timeline-scrub",
+        "byte-grid",
+        "free-list",
+        "coalescing",
+        "playground"
+      ],
       "steps": [
-        {"title": "Draw memory as byte squares", "detail": "A 32-byte grid where allocated bytes shade darker and free bytes lighter; later sections annotate each byte with a hex address.", "inferred": false},
-        {"title": "Model allocation and free lists", "detail": "An allocation list and a free list of address/size entries; malloc walks the free list for a big enough block and shrinks that entry.", "inferred": false},
-        {"title": "Replay events on a timeline", "detail": "Scripted malloc/free calls play in order; a slider scrubs backward and forward, and reset returns to the start.", "inferred": false},
-        {"title": "Animate state with GSAP", "detail": "The author says this was his first GSAP project and got tangled. Each state change is likely a tween on the square's appearance.", "inferred": true},
-        {"title": "Coalesce and store bookkeeping", "detail": "free merges adjacent free blocks. The in-line variant stores size, a free flag, the payload and a trailing size copy to locate the previous block.", "inferred": false}
+        {
+          "title": "Draw memory as byte squares",
+          "detail": "A 32-byte grid where allocated bytes shade darker and free bytes lighter; later sections annotate each byte with a hex address.",
+          "inferred": false
+        },
+        {
+          "title": "Model allocation and free lists",
+          "detail": "An allocation list and a free list of address/size entries; malloc walks the free list for a big enough block and shrinks that entry.",
+          "inferred": false
+        },
+        {
+          "title": "Replay events on a timeline",
+          "detail": "Scripted malloc/free calls play in order; a slider scrubs backward and forward, and reset returns to the start.",
+          "inferred": false
+        },
+        {
+          "title": "Animate state with GSAP",
+          "detail": "The author says this was his first GSAP project and got tangled. Each state change is likely a tween on the square's appearance.",
+          "inferred": true
+        },
+        {
+          "title": "Coalesce and store bookkeeping",
+          "detail": "free merges adjacent free blocks. The in-line variant stores size, a free flag, the payload and a trailing size copy to locate the previous block.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://samwho.dev/memory-allocation/"},
-        {"label": "Demo (allocator playground)", "url": "https://samwho.dev/allocator-playground/"},
-        {"label": "Interview (GSAP experience)", "url": "https://writethatblog.substack.com/p/sam-rose-on-technical-blogging"}
+        {
+          "label": "Article",
+          "url": "https://samwho.dev/memory-allocation/"
+        },
+        {
+          "label": "Demo (allocator playground)",
+          "url": "https://samwho.dev/allocator-playground/"
+        },
+        {
+          "label": "Interview (GSAP experience)",
+          "url": "https://writethatblog.substack.com/p/sam-rose-on-technical-blogging"
+        }
       ]
     },
     {
@@ -99,16 +271,49 @@
       "year": 2025,
       "illustration": "Buttons that time sum(1e9) through sum(5e9) as bars, plus a step-through bubble sort, showing linear growth and why big O ignores constant factors.",
       "category": "ui-component",
-      "stack": ["JavaScript"],
-      "techniques": ["wall-clock-timing", "in-page-code-runner", "bar-scaling", "step-controls", "swap-trace"],
-      "steps": [
-        {"title": "Write a loop-based sum", "detail": "A linear loop summing 1 to n, called with 1e9 so it takes noticeable time.", "inferred": false},
-        {"title": "Time runs with the wall clock", "detail": "Timestamps around each call give the duration; runs vary by tens of ms, which the page calls expected.", "inferred": false},
-        {"title": "Scale bars by input size", "detail": "Each button adds a billion to n; bars growing in proportion to n is how the O(n) claim is read.", "inferred": false},
-        {"title": "Compare the closed form", "detail": "n(n+1)/2 takes about the same time at 1e9 and 100e9, which illustrates constant time.", "inferred": false},
-        {"title": "Step through bubble sort", "detail": "Step forward/back one line, play one line per second, restart; grey route lines trace each swap in the array.", "inferred": false}
+      "stack": [
+        "JavaScript"
       ],
-      "references": [{"label": "Article", "url": "https://samwho.dev/big-o/"}]
+      "techniques": [
+        "wall-clock-timing",
+        "in-page-code-runner",
+        "bar-scaling",
+        "step-controls",
+        "swap-trace"
+      ],
+      "steps": [
+        {
+          "title": "Write a loop-based sum",
+          "detail": "A linear loop summing 1 to n, called with 1e9 so it takes noticeable time.",
+          "inferred": false
+        },
+        {
+          "title": "Time runs with the wall clock",
+          "detail": "Timestamps around each call give the duration; runs vary by tens of ms, which the page calls expected.",
+          "inferred": false
+        },
+        {
+          "title": "Scale bars by input size",
+          "detail": "Each button adds a billion to n; bars growing in proportion to n is how the O(n) claim is read.",
+          "inferred": false
+        },
+        {
+          "title": "Compare the closed form",
+          "detail": "n(n+1)/2 takes about the same time at 1e9 and 100e9, which illustrates constant time.",
+          "inferred": false
+        },
+        {
+          "title": "Step through bubble sort",
+          "detail": "Step forward/back one line, play one line per second, restart; grey route lines trace each swap in the array.",
+          "inferred": false
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://samwho.dev/big-o/"
+        }
+      ]
     },
     {
       "url": "https://samwho.dev/reservoir-sampling/",
@@ -117,17 +322,55 @@
       "year": 2025,
       "illustration": "A spiky log stream with a threshold at 5 logs per second and a five-slot reservoir, showing how to keep a fair random sample with bounded memory when the stream length is unknown.",
       "category": "data-viz",
-      "stack": ["JavaScript", "SVG"],
-      "techniques": ["reservoir-of-k", "random-replacement", "stream-simulation", "threshold-line", "batch-flush"],
-      "steps": [
-        {"title": "Generate a spiky log stream", "detail": "Simulate a logs-per-second rate with periodic spikes; draw a threshold line at 5/s and a slider for simulation speed.", "inferred": false},
-        {"title": "Contrast naive sampling", "detail": "Fixed 10% sampling discards too much when quiet; sending the first five logs each second isn't fair.", "inferred": false},
-        {"title": "Hold k items in an array", "detail": "Keep k = 5 slots. For the nth item pick a random integer in [0, n); replace that slot only if it's below k.", "inferred": false},
-        {"title": "Flush each batch every second", "detail": "Each second the reservoir is sent and emptied, so output arrives in chunks at an interval.", "inferred": false},
-        {"title": "Plot sent against total", "detail": "A black line tracks sent logs and a grey line total logs; sent never exceeds the threshold and tracks total when quiet.", "inferred": false},
-        {"title": "Show per-card chances", "detail": "An earlier card demo charts each card's chance of being held, showing 1/n replacement makes every card equally likely.", "inferred": false}
+      "stack": [
+        "JavaScript",
+        "SVG"
       ],
-      "references": [{"label": "Article", "url": "https://samwho.dev/reservoir-sampling/"}],
+      "techniques": [
+        "reservoir-of-k",
+        "random-replacement",
+        "stream-simulation",
+        "threshold-line",
+        "batch-flush"
+      ],
+      "steps": [
+        {
+          "title": "Generate a spiky log stream",
+          "detail": "Simulate a logs-per-second rate with periodic spikes; draw a threshold line at 5/s and a slider for simulation speed.",
+          "inferred": false
+        },
+        {
+          "title": "Contrast naive sampling",
+          "detail": "Fixed 10% sampling discards too much when quiet; sending the first five logs each second isn't fair.",
+          "inferred": false
+        },
+        {
+          "title": "Hold k items in an array",
+          "detail": "Keep k = 5 slots. For the nth item pick a random integer in [0, n); replace that slot only if it's below k.",
+          "inferred": false
+        },
+        {
+          "title": "Flush each batch every second",
+          "detail": "Each second the reservoir is sent and emptied, so output arrives in chunks at an interval.",
+          "inferred": false
+        },
+        {
+          "title": "Plot sent against total",
+          "detail": "A black line tracks sent logs and a grey line total logs; sent never exceeds the threshold and tracks total when quiet.",
+          "inferred": false
+        },
+        {
+          "title": "Show per-card chances",
+          "detail": "An earlier card demo charts each card's chance of being held, showing 1/n replacement makes every card equally likely.",
+          "inferred": false
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://samwho.dev/reservoir-sampling/"
+        }
+      ],
       "notes": "Framework isn't named on the page; SVG is inferred."
     },
     {
@@ -137,19 +380,58 @@
       "year": 2024,
       "illustration": "A clickable request-queue simulation comparing FIFO, LIFO, priority and priority-with-RED queues, teaching trade-offs between wait time, drops and timeouts.",
       "category": "ui-component",
-      "stack": ["SVG", "JavaScript"],
-      "techniques": ["goals-system", "fifo", "lifo", "priority-queue", "red-early-drop", "percentile-toggle"],
+      "stack": [
+        "SVG",
+        "JavaScript"
+      ],
+      "techniques": [
+        "goals-system",
+        "fifo",
+        "lifo",
+        "priority-queue",
+        "red-early-drop",
+        "percentile-toggle"
+      ],
       "steps": [
-        {"title": "Model a single busy server", "detail": "One request at a time, shown by a shrinking clock; anything arriving while busy is dropped.", "inferred": false},
-        {"title": "Add a bounded FIFO queue", "detail": "A 3-slot queue (later 5) serves in arrival order; requests waiting over 5 seconds turn hollow and count as timed out.", "inferred": false},
-        {"title": "Switch to LIFO and priority", "detail": "LIFO serves newest first; priority requests jump to the front but still drop when the queue is full.", "inferred": false},
-        {"title": "Apply weighted RED", "detail": "Low-priority requests drop with probability equal to queue fullness; priority ones only when full.", "inferred": false},
-        {"title": "Gate data behind goals", "detail": "Goal checklists (e.g. add 15 requests per queue) gather data; bar charts then compare wait percentiles, drops and timeouts.", "inferred": false}
+        {
+          "title": "Model a single busy server",
+          "detail": "One request at a time, shown by a shrinking clock; anything arriving while busy is dropped.",
+          "inferred": false
+        },
+        {
+          "title": "Add a bounded FIFO queue",
+          "detail": "A 3-slot queue (later 5) serves in arrival order; requests waiting over 5 seconds turn hollow and count as timed out.",
+          "inferred": false
+        },
+        {
+          "title": "Switch to LIFO and priority",
+          "detail": "LIFO serves newest first; priority requests jump to the front but still drop when the queue is full.",
+          "inferred": false
+        },
+        {
+          "title": "Apply weighted RED",
+          "detail": "Low-priority requests drop with probability equal to queue fullness; priority ones only when full.",
+          "inferred": false
+        },
+        {
+          "title": "Gate data behind goals",
+          "detail": "Goal checklists (e.g. add 15 requests per queue) gather data; bar charts then compare wait percentiles, drops and timeouts.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://encore.dev/blog/queueing"},
-        {"label": "Related (retries)", "url": "https://encore.dev/blog/retries"},
-        {"label": "Interview (goals system)", "url": "https://writethatblog.substack.com/p/sam-rose-on-technical-blogging"}
+        {
+          "label": "Article",
+          "url": "https://encore.dev/blog/queueing"
+        },
+        {
+          "label": "Related (retries)",
+          "url": "https://encore.dev/blog/retries"
+        },
+        {
+          "label": "Interview (goals system)",
+          "url": "https://writethatblog.substack.com/p/sam-rose-on-technical-blogging"
+        }
       ]
     },
     {
@@ -159,19 +441,61 @@
       "year": 2024,
       "illustration": "An animated Turing machine running text-written programs over a tape with a head and a state table, showing simple rules can add numbers and simulate registers.",
       "category": "svg-animation",
-      "stack": ["TypeScript", "Bun", "Two.js", "Tween.js", "Monaco", "Peggy"],
-      "techniques": ["tape-simulation", "grammar-parser", "step-controls", "tweening", "in-browser-editor"],
+      "stack": [
+        "TypeScript",
+        "Bun",
+        "Two.js",
+        "Tween.js",
+        "Monaco",
+        "Peggy"
+      ],
+      "techniques": [
+        "tape-simulation",
+        "grammar-parser",
+        "step-controls",
+        "tweening",
+        "in-browser-editor"
+      ],
       "steps": [
-        {"title": "Model tape, head, state, program", "detail": "Four parts: a tape of symbols, a head, a program and a current state; the tape is drawn as cells with a moving head.", "inferred": false},
-        {"title": "Parse the text program", "detail": "Each row reads a state and symbol, then actions like print, move or jump. Peggy in the tool list suggests a grammar parser.", "inferred": true},
-        {"title": "Run a fetch-execute loop", "detail": "Find the row matching state and symbol, run its actions, enter the next state. Step, back, play and restart drive the loop.", "inferred": false},
-        {"title": "Animate tape and head", "detail": "Two.js draws the cells and Tween.js likely eases head motion and value changes between instructions.", "inferred": true},
-        {"title": "Edit programs in the browser", "detail": "A linked editor (probably Monaco) lets readers write programs that run on the same visualisation.", "inferred": true}
+        {
+          "title": "Model tape, head, state, program",
+          "detail": "Four parts: a tape of symbols, a head, a program and a current state; the tape is drawn as cells with a moving head.",
+          "inferred": false
+        },
+        {
+          "title": "Parse the text program",
+          "detail": "Each row reads a state and symbol, then actions like print, move or jump. Peggy in the tool list suggests a grammar parser.",
+          "inferred": true
+        },
+        {
+          "title": "Run a fetch-execute loop",
+          "detail": "Find the row matching state and symbol, run its actions, enter the next state. Step, back, play and restart drive the loop.",
+          "inferred": false
+        },
+        {
+          "title": "Animate tape and head",
+          "detail": "Two.js draws the cells and Tween.js likely eases head motion and value changes between instructions.",
+          "inferred": true
+        },
+        {
+          "title": "Edit programs in the browser",
+          "detail": "A linked editor (probably Monaco) lets readers write programs that run on the same visualisation.",
+          "inferred": true
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://samwho.dev/turing-machines/"},
-        {"label": "Demo (editor)", "url": "https://samwho.dev/christopher/"},
-        {"label": "Related (The Annotated Turing)", "url": "https://www.charlespetzold.com/AnnotatedTuring/"}
+        {
+          "label": "Article",
+          "url": "https://samwho.dev/turing-machines/"
+        },
+        {
+          "label": "Demo (editor)",
+          "url": "https://samwho.dev/christopher/"
+        },
+        {
+          "label": "Related (The Annotated Turing)",
+          "url": "https://www.charlespetzold.com/AnnotatedTuring/"
+        }
       ]
     },
     {
@@ -181,18 +505,52 @@
       "year": 2025,
       "illustration": "A lower-triangular attention grid filled one row per generated token, showing earlier rows never change — which is why cached K and V can skip recomputation.",
       "category": "data-viz",
-      "stack": ["HTML", "JavaScript"],
-      "techniques": ["attention-matrix", "causal-mask", "row-append-animation", "kv-cache"],
+      "stack": [
+        "HTML",
+        "JavaScript"
+      ],
+      "techniques": [
+        "attention-matrix",
+        "causal-mask",
+        "row-append-animation",
+        "kv-cache"
+      ],
       "steps": [
-        {"title": "Compute attention scores", "detail": "Project embeddings into Q and K with learned matrices; Q × Kᵀ gives a square score matrix, one row per token.", "inferred": false},
-        {"title": "Mask and softmax", "detail": "Future cells become −∞ before softmax so they turn to zero; each row then sums to one.", "inferred": false},
-        {"title": "Animate one row per token", "detail": "Each step appends the new token's row; earlier rows keep identical values, which is the point.", "inferred": false},
-        {"title": "Cache only new K and V", "detail": "Only the newest token is embedded, giving one new Q, K and V row; cached K/V rows are reused and Q is never cached.", "inferred": false},
-        {"title": "Show the cache panel", "detail": "A panel shows stored K and V per prompt; providers keep them about 5–10 minutes.", "inferred": false}
+        {
+          "title": "Compute attention scores",
+          "detail": "Project embeddings into Q and K with learned matrices; Q × Kᵀ gives a square score matrix, one row per token.",
+          "inferred": false
+        },
+        {
+          "title": "Mask and softmax",
+          "detail": "Future cells become −∞ before softmax so they turn to zero; each row then sums to one.",
+          "inferred": false
+        },
+        {
+          "title": "Animate one row per token",
+          "detail": "Each step appends the new token's row; earlier rows keep identical values, which is the point.",
+          "inferred": false
+        },
+        {
+          "title": "Cache only new K and V",
+          "detail": "Only the newest token is embedded, giving one new Q, K and V row; cached K/V rows are reused and Q is never cached.",
+          "inferred": false
+        },
+        {
+          "title": "Show the cache panel",
+          "detail": "A panel shows stored K and V per prompt; providers keep them about 5–10 minutes.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://ngrok.com/blog/prompt-caching"},
-        {"label": "Source (LLMs from scratch)", "url": "https://github.com/rasbt/LLMs-from-scratch"}
+        {
+          "label": "Article",
+          "url": "https://ngrok.com/blog/prompt-caching"
+        },
+        {
+          "label": "Source (LLMs from scratch)",
+          "url": "https://github.com/rasbt/LLMs-from-scratch"
+        }
       ]
     },
     {
@@ -202,19 +560,61 @@
       "year": 2025,
       "illustration": "Not one illustration: an interview on how he builds interactive visuals — rendering choices, goal-based interaction, SVG accents and the tool stack.",
       "category": "process",
-      "stack": ["PixiJS", "Lit", "SVG", "GSAP", "Two.js", "Tween.js", "Monaco", "TypeScript"],
-      "techniques": ["goals-system", "svg-accents", "tool-evolution"],
+      "stack": [
+        "PixiJS",
+        "Lit",
+        "SVG",
+        "GSAP",
+        "Two.js",
+        "Tween.js",
+        "Monaco",
+        "TypeScript"
+      ],
+      "techniques": [
+        "goals-system",
+        "svg-accents",
+        "tool-evolution"
+      ],
       "steps": [
-        {"title": "Start from a personal angle", "detail": "He pairs topics he knows with visuals, interactivity and vivid colour; his style was inspired by Ciechanowski's work.", "inferred": false},
-        {"title": "Move from PixiJS to Lit and SVG", "detail": "The first load-balancing version used PixiJS; the current one is a Lit component rendering SVG.", "inferred": false},
-        {"title": "Try GSAP for memory", "detail": "Memory Allocation was his first GSAP use; he says the result became tangled.", "inferred": false},
-        {"title": "Build goal-driven interaction", "detail": "The queueing post uses a goals system (credited to Julian Harris) and a pile of dropped requests (credited to Colin Howe).", "inferred": false},
-        {"title": "Accent text with SVG symbols", "detail": "Small SVG symbols next to coloured words, an idea from an SVG animation course he took while writing.", "inferred": false}
+        {
+          "title": "Start from a personal angle",
+          "detail": "He pairs topics he knows with visuals, interactivity and vivid colour; his style was inspired by Ciechanowski's work.",
+          "inferred": false
+        },
+        {
+          "title": "Move from PixiJS to Lit and SVG",
+          "detail": "The first load-balancing version used PixiJS; the current one is a Lit component rendering SVG.",
+          "inferred": false
+        },
+        {
+          "title": "Try GSAP for memory",
+          "detail": "Memory Allocation was his first GSAP use; he says the result became tangled.",
+          "inferred": false
+        },
+        {
+          "title": "Build goal-driven interaction",
+          "detail": "The queueing post uses a goals system (credited to Julian Harris) and a pile of dropped requests (credited to Colin Howe).",
+          "inferred": false
+        },
+        {
+          "title": "Accent text with SVG symbols",
+          "detail": "Small SVG symbols next to coloured words, an idea from an SVG animation course he took while writing.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Interview", "url": "https://writethatblog.substack.com/p/sam-rose-on-technical-blogging"},
-        {"label": "Author site", "url": "https://samwho.dev/"},
-        {"label": "Related (SVG animation course)", "url": "https://svg-animations.how/"}
+        {
+          "label": "Interview",
+          "url": "https://writethatblog.substack.com/p/sam-rose-on-technical-blogging"
+        },
+        {
+          "label": "Author site",
+          "url": "https://samwho.dev/"
+        },
+        {
+          "label": "Related (SVG animation course)",
+          "url": "https://svg-animations.how/"
+        }
       ]
     }
   ]

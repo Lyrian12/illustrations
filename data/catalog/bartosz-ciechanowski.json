@@ -9,16 +9,49 @@
       "year": 2022,
       "illustration": "A draggable, color-coded 3D model of a watch movement with a reveal slider, teaching how stored spring energy is metered by an escapement into steady hand motion.",
       "category": "3d-scene",
-      "stack": ["unstated"],
-      "techniques": ["drag-to-orbit", "slider-scrub", "color-coding", "pause-toggle", "layering"],
-      "steps": [
-        {"title": "Lay out the timekeeping chain", "detail": "The core parts (barrel, gear train, escape wheel, pallet fork, balance) are first shown in a straight line, then assembled onto a mainplate one part at a time.", "inferred": false},
-        {"title": "Store energy in a spring", "detail": "A mainspring in a barrel is wound by dragging an arbor slider. A click and ratchet stop it unwinding, so energy releases slowly through the gears.", "inferred": false},
-        {"title": "Reduce speed with gears and escapement", "detail": "Four wheels step speed down toward the second hand, targeting a ratio near 343:1. A jeweled pallet fork locks the escape wheel and releases it on each balance swing.", "inferred": false},
-        {"title": "Tune the balance with sliders", "detail": "Sliders for spring stiffness and moment of inertia change the oscillation period; the article's balance beats about 8 times per second.", "inferred": false},
-        {"title": "Render as an interactive 3D model", "detail": "The movement can be rotated by dragging and revealed with a slider; most likely a WebGL scene, which the page doesn't state.", "inferred": true}
+      "stack": [
+        "unstated"
       ],
-      "references": [{"label": "Article", "url": "https://ciechanow.ski/mechanical-watch/"}]
+      "techniques": [
+        "drag-to-orbit",
+        "slider-scrub",
+        "color-coding",
+        "pause-toggle",
+        "layering"
+      ],
+      "steps": [
+        {
+          "title": "Lay out the timekeeping chain",
+          "detail": "The core parts (barrel, gear train, escape wheel, pallet fork, balance) are first shown in a straight line, then assembled onto a mainplate one part at a time.",
+          "inferred": false
+        },
+        {
+          "title": "Store energy in a spring",
+          "detail": "A mainspring in a barrel is wound by dragging an arbor slider. A click and ratchet stop it unwinding, so energy releases slowly through the gears.",
+          "inferred": false
+        },
+        {
+          "title": "Reduce speed with gears and escapement",
+          "detail": "Four wheels step speed down toward the second hand, targeting a ratio near 343:1. A jeweled pallet fork locks the escape wheel and releases it on each balance swing.",
+          "inferred": false
+        },
+        {
+          "title": "Tune the balance with sliders",
+          "detail": "Sliders for spring stiffness and moment of inertia change the oscillation period; the article's balance beats about 8 times per second.",
+          "inferred": false
+        },
+        {
+          "title": "Render as an interactive 3D model",
+          "detail": "The movement can be rotated by dragging and revealed with a slider; most likely a WebGL scene, which the page doesn't state.",
+          "inferred": true
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://ciechanow.ski/mechanical-watch/"
+        }
+      ]
     },
     {
       "url": "https://ciechanow.ski/gears/",
@@ -27,16 +60,53 @@
       "year": 2020,
       "illustration": "Animated gear demos that move from spinning discs to meshing teeth and an involute tooth profile, showing why gear ratios set speed and torque.",
       "category": "svg-animation",
-      "stack": ["unstated"],
-      "techniques": ["slider-scrub", "path-tracing", "pitch-circles", "involute-curve", "play-pause"],
-      "steps": [
-        {"title": "Show angular velocity on a disc", "detail": "A disc with six painted points spins under a speed slider. Each point's speed grows with radius (v = ω·r), so outer points cover more distance per turn.", "inferred": false},
-        {"title": "Couple two friction discs", "detail": "Two touching discs of different radii share rim speed, so output angular velocity scales with the radius ratio and torque scales inversely.", "inferred": false},
-        {"title": "Replace friction with teeth", "detail": "Teeth of equal pitch let gears drive without slipping. The tooth-count ratio equals the radius ratio, fixing the speed relation between shafts.", "inferred": false},
-        {"title": "Trace the involute profile", "detail": "A marker on the end of a string unwinding from a base circle traces the tooth flank. The contact normal then always passes the pitch point; 20° pressure angles are common.", "inferred": false},
-        {"title": "Animate and scrub", "detail": "Play/pause buttons, time sliders and trails of each point's path let readers compare arc lengths. The drawing method isn't stated.", "inferred": true}
+      "stack": [
+        "unstated"
       ],
-      "references": [{"label": "Article", "url": "https://ciechanow.ski/gears/"}]
+      "techniques": [
+        "slider-scrub",
+        "path-tracing",
+        "pitch-circles",
+        "involute-curve",
+        "play-pause"
+      ],
+      "steps": [
+        {
+          "title": "Show angular velocity on a disc",
+          "detail": "A disc with six painted points spins under a speed slider. Each point's speed grows with radius (v = ω·r), so outer points cover more distance per turn.",
+          "inferred": false
+        },
+        {
+          "title": "Couple two friction discs",
+          "detail": "Two touching discs of different radii share rim speed, so output angular velocity scales with the radius ratio and torque scales inversely.",
+          "inferred": false
+        },
+        {
+          "title": "Replace friction with teeth",
+          "detail": "Teeth of equal pitch let gears drive without slipping. The tooth-count ratio equals the radius ratio, fixing the speed relation between shafts.",
+          "inferred": false
+        },
+        {
+          "title": "Trace the involute profile",
+          "detail": "A marker on the end of a string unwinding from a base circle traces the tooth flank. The contact normal then always passes the pitch point; 20° pressure angles are common.",
+          "inferred": false
+        },
+        {
+          "title": "Animate and scrub",
+          "detail": "Play/pause buttons, time sliders and trails of each point's path let readers compare arc lengths. The drawing method isn't stated.",
+          "inferred": true
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://ciechanow.ski/gears/"
+        },
+        {
+          "label": "Full step-by-step lesson (this course)",
+          "url": "/lessons/11-gears"
+        }
+      ]
     },
     {
       "url": "https://ciechanow.ski/cameras-and-lenses/",
@@ -45,16 +115,49 @@
       "year": 2020,
       "illustration": "A ray-optics camera model built up from a pinhole to a thin lens, with a depth-of-field demo tying aperture, focal length and subject distance to what is sharp.",
       "category": "diagram",
-      "stack": ["unstated"],
-      "techniques": ["slider-scrub", "drag-to-orbit", "ray-tracing", "pixel-grid", "dispersion"],
-      "steps": [
-        {"title": "Sample light on a sensor grid", "detail": "A 32×32 grid of photodetectors sits under a Bayer filter (two green, one red, one blue per 2×2 cell). A time slider sets exposure and so pixel brightness.", "inferred": false},
-        {"title": "Pinhole box with two sliders", "detail": "A sensor in a black box gets a hole. One slider sets the hole's diameter and another the sensor distance, showing the inverted image and corner falloff.", "inferred": false},
-        {"title": "Swap the pinhole for a lens", "detail": "A convex lens with adjustable focal length follows 1/so + 1/si = 1/f; sensor placement sets the field of view.", "inferred": false},
-        {"title": "Depth-of-field controls", "detail": "Sliders for aperture, focal length and subject distance drive a focus dot and two depth-limit dots over the sensor's pixel grid.", "inferred": false},
-        {"title": "Add aberrations", "detail": "Lens-radius and dispersion sliders split red, green and blue rays to show spherical and chromatic aberration. The ray renderer isn't described.", "inferred": true}
+      "stack": [
+        "unstated"
       ],
-      "references": [{"label": "Article", "url": "https://ciechanow.ski/cameras-and-lenses/"}]
+      "techniques": [
+        "slider-scrub",
+        "drag-to-orbit",
+        "ray-tracing",
+        "pixel-grid",
+        "dispersion"
+      ],
+      "steps": [
+        {
+          "title": "Sample light on a sensor grid",
+          "detail": "A 32×32 grid of photodetectors sits under a Bayer filter (two green, one red, one blue per 2×2 cell). A time slider sets exposure and so pixel brightness.",
+          "inferred": false
+        },
+        {
+          "title": "Pinhole box with two sliders",
+          "detail": "A sensor in a black box gets a hole. One slider sets the hole's diameter and another the sensor distance, showing the inverted image and corner falloff.",
+          "inferred": false
+        },
+        {
+          "title": "Swap the pinhole for a lens",
+          "detail": "A convex lens with adjustable focal length follows 1/so + 1/si = 1/f; sensor placement sets the field of view.",
+          "inferred": false
+        },
+        {
+          "title": "Depth-of-field controls",
+          "detail": "Sliders for aperture, focal length and subject distance drive a focus dot and two depth-limit dots over the sensor's pixel grid.",
+          "inferred": false
+        },
+        {
+          "title": "Add aberrations",
+          "detail": "Lens-radius and dispersion sliders split red, green and blue rays to show spherical and chromatic aberration. The ray renderer isn't described.",
+          "inferred": true
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://ciechanow.ski/cameras-and-lenses/"
+        }
+      ]
     },
     {
       "url": "https://ciechanow.ski/bicycle/",
@@ -63,16 +166,49 @@
       "year": 2023,
       "illustration": "A tire-and-road demo where linear and angular velocity sliders show how the slip ratio sets the force a tire can push with, plotted as a force-versus-slip curve.",
       "category": "3d-scene",
-      "stack": ["unstated"],
-      "techniques": ["slider-scrub", "drag-to-orbit", "force-arrows", "plots", "color-coding"],
-      "steps": [
-        {"title": "Roll a lone wheel", "detail": "A painted wheel rolls under sliders for forward and angular velocity, showing when it rolls cleanly, slides, or spins.", "inferred": false},
-        {"title": "Mark tread in the contact patch", "detail": "Markers on the tread show deformation under load. Slip ratio s = (ω − ω0)/ω0 compares actual spin with free-rolling spin.", "inferred": false},
-        {"title": "Plot force against slip", "detail": "A force-versus-slip curve with a vertical-load slider: force rises with slip, peaks, then tapers; more load raises the peak.", "inferred": false},
-        {"title": "Draw forces and moments", "detail": "Colored arrows show forces, dashed lines show lever arms, and colored rectangles compare moments, so balanced moments show equal areas.", "inferred": false},
-        {"title": "Render draggable 3D views", "detail": "Views rotate by dragging over a checkerboard ground. The rendering technology isn't stated; a WebGL scene is likely.", "inferred": true}
+      "stack": [
+        "unstated"
       ],
-      "references": [{"label": "Article", "url": "https://ciechanow.ski/bicycle/"}]
+      "techniques": [
+        "slider-scrub",
+        "drag-to-orbit",
+        "force-arrows",
+        "plots",
+        "color-coding"
+      ],
+      "steps": [
+        {
+          "title": "Roll a lone wheel",
+          "detail": "A painted wheel rolls under sliders for forward and angular velocity, showing when it rolls cleanly, slides, or spins.",
+          "inferred": false
+        },
+        {
+          "title": "Mark tread in the contact patch",
+          "detail": "Markers on the tread show deformation under load. Slip ratio s = (ω − ω0)/ω0 compares actual spin with free-rolling spin.",
+          "inferred": false
+        },
+        {
+          "title": "Plot force against slip",
+          "detail": "A force-versus-slip curve with a vertical-load slider: force rises with slip, peaks, then tapers; more load raises the peak.",
+          "inferred": false
+        },
+        {
+          "title": "Draw forces and moments",
+          "detail": "Colored arrows show forces, dashed lines show lever arms, and colored rectangles compare moments, so balanced moments show equal areas.",
+          "inferred": false
+        },
+        {
+          "title": "Render draggable 3D views",
+          "detail": "Views rotate by dragging over a checkerboard ground. The rendering technology isn't stated; a WebGL scene is likely.",
+          "inferred": true
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://ciechanow.ski/bicycle/"
+        }
+      ]
     },
     {
       "url": "https://ciechanow.ski/internal-combustion-engine/",
@@ -81,16 +217,48 @@
       "year": 2021,
       "illustration": "A cam-profile demo where height and angular-span sliders reshape a cam, with a plot of valve lift against cam angle, showing when and how far a valve opens.",
       "category": "diagram",
-      "stack": ["unstated"],
-      "techniques": ["slider-scrub", "plots", "cross-section", "gear-ratio"],
-      "steps": [
-        {"title": "Start from crank and cannon", "detail": "A crank turns force into torque. A cannonball becomes a piston in a cylinder with valves and a spark, building the four-stroke cycle in stages.", "inferred": false},
-        {"title": "Assemble block, crank and pistons", "detail": "Four inline cylinders on a crankshaft with five main and four rod journals; a slider sets crank angle to show piston travel.", "inferred": false},
-        {"title": "Shape the cam lift profile", "detail": "Sliders set the height and angular span of a cam bump; a plot of lift against cam angle shows when the valve opens and how far.", "inferred": false},
-        {"title": "Gear the camshaft to the crank", "detail": "The crank gear is half the size of each cam gear, so the camshaft turns once per two crank turns, matching the four-stroke cycle.", "inferred": false},
-        {"title": "Plot torque and flywheel smoothing", "detail": "Pressure and inertia torques from each piston are summed in plots; a heavy flywheel adds inertia to smooth angular velocity.", "inferred": false}
+      "stack": [
+        "unstated"
       ],
-      "references": [{"label": "Article", "url": "https://ciechanow.ski/internal-combustion-engine/"}]
+      "techniques": [
+        "slider-scrub",
+        "plots",
+        "cross-section",
+        "gear-ratio"
+      ],
+      "steps": [
+        {
+          "title": "Start from crank and cannon",
+          "detail": "A crank turns force into torque. A cannonball becomes a piston in a cylinder with valves and a spark, building the four-stroke cycle in stages.",
+          "inferred": false
+        },
+        {
+          "title": "Assemble block, crank and pistons",
+          "detail": "Four inline cylinders on a crankshaft with five main and four rod journals; a slider sets crank angle to show piston travel.",
+          "inferred": false
+        },
+        {
+          "title": "Shape the cam lift profile",
+          "detail": "Sliders set the height and angular span of a cam bump; a plot of lift against cam angle shows when the valve opens and how far.",
+          "inferred": false
+        },
+        {
+          "title": "Gear the camshaft to the crank",
+          "detail": "The crank gear is half the size of each cam gear, so the camshaft turns once per two crank turns, matching the four-stroke cycle.",
+          "inferred": false
+        },
+        {
+          "title": "Plot torque and flywheel smoothing",
+          "detail": "Pressure and inertia torques from each piston are summed in plots; a heavy flywheel adds inertia to smooth angular velocity.",
+          "inferred": false
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://ciechanow.ski/internal-combustion-engine/"
+        }
+      ]
     },
     {
       "url": "https://ciechanow.ski/gps/",
@@ -99,15 +267,43 @@
       "year": 2022,
       "illustration": "A draggable object around a fixed Earth, with gravity and velocity arrows and the resulting path, teaching why gravity-bound paths are ellipses and when a path escapes.",
       "category": "explorable-essay",
-      "stack": ["unstated"],
-      "techniques": ["drag-to-place", "vector-arrows", "simulation", "trajectory-trace"],
-      "steps": [
-        {"title": "Place a draggable body", "detail": "The object can be grabbed and moved around a fixed Earth; releasing it starts the motion from wherever it was dropped.", "inferred": false},
-        {"title": "Show gravity and velocity arrows", "detail": "Small blue arrows show the pull toward Earth at the current spot, and a yellow arrow shows the current velocity.", "inferred": false},
-        {"title": "Step under inverse-square gravity", "detail": "Each frame applies F = G·m·M / r² to update velocity and position. The formula is stated; the numerical integrator isn't.", "inferred": true},
-        {"title": "Add an initial velocity", "detail": "With a starting velocity the path can fall back, stay bound in an ellipse, or escape on a hyperbola.", "inferred": false}
+      "stack": [
+        "unstated"
       ],
-      "references": [{"label": "Article", "url": "https://ciechanow.ski/gps/"}]
+      "techniques": [
+        "drag-to-place",
+        "vector-arrows",
+        "simulation",
+        "trajectory-trace"
+      ],
+      "steps": [
+        {
+          "title": "Place a draggable body",
+          "detail": "The object can be grabbed and moved around a fixed Earth; releasing it starts the motion from wherever it was dropped.",
+          "inferred": false
+        },
+        {
+          "title": "Show gravity and velocity arrows",
+          "detail": "Small blue arrows show the pull toward Earth at the current spot, and a yellow arrow shows the current velocity.",
+          "inferred": false
+        },
+        {
+          "title": "Step under inverse-square gravity",
+          "detail": "Each frame applies F = G·m·M / r² to update velocity and position. The formula is stated; the numerical integrator isn't.",
+          "inferred": true
+        },
+        {
+          "title": "Add an initial velocity",
+          "detail": "With a starting velocity the path can fall back, stay bound in an ellipse, or escape on a hyperbola.",
+          "inferred": false
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://ciechanow.ski/gps/"
+        }
+      ]
     },
     {
       "url": "https://ciechanow.ski/sound/",
@@ -116,15 +312,43 @@
       "year": 2022,
       "illustration": "A canvas where a hand-drawn periodic shape is approximated by 64 sine waves of increasing frequency, with amplitude bars and a running sum, teaching Fourier decomposition.",
       "category": "data-viz",
-      "stack": ["unstated"],
-      "techniques": ["draw-to-input", "sine-superposition", "amplitude-bars", "fourier"],
-      "steps": [
-        {"title": "Accept a hand-drawn shape", "detail": "The top panel lets you sketch the target waveform, which the demo treats as one period of a repeating pattern.", "inferred": false},
-        {"title": "Build a bank of sine components", "detail": "64 sine components of increasing frequency, each with an amplitude computed from the drawing. The exact computation isn't given.", "inferred": true},
-        {"title": "Animate the running sum", "detail": "Each component's contribution appears as arrows pushing the curve, so the approximation builds up term by term.", "inferred": false},
-        {"title": "Plot amplitudes as bars", "detail": "Every sine's amplitude is a bar, packed side by side in the bottom panel as a spectrum.", "inferred": false}
+      "stack": [
+        "unstated"
       ],
-      "references": [{"label": "Article", "url": "https://ciechanow.ski/sound/"}]
+      "techniques": [
+        "draw-to-input",
+        "sine-superposition",
+        "amplitude-bars",
+        "fourier"
+      ],
+      "steps": [
+        {
+          "title": "Accept a hand-drawn shape",
+          "detail": "The top panel lets you sketch the target waveform, which the demo treats as one period of a repeating pattern.",
+          "inferred": false
+        },
+        {
+          "title": "Build a bank of sine components",
+          "detail": "64 sine components of increasing frequency, each with an amplitude computed from the drawing. The exact computation isn't given.",
+          "inferred": true
+        },
+        {
+          "title": "Animate the running sum",
+          "detail": "Each component's contribution appears as arrows pushing the curve, so the approximation builds up term by term.",
+          "inferred": false
+        },
+        {
+          "title": "Plot amplitudes as bars",
+          "detail": "Every sine's amplitude is a bar, packed side by side in the bottom panel as a spectrum.",
+          "inferred": false
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://ciechanow.ski/sound/"
+        }
+      ]
     },
     {
       "url": "https://ciechanow.ski/airfoil/",
@@ -133,15 +357,43 @@
       "year": 2024,
       "illustration": "Draggable regions of high and low pressure shown as colors, contours and a 3D terrain, teaching that only differences from the static background push on a body.",
       "category": "3d-scene",
-      "stack": ["unstated"],
-      "techniques": ["drag-to-place", "diverging-color-map", "contour-lines", "heightfield"],
-      "steps": [
-        {"title": "Define draggable pressure sources", "detail": "Each circle has a strength and range; dragging it reshapes the combined field, and forces on the airfoil update with it.", "inferred": false},
-        {"title": "Color by difference from static", "detail": "Red is above static pressure, blue below, and no color means static, because only differences produce net force.", "inferred": false},
-        {"title": "Draw contours at fixed steps", "detail": "Lines of equal pressure at equal increments; tightly spaced lines mark where pressure changes quickly.", "inferred": false},
-        {"title": "Render pressure as terrain", "detail": "High pressure raises a surface and low pressure lowers it, so air behaves like a marble rolling over hills. The rendering method is inferred.", "inferred": true}
+      "stack": [
+        "unstated"
       ],
-      "references": [{"label": "Article", "url": "https://ciechanow.ski/airfoil/"}]
+      "techniques": [
+        "drag-to-place",
+        "diverging-color-map",
+        "contour-lines",
+        "heightfield"
+      ],
+      "steps": [
+        {
+          "title": "Define draggable pressure sources",
+          "detail": "Each circle has a strength and range; dragging it reshapes the combined field, and forces on the airfoil update with it.",
+          "inferred": false
+        },
+        {
+          "title": "Color by difference from static",
+          "detail": "Red is above static pressure, blue below, and no color means static, because only differences produce net force.",
+          "inferred": false
+        },
+        {
+          "title": "Draw contours at fixed steps",
+          "detail": "Lines of equal pressure at equal increments; tightly spaced lines mark where pressure changes quickly.",
+          "inferred": false
+        },
+        {
+          "title": "Render pressure as terrain",
+          "detail": "High pressure raises a surface and low pressure lowers it, so air behaves like a marble rolling over hills. The rendering method is inferred.",
+          "inferred": true
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://ciechanow.ski/airfoil/"
+        }
+      ]
     },
     {
       "url": "https://ciechanow.ski/moon/",
@@ -150,16 +402,48 @@
       "year": 2024,
       "illustration": "A two-body gravity playground with predicted paths and a camera slider between the bodies, showing a straight barycenter path and elliptical relative orbits.",
       "category": "3d-scene",
-      "stack": ["unstated"],
-      "techniques": ["drag-to-place", "trajectory-preview", "camera-slider", "relative-frame"],
-      "steps": [
-        {"title": "Compute pairwise gravity", "detail": "Each body's acceleration is G times the other's mass over the squared separation, applied at every step.", "inferred": false},
-        {"title": "Preview trajectories", "detail": "Thin lines show each body's path before release, most likely by running the simulation ahead from the current settings.", "inferred": true},
-        {"title": "Move a camera between the bodies", "detail": "A slider places the camera anywhere between them. At the barycenter the camera moves in a straight line, separating drift from orbiting.", "inferred": false},
-        {"title": "Trace paths in the camera frame", "detail": "A plane attached to the camera records each trail; both bodies trace ellipses of the same shape.", "inferred": false},
-        {"title": "Tune eccentricity and axis", "detail": "Sliders set eccentricity and semi-major axis; the apsides are marked on the ellipse.", "inferred": false}
+      "stack": [
+        "unstated"
       ],
-      "references": [{"label": "Article", "url": "https://ciechanow.ski/moon/"}]
+      "techniques": [
+        "drag-to-place",
+        "trajectory-preview",
+        "camera-slider",
+        "relative-frame"
+      ],
+      "steps": [
+        {
+          "title": "Compute pairwise gravity",
+          "detail": "Each body's acceleration is G times the other's mass over the squared separation, applied at every step.",
+          "inferred": false
+        },
+        {
+          "title": "Preview trajectories",
+          "detail": "Thin lines show each body's path before release, most likely by running the simulation ahead from the current settings.",
+          "inferred": true
+        },
+        {
+          "title": "Move a camera between the bodies",
+          "detail": "A slider places the camera anywhere between them. At the barycenter the camera moves in a straight line, separating drift from orbiting.",
+          "inferred": false
+        },
+        {
+          "title": "Trace paths in the camera frame",
+          "detail": "A plane attached to the camera records each trail; both bodies trace ellipses of the same shape.",
+          "inferred": false
+        },
+        {
+          "title": "Tune eccentricity and axis",
+          "detail": "Sliders set eccentricity and semi-major axis; the apsides are marked on the ellipse.",
+          "inferred": false
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://ciechanow.ski/moon/"
+        }
+      ]
     },
     {
       "url": "https://ciechanow.ski/lights-and-shadows/",
@@ -168,16 +452,48 @@
       "year": 2020,
       "illustration": "A swarm of tiny lights surrounds a scene and a slider grows the sphere until it encloses the viewer, teaching that uniform light from every direction gives uniform matte shading.",
       "category": "3d-scene",
-      "stack": ["unstated"],
-      "techniques": ["slider-scrub", "hemisphere-projection", "light-sampling", "lambertian-shading"],
-      "steps": [
-        {"title": "Scatter emitters on a sphere", "detail": "Many tiny lights around a point; their projections onto the local hemisphere show how much light each direction contributes.", "inferred": false},
-        {"title": "Grow the sphere with a slider", "detail": "The slider enlarges the sphere of lights until it encloses the viewer, so the scene is lit from every direction.", "inferred": false},
-        {"title": "Shade with a cosine model", "detail": "A matte point's brightness is the incoming light weighted by the cosine of the incidence angle; uniform surroundings give uniform shade.", "inferred": false},
-        {"title": "Occlude with a black tile", "detail": "Moving a black tile blocks part of the hemisphere, so the shadow darkens as the tile approaches the surface.", "inferred": false},
-        {"title": "Render interactively", "detail": "No stack is named; a canvas or WebGL scene that re-shades on input is plausible.", "inferred": true}
+      "stack": [
+        "unstated"
       ],
-      "references": [{"label": "Article", "url": "https://ciechanow.ski/lights-and-shadows/"}]
+      "techniques": [
+        "slider-scrub",
+        "hemisphere-projection",
+        "light-sampling",
+        "lambertian-shading"
+      ],
+      "steps": [
+        {
+          "title": "Scatter emitters on a sphere",
+          "detail": "Many tiny lights around a point; their projections onto the local hemisphere show how much light each direction contributes.",
+          "inferred": false
+        },
+        {
+          "title": "Grow the sphere with a slider",
+          "detail": "The slider enlarges the sphere of lights until it encloses the viewer, so the scene is lit from every direction.",
+          "inferred": false
+        },
+        {
+          "title": "Shade with a cosine model",
+          "detail": "A matte point's brightness is the incoming light weighted by the cosine of the incidence angle; uniform surroundings give uniform shade.",
+          "inferred": false
+        },
+        {
+          "title": "Occlude with a black tile",
+          "detail": "Moving a black tile blocks part of the hemisphere, so the shadow darkens as the tile approaches the surface.",
+          "inferred": false
+        },
+        {
+          "title": "Render interactively",
+          "detail": "No stack is named; a canvas or WebGL scene that re-shades on input is plausible.",
+          "inferred": true
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://ciechanow.ski/lights-and-shadows/"
+        }
+      ]
     },
     {
       "url": "https://ciechanow.ski/color-spaces/",
@@ -186,16 +502,48 @@
       "year": 2019,
       "illustration": "Two skewed cubes show how a 3×3 matrix maps one set of RGB primaries to another, with a color marker, teaching gamut and why some colors fall outside a space.",
       "category": "3d-scene",
-      "stack": ["unstated (WebGL for some demos)"],
-      "techniques": ["drag-to-rotate", "slider-scrub", "matrix-transform", "gamut"],
-      "steps": [
-        {"title": "Derive the 3×3 primaries matrix", "detail": "Matching each source primary in the target space gives nine coefficients; the example's first row begins 0.712, 0.221, 0.067.", "inferred": false},
-        {"title": "Draw the source cube", "detail": "The outer cube is the source's unit RGB cube; the target appears as a skewed parallelepiped produced by the matrix.", "inferred": false},
-        {"title": "Drive a color marker with sliders", "detail": "Sliders set a color's components and a marker moves inside both shapes, showing where it sits in each space.", "inferred": false},
-        {"title": "Invert for the reverse mapping", "detail": "The reverse conversion is the matrix inverse. Components below 0 or above 1 mark colors outside the other gamut.", "inferred": false},
-        {"title": "Build the rotatable 3D view", "detail": "The cubes rotate by dragging; another demo on the page explicitly requires WebGL, so this one likely uses it too.", "inferred": true}
+      "stack": [
+        "unstated (WebGL for some demos)"
       ],
-      "references": [{"label": "Article", "url": "https://ciechanow.ski/color-spaces/"}]
+      "techniques": [
+        "drag-to-rotate",
+        "slider-scrub",
+        "matrix-transform",
+        "gamut"
+      ],
+      "steps": [
+        {
+          "title": "Derive the 3×3 primaries matrix",
+          "detail": "Matching each source primary in the target space gives nine coefficients; the example's first row begins 0.712, 0.221, 0.067.",
+          "inferred": false
+        },
+        {
+          "title": "Draw the source cube",
+          "detail": "The outer cube is the source's unit RGB cube; the target appears as a skewed parallelepiped produced by the matrix.",
+          "inferred": false
+        },
+        {
+          "title": "Drive a color marker with sliders",
+          "detail": "Sliders set a color's components and a marker moves inside both shapes, showing where it sits in each space.",
+          "inferred": false
+        },
+        {
+          "title": "Invert for the reverse mapping",
+          "detail": "The reverse conversion is the matrix inverse. Components below 0 or above 1 mark colors outside the other gamut.",
+          "inferred": false
+        },
+        {
+          "title": "Build the rotatable 3D view",
+          "detail": "The cubes rotate by dragging; another demo on the page explicitly requires WebGL, so this one likely uses it too.",
+          "inferred": true
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://ciechanow.ski/color-spaces/"
+        }
+      ]
     },
     {
       "url": "https://ciechanow.ski/alpha-compositing/",
@@ -204,16 +552,48 @@
       "year": 2019,
       "illustration": "A draggable red heart over a black club, switchable between Porter-Duff operators with a source-over minimap, teaching how alpha and premultiplied color define compositing.",
       "category": "diagram",
-      "stack": ["unstated"],
-      "techniques": ["drag-to-move", "operator-switch", "minimap", "premultiplied-alpha"],
-      "steps": [
-        {"title": "Set up source and destination", "detail": "The destination is a black clubs symbol and the source a red hearts symbol. Each pixel's alpha is coverage times opacity.", "inferred": false},
-        {"title": "Store colors premultiplied", "detail": "Each channel is multiplied by alpha, so every operator reduces to a source term plus a destination term.", "inferred": false},
-        {"title": "Pick per-operator factors", "detail": "Each operator picks a source factor from 0, 1, DA, 1−DA and a destination factor from 0, 1, SA, 1−SA. Source-over is 1 and 1−SA.", "inferred": false},
-        {"title": "Drag and compare", "detail": "Dragging the heart updates the composite live; a minimap always shows plain source-over for reference.", "inferred": false},
-        {"title": "Blend per pixel", "detail": "No stack is named; a per-pixel blend in canvas or a WebGL shader is plausible.", "inferred": true}
+      "stack": [
+        "unstated"
       ],
-      "references": [{"label": "Article", "url": "https://ciechanow.ski/alpha-compositing/"}]
+      "techniques": [
+        "drag-to-move",
+        "operator-switch",
+        "minimap",
+        "premultiplied-alpha"
+      ],
+      "steps": [
+        {
+          "title": "Set up source and destination",
+          "detail": "The destination is a black clubs symbol and the source a red hearts symbol. Each pixel's alpha is coverage times opacity.",
+          "inferred": false
+        },
+        {
+          "title": "Store colors premultiplied",
+          "detail": "Each channel is multiplied by alpha, so every operator reduces to a source term plus a destination term.",
+          "inferred": false
+        },
+        {
+          "title": "Pick per-operator factors",
+          "detail": "Each operator picks a source factor from 0, 1, DA, 1−DA and a destination factor from 0, 1, SA, 1−SA. Source-over is 1 and 1−SA.",
+          "inferred": false
+        },
+        {
+          "title": "Drag and compare",
+          "detail": "Dragging the heart updates the composite live; a minimap always shows plain source-over for reference.",
+          "inferred": false
+        },
+        {
+          "title": "Blend per pixel",
+          "detail": "No stack is named; a per-pixel blend in canvas or a WebGL shader is plausible.",
+          "inferred": true
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://ciechanow.ski/alpha-compositing/"
+        }
+      ]
     }
   ]
 }

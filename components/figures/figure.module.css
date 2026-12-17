@@ -72,7 +72,7 @@
   overflow: visible;
 }
 
-.guide { stroke: var(--support); stroke-width: 1px; stroke-dasharray: 2 4; }
+.guide { fill: none; stroke: var(--support); stroke-width: 1px; stroke-dasharray: 2 4; }
 .line { fill: none; stroke: var(--ink); stroke-width: 1.25px; stroke-linecap: round; stroke-linejoin: round; }
 .dot { fill: var(--ink); }
 
@@ -218,3 +218,58 @@
 }
 .name { font-weight: 500; fill: var(--text-primary); }
 .spec { fill: var(--text-tertiary); }
+
+/* ─── Part 2 figures (lessons 07–12) ───────────────────────────────── */
+.small { font-size: 8px; fill: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+.mid { text-anchor: middle; }
+.pulse { fill: none; stroke: var(--figure-accent); stroke-width: 1.5px; }
+
+/* cells (hash buckets, grids, matrices) */
+.cell { fill: color-mix(in oklab, var(--gray-12) 3%, transparent); stroke: var(--figure-line); stroke-width: 0.5px; }
+.cellOn { fill: color-mix(in oklab, var(--gray-12) 22%, transparent); stroke: var(--figure-line); stroke-width: 0.5px; }
+.count { font-size: 9px; fill: var(--text-primary); text-anchor: middle; font-variant-numeric: tabular-nums; stroke: var(--figure-surface); stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; }
+.pos { fill: var(--blue); }
+.neg { fill: var(--red); }
+
+/* bits (bloom filter) */
+.bit { fill: var(--figure-surface); stroke: var(--figure-line); stroke-width: 1px; transition: fill 200ms ease, stroke 200ms ease; }
+.bitOn { fill: var(--ink); stroke: var(--ink); }
+.ring { fill: none; stroke: var(--figure-accent); stroke-width: 1.25px; }
+
+/* drag handles */
+.track { fill: none; stroke: color-mix(in oklab, var(--figure-accent) 35%, transparent); stroke-width: 6px; stroke-linecap: round; }
+.handle { fill: var(--figure-surface); stroke: var(--text-primary); stroke-width: 2px; }
+.hit { fill: transparent; cursor: grab; touch-action: none; outline: none; }
+.hit:active { cursor: grabbing; }
+.hit:focus-visible + .handle, .handle:focus-visible { stroke: var(--figure-accent); stroke-width: 3px; }
+
+/* gears */
+.gear { fill: color-mix(in oklab, var(--gray-12) 8%, transparent); stroke: var(--ink); stroke-width: 1px; stroke-linejoin: round; }
+.spin { transform-origin: 0 0; }
+.accentDot { fill: var(--figure-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .spinCw { animation: spin var(--period) linear infinite; }
+  .spinCcw { animation: spin var(--period) linear infinite reverse; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* HTML controls under a figure */
+.controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px 4px 0; font-size: 12px; color: var(--text-tertiary);
+}
+.controls input[type="range"] { flex: 1 1 160px; accent-color: var(--figure-accent); }
+.controls input[type="text"], .controls button {
+  font: inherit; font-size: 12px; color: var(--text-primary);
+  background: var(--background-secondary); border: 1px solid var(--border-secondary);
+  border-radius: 6px; padding: 3px 8px;
+}
+.controls button { cursor: pointer; }
+.controls button:active { transform: scale(0.97); }
+.controls code { font-size: 11px; }
+
+/* opaque boxes: things that pass underneath disappear */
+.opaque { fill: var(--figure-surface); }
+
+/* dragging across a figure should never select its labels */
+.svg, .walletSvg { -webkit-user-select: none; user-select: none; }

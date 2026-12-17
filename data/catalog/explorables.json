@@ -9,19 +9,57 @@
       "year": 2014,
       "illustration": "Triangles and squares that move when unhappy, showing that a mild individual preference for similar neighbors produces heavy collective segregation.",
       "category": "explorable-essay",
-      "stack": ["JavaScript"],
-      "techniques": ["agent-based", "simulation", "drag-and-drop", "sliders", "sandbox"],
+      "stack": [
+        "JavaScript"
+      ],
+      "techniques": [
+        "agent-based",
+        "simulation",
+        "drag-and-drop",
+        "sliders",
+        "sandbox"
+      ],
       "steps": [
-        {"title": "Lay out a shape grid", "detail": "Triangles and squares at a 50/50 mix with some empty cells.", "inferred": true},
-        {"title": "One happiness rule", "detail": "A shape is unhappy if fewer than a third of its neighbors match it; only unhappy shapes move.", "inferred": false},
-        {"title": "Start with manual dragging", "detail": "Readers drag unhappy shapes themselves first, so they feel the rule before automation.", "inferred": false},
-        {"title": "Automate with a metric", "detail": "Unhappy shapes move to random empty cells while a graph tracks segregation over time.", "inferred": false},
-        {"title": "Sweep the bias", "detail": "A slider sets preference strength; segregation jumps once it passes a third.", "inferred": false},
-        {"title": "Anti-bias and sandbox", "detail": "Shapes demanding a little diversity unmix a segregated board; an open sandbox ends the piece.", "inferred": false}
+        {
+          "title": "Lay out a shape grid",
+          "detail": "Triangles and squares at a 50/50 mix with some empty cells.",
+          "inferred": true
+        },
+        {
+          "title": "One happiness rule",
+          "detail": "A shape is unhappy if fewer than a third of its neighbors match it; only unhappy shapes move.",
+          "inferred": false
+        },
+        {
+          "title": "Start with manual dragging",
+          "detail": "Readers drag unhappy shapes themselves first, so they feel the rule before automation.",
+          "inferred": false
+        },
+        {
+          "title": "Automate with a metric",
+          "detail": "Unhappy shapes move to random empty cells while a graph tracks segregation over time.",
+          "inferred": false
+        },
+        {
+          "title": "Sweep the bias",
+          "detail": "A slider sets preference strength; segregation jumps once it passes a third.",
+          "inferred": false
+        },
+        {
+          "title": "Anti-bias and sandbox",
+          "detail": "Shapes demanding a little diversity unmix a segregated board; an open sandbox ends the piece.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://ncase.me/polygons/"},
-        {"label": "Schelling (1971)", "url": "http://www.stat.berkeley.edu/~aldous/157/Papers/Schelling_Seg_Models.pdf"}
+        {
+          "label": "Article",
+          "url": "https://ncase.me/polygons/"
+        },
+        {
+          "label": "Schelling (1971)",
+          "url": "http://www.stat.berkeley.edu/~aldous/157/Papers/Schelling_Seg_Models.pdf"
+        }
       ]
     },
     {
@@ -31,17 +69,45 @@
       "year": 2017,
       "illustration": "A progression from a concrete hands-on opening, through step-by-step reasoning, to an open sandbox.",
       "category": "process",
-      "stack": ["(process essay)"],
-      "techniques": ["concrete-first", "ladder-of-abstraction", "sandbox"],
+      "stack": [
+        "(process essay)"
+      ],
+      "techniques": [
+        "concrete-first",
+        "ladder-of-abstraction",
+        "sandbox"
+      ],
       "steps": [
-        {"title": "Start with a compelling question", "detail": "Pose it as a game (Polygons) or a story (Trust) so the reader wants the answer.", "inferred": false},
-        {"title": "Open with a concrete experience", "detail": "Begin with something the reader does directly, chosen so later material can build on it.", "inferred": false},
-        {"title": "Climb with linked reasoning", "detail": "Move up one abstraction at a time, each idea connected to the last with 'but' and 'therefore'.", "inferred": false},
-        {"title": "End with a sandbox", "detail": "Let readers explore their own questions and go beyond the teacher.", "inferred": false}
+        {
+          "title": "Start with a compelling question",
+          "detail": "Pose it as a game (Polygons) or a story (Trust) so the reader wants the answer.",
+          "inferred": false
+        },
+        {
+          "title": "Open with a concrete experience",
+          "detail": "Begin with something the reader does directly, chosen so later material can build on it.",
+          "inferred": false
+        },
+        {
+          "title": "Climb with linked reasoning",
+          "detail": "Move up one abstraction at a time, each idea connected to the last with 'but' and 'therefore'.",
+          "inferred": false
+        },
+        {
+          "title": "End with a sandbox",
+          "detail": "Let readers explore their own questions and go beyond the teacher.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://blog.ncase.me/how-i-make-an-explorable-explanation/"},
-        {"label": "Source code (blog)", "url": "https://github.com/ncase/blog"}
+        {
+          "label": "Article",
+          "url": "https://blog.ncase.me/how-i-make-an-explorable-explanation/"
+        },
+        {
+          "label": "Source code (blog)",
+          "url": "https://github.com/ncase/blog"
+        }
       ]
     },
     {
@@ -51,18 +117,55 @@
       "year": 2014,
       "illustration": "A green-and-red matrix of shuffle bias counting where each element lands across thousands of runs: a shuffle can look random once yet still be biased.",
       "category": "data-viz",
-      "stack": ["JavaScript", "D3"],
-      "techniques": ["matrix-diagram", "small-multiples", "simulation"],
+      "stack": [
+        "JavaScript",
+        "D3"
+      ],
+      "techniques": [
+        "matrix-diagram",
+        "small-multiples",
+        "simulation"
+      ],
       "steps": [
-        {"title": "Define bias", "detail": "Bias for element i landing at j is observed frequency compared with the unbiased 1/n.", "inferred": false},
-        {"title": "Shuffle and count", "detail": "Run thousands of times and tally source → target index into a matrix.", "inferred": false},
-        {"title": "Lay out the n×n matrix", "detail": "Columns are index before, rows index after; each cell is one movement.", "inferred": false},
-        {"title": "Color by sign", "detail": "Green for more often than expected, red for less, so streaks stand out.", "inferred": false},
-        {"title": "Compare implementations", "detail": "Fisher-Yates shows no pattern; a random-comparator sort shows browser-specific bias.", "inferred": false}
+        {
+          "title": "Define bias",
+          "detail": "Bias for element i landing at j is observed frequency compared with the unbiased 1/n.",
+          "inferred": false
+        },
+        {
+          "title": "Shuffle and count",
+          "detail": "Run thousands of times and tally source → target index into a matrix.",
+          "inferred": false
+        },
+        {
+          "title": "Lay out the n×n matrix",
+          "detail": "Columns are index before, rows index after; each cell is one movement.",
+          "inferred": false
+        },
+        {
+          "title": "Color by sign",
+          "detail": "Green for more often than expected, red for less, so streaks stand out.",
+          "inferred": false
+        },
+        {
+          "title": "Compare implementations",
+          "detail": "Fisher-Yates shows no pattern; a random-comparator sort shows browser-specific bias.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://bost.ocks.org/mike/algorithms/"},
-        {"label": "Shuffle comparison", "url": "https://bost.ocks.org/mike/shuffle/compare.html"}
+        {
+          "label": "Article",
+          "url": "https://bost.ocks.org/mike/algorithms/"
+        },
+        {
+          "label": "Full step-by-step lesson (this course)",
+          "url": "/lessons/12-shuffle-bias"
+        },
+        {
+          "label": "Shuffle comparison",
+          "url": "https://bost.ocks.org/mike/shuffle/compare.html"
+        }
       ]
     },
     {
@@ -72,18 +175,52 @@
       "year": null,
       "illustration": "A complex waveform built from rotating circular components, teaching the Discrete Fourier Transform as a sum of phasors.",
       "category": "explorable-essay",
-      "stack": ["D3.js", "SVG"],
-      "techniques": ["phasors", "sum-of-components", "animation", "step-controls"],
+      "stack": [
+        "D3.js",
+        "SVG"
+      ],
+      "techniques": [
+        "phasors",
+        "sum-of-components",
+        "animation",
+        "step-controls"
+      ],
       "steps": [
-        {"title": "Anchor on the DFT", "detail": "The sum over samples x[n] times a complex exponential whose phase depends on bin k is what the visuals express.", "inferred": false},
-        {"title": "Each component as a circle", "detail": "A circle per frequency component, rotating at a rate set by its index.", "inferred": true},
-        {"title": "Chain circle tips", "detail": "Tips connect tail to tail so their vector sum traces the composite signal.", "inferred": true},
-        {"title": "Trace the waveform", "detail": "The sum is plotted over time beside the circles.", "inferred": true},
-        {"title": "Build in D3", "detail": "The page says every visualization uses D3; data-bound SVG with an animation loop is likely.", "inferred": true}
+        {
+          "title": "Anchor on the DFT",
+          "detail": "The sum over samples x[n] times a complex exponential whose phase depends on bin k is what the visuals express.",
+          "inferred": false
+        },
+        {
+          "title": "Each component as a circle",
+          "detail": "A circle per frequency component, rotating at a rate set by its index.",
+          "inferred": true
+        },
+        {
+          "title": "Chain circle tips",
+          "detail": "Tips connect tail to tail so their vector sum traces the composite signal.",
+          "inferred": true
+        },
+        {
+          "title": "Trace the waveform",
+          "detail": "The sum is plotted over time beside the circles.",
+          "inferred": true
+        },
+        {
+          "title": "Build in D3",
+          "detail": "The page says every visualization uses D3; data-bound SVG with an animation loop is likely.",
+          "inferred": true
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://jackschaedler.github.io/circles-sines-signals/"},
-        {"label": "Source code", "url": "https://github.com/jackschaedler/circles-sines-signals"}
+        {
+          "label": "Article",
+          "url": "https://jackschaedler.github.io/circles-sines-signals/"
+        },
+        {
+          "label": "Source code",
+          "url": "https://github.com/jackschaedler/circles-sines-signals"
+        }
       ]
     },
     {
@@ -93,16 +230,48 @@
       "year": null,
       "illustration": "A grayscale photo beside its filtered output; hovering a pixel reveals the 3×3 neighborhood times the kernel, teaching convolution as a local weighted sum.",
       "category": "explorable-essay",
-      "stack": ["JavaScript"],
-      "techniques": ["linked-views", "hover-details", "kernel-playground", "live-video"],
-      "steps": [
-        {"title": "Image as a matrix", "detail": "Brightness values 0–255, enlarged so single pixels are visible.", "inferred": false},
-        {"title": "Kernel presets", "detail": "3×3 matrices for sharpen, blur, emboss, sobel, outline, identity and custom.", "inferred": false},
-        {"title": "Slide the kernel", "detail": "Multiply each 3×3 block by the kernel, sum, and write the output pixel.", "inferred": false},
-        {"title": "Handle borders", "detail": "Border pixels without full neighborhoods are set to black, a stated simplification.", "inferred": false},
-        {"title": "Link hover across views", "detail": "Hover highlights input and output and shows the arithmetic; uploads and live video work too.", "inferred": false}
+      "stack": [
+        "JavaScript"
       ],
-      "references": [{"label": "Article", "url": "https://setosa.io/ev/image-kernels/"}]
+      "techniques": [
+        "linked-views",
+        "hover-details",
+        "kernel-playground",
+        "live-video"
+      ],
+      "steps": [
+        {
+          "title": "Image as a matrix",
+          "detail": "Brightness values 0–255, enlarged so single pixels are visible.",
+          "inferred": false
+        },
+        {
+          "title": "Kernel presets",
+          "detail": "3×3 matrices for sharpen, blur, emboss, sobel, outline, identity and custom.",
+          "inferred": false
+        },
+        {
+          "title": "Slide the kernel",
+          "detail": "Multiply each 3×3 block by the kernel, sum, and write the output pixel.",
+          "inferred": false
+        },
+        {
+          "title": "Handle borders",
+          "detail": "Border pixels without full neighborhoods are set to black, a stated simplification.",
+          "inferred": false
+        },
+        {
+          "title": "Link hover across views",
+          "detail": "Hover highlights input and output and shows the arithmetic; uploads and live video work too.",
+          "inferred": false
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://setosa.io/ev/image-kernels/"
+        }
+      ]
     },
     {
       "url": "https://setosa.io/ev/eigenvectors-and-eigenvalues/",
@@ -111,16 +280,48 @@
       "year": null,
       "illustration": "A draggable vector and a 2×2 matrix with highlighted eigenspace lines, teaching eigenvectors as directions a matrix only stretches.",
       "category": "explorable-essay",
-      "stack": ["JavaScript"],
-      "techniques": ["linked-views", "drag-to-set", "stepper", "steady-state"],
-      "steps": [
-        {"title": "Plot v, Av and A's columns", "detail": "v and Av as points, the columns of A as editable arrows.", "inferred": false},
-        {"title": "Draw eigenspace lines", "detail": "Lines through the origin; dragging v onto one puts Av on it too.", "inferred": true},
-        {"title": "Step a Fibonacci sequence", "detail": "A Forward button iterates v → Av to show population counts following Fibonacci.", "inferred": false},
-        {"title": "Steady state", "detail": "Draggable fractions set a Markov matrix; populations settle at the eigenvalue-1 state.", "inferred": false},
-        {"title": "Complex eigenvalues", "detail": "Plotted in the complex plane; they produce spiraling trajectories.", "inferred": false}
+      "stack": [
+        "JavaScript"
       ],
-      "references": [{"label": "Article", "url": "https://setosa.io/ev/eigenvectors-and-eigenvalues/"}]
+      "techniques": [
+        "linked-views",
+        "drag-to-set",
+        "stepper",
+        "steady-state"
+      ],
+      "steps": [
+        {
+          "title": "Plot v, Av and A's columns",
+          "detail": "v and Av as points, the columns of A as editable arrows.",
+          "inferred": false
+        },
+        {
+          "title": "Draw eigenspace lines",
+          "detail": "Lines through the origin; dragging v onto one puts Av on it too.",
+          "inferred": true
+        },
+        {
+          "title": "Step a Fibonacci sequence",
+          "detail": "A Forward button iterates v → Av to show population counts following Fibonacci.",
+          "inferred": false
+        },
+        {
+          "title": "Steady state",
+          "detail": "Draggable fractions set a Markov matrix; populations settle at the eigenvalue-1 state.",
+          "inferred": false
+        },
+        {
+          "title": "Complex eigenvalues",
+          "detail": "Plotted in the complex plane; they produce spiraling trajectories.",
+          "inferred": false
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://setosa.io/ev/eigenvectors-and-eigenvalues/"
+        }
+      ]
     },
     {
       "url": "https://distill.pub/2016/misread-tsne/",
@@ -129,19 +330,56 @@
       "year": 2016,
       "illustration": "Rows of t-SNE plots of the same data at different perplexities, with play/step controls, teaching that layouts depend on settings.",
       "category": "data-viz",
-      "stack": ["JavaScript", "tsnejs"],
-      "techniques": ["small-multiples", "parameter-sweep", "step-controls", "simulation"],
+      "stack": [
+        "JavaScript",
+        "tsnejs"
+      ],
+      "techniques": [
+        "small-multiples",
+        "parameter-sweep",
+        "step-controls",
+        "simulation"
+      ],
       "steps": [
-        {"title": "Simple toy datasets", "detail": "Two separated clusters, then noise, clusters of different spread, and knots — each testing one misreading.", "inferred": false},
-        {"title": "Run t-SNE in the browser", "detail": "tsnejs drives the diagrams; static plots use 5,000 iterations at learning rate 10.", "inferred": false},
-        {"title": "Scrub iterations", "detail": "Play, pause, refresh and a step counter show early states that look pinched before settling.", "inferred": false},
-        {"title": "Sweep perplexity", "detail": "The same data at perplexities 2 to 100 side by side shows shapes and distances changing.", "inferred": false},
-        {"title": "Stress-test", "detail": "Known structures reveal false clumps and meaningless cluster sizes.", "inferred": false}
+        {
+          "title": "Simple toy datasets",
+          "detail": "Two separated clusters, then noise, clusters of different spread, and knots — each testing one misreading.",
+          "inferred": false
+        },
+        {
+          "title": "Run t-SNE in the browser",
+          "detail": "tsnejs drives the diagrams; static plots use 5,000 iterations at learning rate 10.",
+          "inferred": false
+        },
+        {
+          "title": "Scrub iterations",
+          "detail": "Play, pause, refresh and a step counter show early states that look pinched before settling.",
+          "inferred": false
+        },
+        {
+          "title": "Sweep perplexity",
+          "detail": "The same data at perplexities 2 to 100 side by side shows shapes and distances changing.",
+          "inferred": false
+        },
+        {
+          "title": "Stress-test",
+          "detail": "Known structures reveal false clumps and meaningless cluster sizes.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://distill.pub/2016/misread-tsne/"},
-        {"label": "Source code", "url": "https://github.com/distillpub/post--misread-tsne"},
-        {"label": "Library (tsnejs)", "url": "https://github.com/karpathy/tsnejs"}
+        {
+          "label": "Article",
+          "url": "https://distill.pub/2016/misread-tsne/"
+        },
+        {
+          "label": "Source code",
+          "url": "https://github.com/distillpub/post--misread-tsne"
+        },
+        {
+          "label": "Library (tsnejs)",
+          "url": "https://github.com/karpathy/tsnejs"
+        }
       ]
     },
     {
@@ -151,18 +389,51 @@
       "year": 2017,
       "illustration": "A map of convergence rate over step-size and momentum with stable, oscillating and divergent regions.",
       "category": "data-viz",
-      "stack": ["JavaScript"],
-      "techniques": ["parameter-sweep", "sliders", "phase-diagram", "trajectory-plot"],
+      "stack": [
+        "JavaScript"
+      ],
+      "techniques": [
+        "parameter-sweep",
+        "sliders",
+        "phase-diagram",
+        "trajectory-plot"
+      ],
       "steps": [
-        {"title": "A convex quadratic", "detail": "f(w) = ½wᵀAw − bᵀw has an exact closed-form analysis.", "inferred": false},
-        {"title": "Diagonalize", "detail": "In A's eigenbasis each mode decays independently at 1 − αλᵢ.", "inferred": false},
-        {"title": "Momentum as a 2×2 map", "detail": "Each mode follows a two-variable update R whose eigenvalues σ1, σ2 set the rate.", "inferred": false},
-        {"title": "Sweep α and β", "detail": "Evaluate max(|σ1|, |σ2|) on a grid and color the regions.", "inferred": true},
-        {"title": "Sliders", "detail": "Step-size and momentum sliders show error curves oscillating or converging.", "inferred": true}
+        {
+          "title": "A convex quadratic",
+          "detail": "f(w) = ½wᵀAw − bᵀw has an exact closed-form analysis.",
+          "inferred": false
+        },
+        {
+          "title": "Diagonalize",
+          "detail": "In A's eigenbasis each mode decays independently at 1 − αλᵢ.",
+          "inferred": false
+        },
+        {
+          "title": "Momentum as a 2×2 map",
+          "detail": "Each mode follows a two-variable update R whose eigenvalues σ1, σ2 set the rate.",
+          "inferred": false
+        },
+        {
+          "title": "Sweep α and β",
+          "detail": "Evaluate max(|σ1|, |σ2|) on a grid and color the regions.",
+          "inferred": true
+        },
+        {
+          "title": "Sliders",
+          "detail": "Step-size and momentum sliders show error curves oscillating or converging.",
+          "inferred": true
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://distill.pub/2017/momentum/"},
-        {"label": "Source code", "url": "https://github.com/distillpub/post--momentum"}
+        {
+          "label": "Article",
+          "url": "https://distill.pub/2017/momentum/"
+        },
+        {
+          "label": "Source code",
+          "url": "https://github.com/distillpub/post--momentum"
+        }
       ]
     },
     {
@@ -172,17 +443,47 @@
       "year": 2020,
       "illustration": "The process behind interactive publishing: staged collaborative authoring combining editorial, design and programming skills.",
       "category": "process",
-      "stack": ["Idyll", "Apparatus", "D3"],
-      "techniques": ["collaborative-authoring", "archiving", "open-release"],
+      "stack": [
+        "Idyll",
+        "Apparatus",
+        "D3"
+      ],
+      "techniques": [
+        "collaborative-authoring",
+        "archiving",
+        "open-release"
+      ],
       "steps": [
-        {"title": "Start from a personal stake", "detail": "Authors arrive with data or an issue they care about; editors accept idea submissions.", "inferred": false},
-        {"title": "Author with research tools", "detail": "Apparatus, Idyll and D3 embed graphics in prose with little custom code.", "inferred": false},
-        {"title": "Editorial guidance", "detail": "Editors suggest structures grounded in learning and visualization research, then iterate.", "inferred": false},
-        {"title": "Archive at publication", "detail": "Each article is saved as a WARC file so it can be replayed without live infrastructure.", "inferred": false}
+        {
+          "title": "Start from a personal stake",
+          "detail": "Authors arrive with data or an issue they care about; editors accept idea submissions.",
+          "inferred": false
+        },
+        {
+          "title": "Author with research tools",
+          "detail": "Apparatus, Idyll and D3 embed graphics in prose with little custom code.",
+          "inferred": false
+        },
+        {
+          "title": "Editorial guidance",
+          "detail": "Editors suggest structures grounded in learning and visualization research, then iterate.",
+          "inferred": false
+        },
+        {
+          "title": "Archive at publication",
+          "detail": "Each article is saved as a WARC file so it can be replayed without live infrastructure.",
+          "inferred": false
+        }
       ],
       "references": [
-        {"label": "Article", "url": "https://distill.pub/2020/communicating-with-interactive-articles/"},
-        {"label": "Source code", "url": "https://github.com/distillpub/post--communicating-with-interactive-articles"}
+        {
+          "label": "Article",
+          "url": "https://distill.pub/2020/communicating-with-interactive-articles/"
+        },
+        {
+          "label": "Source code",
+          "url": "https://github.com/distillpub/post--communicating-with-interactive-articles"
+        }
       ],
       "notes": "Steps rest on a summary of the article's later sections."
     },
@@ -193,16 +494,48 @@
       "year": 2011,
       "illustration": "A car steered by a simple rule, with trajectories for many turning rates overlaid, teaching insight through moving between levels of abstraction.",
       "category": "explorable-essay",
-      "stack": ["JavaScript"],
-      "techniques": ["sliders", "linked-views", "small-multiples", "coordinate-transform"],
-      "steps": [
-        {"title": "A simple car rule", "detail": "Move forward one pixel per step and turn away from whichever edge it drifts toward.", "inferred": false},
-        {"title": "Expose time and rate", "detail": "Time and turning-rate sliders give direct control.", "inferred": false},
-        {"title": "Abstract over time", "detail": "Show the full trajectory instead of one frame, revealing oscillation.", "inferred": false},
-        {"title": "Abstract over the rate", "detail": "Overlay trajectories for a range of rates and plot completion time against rate.", "inferred": false},
-        {"title": "Warp and link", "detail": "Straighten each road with a transform; mouse-over steps back down to the concrete car.", "inferred": false}
+      "stack": [
+        "JavaScript"
       ],
-      "references": [{"label": "Article", "url": "https://worrydream.com/LadderOfAbstraction/"}]
+      "techniques": [
+        "sliders",
+        "linked-views",
+        "small-multiples",
+        "coordinate-transform"
+      ],
+      "steps": [
+        {
+          "title": "A simple car rule",
+          "detail": "Move forward one pixel per step and turn away from whichever edge it drifts toward.",
+          "inferred": false
+        },
+        {
+          "title": "Expose time and rate",
+          "detail": "Time and turning-rate sliders give direct control.",
+          "inferred": false
+        },
+        {
+          "title": "Abstract over time",
+          "detail": "Show the full trajectory instead of one frame, revealing oscillation.",
+          "inferred": false
+        },
+        {
+          "title": "Abstract over the rate",
+          "detail": "Overlay trajectories for a range of rates and plot completion time against rate.",
+          "inferred": false
+        },
+        {
+          "title": "Warp and link",
+          "detail": "Straighten each road with a transform; mouse-over steps back down to the concrete car.",
+          "inferred": false
+        }
+      ],
+      "references": [
+        {
+          "label": "Article",
+          "url": "https://worrydream.com/LadderOfAbstraction/"
+        }
+      ]
     }
   ]
 }

@@ -19,6 +19,15 @@ bun run dev        # http://localhost:3000
 | 4 | Copies Spreading, step by step | `app/lessons/04-copies-spreading/page.mdx` |
 | 5 | Wallet States, step by step | `app/lessons/05-wallet-states/page.mdx` |
 | 6 | Extracting from a live site | `app/lessons/06-extracting-from-a-live-site/page.mdx` |
+| 7 | Round Robin — curved routes, `<animateMotion>`, one shared clock (after Sam Rose) | `app/lessons/07-round-robin/page.mdx` |
+| 8 | Hash Buckets — a data-driven grid, slider, two hash functions (after Sam Rose) | `app/lessons/08-hash-buckets/page.mdx` |
+| 9 | Bloom Filter — bits, seeded hashes, live input, checking against theory (after Sam Rose) | `app/lessons/09-bloom-filter/page.mdx` |
+| 10 | Line on a Grid — dragging in SVG, hit areas, keyboard (after Amit Patel) | `app/lessons/10-line-on-a-grid/page.mdx` |
+| 11 | Gears — polar coordinates, meshing, rotation in ratio (after Bartosz Ciechanowski) | `app/lessons/11-gears/page.mdx` |
+| 12 | Shuffle Bias — matrices, seeded randomness, diverging colour (after Mike Bostock) | `app/lessons/12-shuffle-bias/page.mdx` |
+
+Lessons 7–12 build each figure from an empty viewBox to the finished illustration, one `step`
+at a time. Each figure is our own drawing of the technique, credited to the work that inspired it.
 
 ## Catalog: how 112 illustrations were built
 

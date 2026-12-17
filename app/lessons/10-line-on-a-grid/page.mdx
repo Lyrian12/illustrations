@@ -1,0 +1,151 @@
+import { LessonHeader, LessonFooter } from "@/components/lesson/LessonNav";
+import GridLineFigure from "@/components/figures/GridLineFigure";
+
+export const metadata = { title: "Line on a Grid, step by step" };
+
+<LessonHeader slug="10-line-on-a-grid" />
+
+# Line on a Grid, step by step
+
+**The idea to show:** which tiles does a straight line pass through? Sample the line evenly,
+round each sample to a tile, and you're done, *if* you take the right number of samples.
+
+**Inspired by** Amit Patel's [Line drawing on a grid](https://www.redblobgames.com/grids/line-drawing/)
+and his [Making of](https://www.redblobgames.com/making-of/line-drawing/) walkthrough
+([catalog](/catalog/amit-making-of-line-drawing-tutorial)), the best public write-up of how an
+interactive diagram is built. He uses D3; this is our own React version. The new skill in this
+lesson is **direct manipulation**: dragging things inside an SVG. Code: `components/figures/GridLineFigure.tsx`.
+
+## Step 1: Tiles
+
+The grid is 22 × 10 tiles of 20 units, starting at (20, 20):
+
+```tsx
+const COLS = 22, ROWS = 10, S = 20, OX = 20, OY = 20;   // 440 × 200 inside a 480 × 244 viewBox
+
+{Array.from({ length: ROWS }, (_, y) =>
+  Array.from({ length: COLS }, (_, x) => (
+    <rect key={`${x},${y}`} x={OX + x * S} y={OY + y * S} width={S} height={S} />
+  )))}
+```
+
+- **Tiles are addressed by (column, row)**, never by pixels. Everything that follows does its maths
+  in tile units and converts to SVG units only when drawing.
+- That's 220 `<rect>`s, which is nothing for SVG. You'd only switch to canvas in the tens of thousands.
+- The `.cell` style is a 3% tint with a 0.5px outline. The grid should recede so the line can lead.
+
+<GridLineFigure step={1} />
+
+## Step 2: Two endpoints
+
+An endpoint is a tile; it's *drawn* at the tile's centre:
+
+```tsx
+const center = (c: Cell) => ({ x: OX + (c.x + 0.5) * S, y: OY + (c.y + 0.5) * S });
+```
+
+The ideal line between the two centres is drawn as a **wide (6px), translucent, round-capped
+stroke**. It's deliberately soft: it's the "truth" that the tiles will approximate, and it should
+stay visible *through* them.
+
+<GridLineFigure step={2} />
+
+## Step 3: Evenly spaced samples
+
+How many samples? Too few leave holes; too many waste work. The right number is the **diagonal
+distance**: the larger of the two axis distances, because a line can't skip a column or a row
+if you take one sample per column (or per row) along its longer axis.
+
+```ts
+const N = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+const samples = Array.from({ length: N + 1 }, (_, i) => {
+  const t = N === 0 ? 0 : i / N;               // guard: both endpoints on one tile
+  return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) };
+});
+```
+
+- `lerp(a, b, t) = a + (b − a)·t` is *linear interpolation*: t = 0 gives `a`, t = 1 gives `b`.
+- `N + 1` samples, because both endpoints count. From (2, 7) to (17, 2): N = max(15, 5) = 15, so 16 samples.
+- The figure prints its own formula, with the live numbers, under the grid.
+
+<GridLineFigure step={3} />
+
+## Step 4: Round to tiles
+
+```ts
+const cells = samples.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) }));
+```
+
+To light the tiles, put them in a `Set` of `"x,y"` strings so each of the 220 rects can ask
+`lit.has(key)` in constant time. Lit tiles switch from `.cell` to `.cellOn` (22% ink). The samples
+shrink to 1.5 units so they read as "where we measured", under the result.
+
+<GridLineFigure step={4} />
+
+## Step 5: Drag the endpoints
+
+Three pieces make dragging work in SVG:
+
+**1. Pointer capture.** On `pointerdown`, capture the pointer, so moves keep arriving even when the
+cursor leaves the small handle (which it will, when you drag fast):
+
+```tsx
+onPointerDown: (e) => { e.currentTarget.setPointerCapture(e.pointerId); dragging.current = i; }
+```
+
+**2. Screen → SVG coordinates.** The pointer gives screen pixels, but the figure scales with the page.
+`getScreenCTM()` is the matrix from SVG units to screen pixels; its **inverse** goes back:
+
+```ts
+const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+const cell = { x: clamp(Math.floor((p.x - OX) / S), 0, COLS - 1),
+               y: clamp(Math.floor((p.y - OY) / S), 0, ROWS - 1) };
+```
+
+`Math.floor` picks the tile under the pointer; `clamp` keeps the endpoint on the grid even when you
+drag outside it.
+
+**3. Only update when the tile changes.** Pointer moves fire many times per tile. Returning the *same*
+state object tells React to skip the re-render:
+
+```ts
+setEnds((prev) => (prev[i].x === c.x && prev[i].y === c.y ? prev : /* new array */));
+```
+
+Also: `touch-action: none` on the handle, or touch screens will scroll the page instead of dragging.
+In this step the visible 6-unit handle is the drag target. Try it, and notice how fiddly it is.
+
+<GridLineFigure step={5} />
+
+## Step 6: Generous hit areas, and the keyboard
+
+**A big invisible hit circle.** The handle stays small (r = 6) but sits on top of a transparent
+r = 16 circle that receives the pointer events. The visible handle gets `pointer-events: none`.
+Amit Patel calls this out in [Little Design Things](https://www.redblobgames.com/making-of/little-things/):
+small to look at, big to grab.
+
+**Keyboard.** The hit circle is focusable (`tabIndex={0}`), announces itself as a slider, and moves
+one tile per arrow key:
+
+```tsx
+const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+if (d) { e.preventDefault(); move(i, (c) => ({ x: clamp(c.x + d[0], …), y: clamp(c.y + d[1], …) })); }
+```
+
+`move` takes a **function of the current tile**, not a tile. Held-down arrows fire key events
+faster than React re-renders; with a plain value each event would start from the same stale tile
+and the endpoint would move once instead of three times (we found this by testing).
+`preventDefault` stops the arrows from scrolling the page. A `:focus-visible` rule thickens the handle's
+outline in the accent colour, so keyboard users can see which endpoint they're moving. The grid overlay
+goes; the tile grid is now the only grid.
+
+<GridLineFigure />
+
+## What you learned
+
+1. **Work in domain units** (tiles), convert to SVG units only to draw.
+2. **Pick N from the geometry**: the diagonal distance makes gap-free lines.
+3. **Dragging in SVG** = pointer capture + inverse screen CTM + floor + clamp.
+4. **Small to see, big to grab**, and arrow keys for everyone else.
+
+<LessonFooter slug="10-line-on-a-grid" />
