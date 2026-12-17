@@ -1,22 +1,24 @@
 import Link from "next/link";
 import { LESSONS, neighbours } from "@/lib/lessons";
+import { UI, localHref, type Lang } from "@/lib/i18n";
 
-/** "Lesson N of M" header + prev/next footer. Rendered by app/lessons/[...]/page.mdx via the lessons layout. */
-export function LessonHeader({ slug }: { slug: string }) {
+/** "Illustrations · Lesson N of M" above a lesson. */
+export function LessonHeader({ slug, lang }: { slug: string; lang: Lang }) {
   const { index } = neighbours(slug);
   return (
     <p className="eyebrow">
-      <Link href="/">Illustrations</Link> · Lesson {index + 1} of {LESSONS.length}
+      <Link href={localHref(lang, "/")}>{UI[lang].site}</Link> · {UI[lang].lessonOf(index + 1, LESSONS.length)}
     </p>
   );
 }
 
-export function LessonFooter({ slug }: { slug: string }) {
+/** Previous / next lesson links below a lesson. */
+export function LessonFooter({ slug, lang }: { slug: string; lang: Lang }) {
   const { prev, next } = neighbours(slug);
   return (
     <nav className="pager">
-      {prev ? <Link href={`/lessons/${prev.slug}`}>← {prev.title}</Link> : <span />}
-      {next ? <Link href={`/lessons/${next.slug}`}>{next.title} →</Link> : <span />}
+      {prev ? <Link href={localHref(lang, `/lessons/${prev.slug}`)}>← {prev.title[lang]}</Link> : <span />}
+      {next ? <Link href={localHref(lang, `/lessons/${next.slug}`)}>{next.title[lang]} →</Link> : <span />}
     </nav>
   );
 }

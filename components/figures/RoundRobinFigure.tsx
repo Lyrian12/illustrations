@@ -1,6 +1,7 @@
 import Figure from "./Figure";
 import Grid from "./Grid";
 import s from "./figure.module.css";
+import type { Lang } from "@/lib/i18n";
 import { measure, mod, round, type Pt, type Seg } from "@/lib/geometry";
 
 /*
@@ -79,7 +80,7 @@ function Request({ i, r, begin, wait }: { i: number; r: number; begin: number; w
   );
 }
 
-const TITLES: Record<number, string> = {
+const TITLES_EN: Record<number, string> = {
   1: "Step 1 · Lane, balancer, servers",
   2: "Step 2 · Routes",
   3: "Step 3 · One request",
@@ -88,21 +89,32 @@ const TITLES: Record<number, string> = {
   6: "Step 6 · Arrivals",
 };
 
-export default function RoundRobinFigure({ step = ROUND_ROBIN_STEPS }: { step?: number }) {
+const TITLES_FR: Record<number, string> = {
+  1: "Étape 1 · Couloir, répartiteur, serveurs",
+  2: "Étape 2 · Les trajets",
+  3: "Étape 3 · Une requête",
+  4: "Étape 4 · Même vitesse partout",
+  5: "Étape 5 · Round robin",
+  6: "Étape 6 · Les arrivées",
+};
+
+export default function RoundRobinFigure({ step = ROUND_ROBIN_STEPS, lang = "en" }: { step?: number; lang?: Lang }) {
+  const tr = (en: string, fr: string) => (lang === "fr" ? fr : en);
+  const TITLES = lang === "fr" ? TITLES_FR : TITLES_EN;
   const final = step >= ROUND_ROBIN_STEPS;
   const text = `${s.text} ${final ? "" : s.nohalo}`;
 
   return (
     <Figure
-      title={final ? "Round Robin" : TITLES[step]}
-      label={final ? "Requests leave the balancer one per second and go to servers A, B, C, A, B, C in turn." : `Round robin figure, ${TITLES[step]}`}
+      title={final ? tr("Round Robin", "Round robin") : TITLES[step]}
+      label={final ? tr("Requests leave the balancer one per second and go to servers A, B, C, A, B, C in turn.", "Les requêtes quittent le répartiteur une par seconde et vont tour à tour aux serveurs A, B, C, A, B, C.") : TITLES[step]}
     >
       <div className={s.canvas}>
         <svg className={s.svg} viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`} fill="none" aria-hidden="true">
           {!final && <Grid {...VIEW} />}
 
           {/* incoming lane + routes (drawn first, under everything) */}
-          <text className={text} x={IN.x} y={66}>requests</text>
+          <text className={text} x={IN.x} y={66}>{tr("requests", "requêtes")}</text>
           <path className={s.guide} d={`M${IN.x} ${IN.y}H${BAL.x}`} />
           {step >= 2 && ROUTES.map((r, i) => <path key={i} className={s.guide} d={r.curve} />)}
           {step === 2 &&
@@ -137,13 +149,13 @@ export default function RoundRobinFigure({ step = ROUND_ROBIN_STEPS }: { step?: 
 
           {/* balancer */}
           <rect className={`${s.plate} ${s.opaque}`} x={BAL.x} y={BAL.y} width={BAL.w} height={BAL.h} rx={6} />
-          <text className={`${text} ${s.mid}`} x={BAL.x + BAL.w / 2} y={BAL.y + BAL.h + 16}>balancer</text>
+          <text className={`${text} ${s.mid}`} x={BAL.x + BAL.w / 2} y={BAL.y + BAL.h + 16}>{tr("balancer", "répartiteur")}</text>
 
           {/* servers */}
           {SERVERS.map((sv, i) => (
             <g key={sv.name}>
               <rect className={`${s.plate} ${s.opaque}`} x={SERVER.x} y={sv.y - SERVER.h / 2} width={SERVER.w} height={SERVER.h} rx={6} />
-              <text className={`${s.text} ${s.nohalo}`} x={SERVER.x + 12} y={sv.y + 3.5}>{sv.name}</text>
+              <text className={`${s.text} ${s.nohalo}`} x={SERVER.x + 12} y={sv.y + 3.5}>{tr(sv.name, sv.name.replace("server", "serveur"))}</text>
               {step >= 6 && (
                 <g className={s.moving}>
                   <rect className={s.pulse} x={SERVER.x} y={sv.y - SERVER.h / 2} width={SERVER.w} height={SERVER.h} rx={6} opacity={0}>

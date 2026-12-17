@@ -1,6 +1,7 @@
 import Figure from "./Figure";
 import Grid from "./Grid";
 import s from "./figure.module.css";
+import type { Lang } from "@/lib/i18n";
 
 /*
  * Lesson 03. `step` lets the lesson render the figure at each stage of
@@ -25,7 +26,7 @@ const ALL_PASS = Array<boolean>(DOTS).fill(true);
 const PAYWALL_STILL = [40, 88, 136, 184, 224, 352];
 const FREE_STILL = Array.from({ length: DOTS }, (_, i) => 40 + i * 56);
 
-const TITLES: Record<number, string> = {
+const TITLES_EN: Record<number, string> = {
   1: "Step 1 · The canvas",
   2: "Step 2 · A lane and its label",
   3: "Step 3 · The wall",
@@ -33,6 +34,16 @@ const TITLES: Record<number, string> = {
   5: "Step 5 · One dot moving",
   6: "Step 6 · Eight dots, one per second",
   7: "Step 7 · Blocked at the wall",
+};
+
+const TITLES_FR: Record<number, string> = {
+  1: "Étape 1 · Le canevas",
+  2: "Étape 2 · Un couloir et son libellé",
+  3: "Étape 3 · Le mur",
+  4: "Étape 4 · Une image fixe",
+  5: "Étape 5 · Un point en mouvement",
+  6: "Étape 6 · Huit points, un par seconde",
+  7: "Étape 7 · Bloqués au mur",
 };
 
 type LaneProps = {
@@ -93,14 +104,16 @@ function Lane({ label, y, step, passes, still, wall }: LaneProps) {
   );
 }
 
-export default function PaywallFigure({ step = PAYWALL_STEPS }: { step?: number }) {
+export default function PaywallFigure({ step = PAYWALL_STEPS, lang = "en" }: { step?: number; lang?: Lang }) {
+  const tr = (en: string, fr: string) => (lang === "fr" ? fr : en);
+  const TITLES = lang === "fr" ? TITLES_FR : TITLES_EN;
   const final = step >= PAYWALL_STEPS;
   const passes = step >= 7 ? PAYWALL_PASSES : ALL_PASS;
 
   return (
     <Figure
-      title={final ? "Paywall and Free" : TITLES[step]}
-      label={final ? "Behind the wall, one in four gets through." : `Paywall figure, construction ${TITLES[step]}`}
+      title={final ? tr("Paywall and Free", "Payant et gratuit") : TITLES[step]}
+      label={final ? tr("Behind the wall, one in four gets through.", "Derrière le mur, un sur quatre passe.") : TITLES[step]}
     >
       <div className={s.canvas}>
         <svg
@@ -110,8 +123,8 @@ export default function PaywallFigure({ step = PAYWALL_STEPS }: { step?: number 
           aria-hidden="true"
         >
           {!final && <Grid {...VIEW} />}
-          <Lane label="Behind a paywall" y={20} step={step} passes={passes} still={PAYWALL_STILL} wall="solid" />
-          {final && <Lane label="Free to read" y={84} step={step} passes={ALL_PASS} still={FREE_STILL} wall="open" />}
+          <Lane label={tr("Behind a paywall", "Derrière un paywall")} y={20} step={step} passes={passes} still={PAYWALL_STILL} wall="solid" />
+          {final && <Lane label={tr("Free to read", "Libre d'accès")} y={84} step={step} passes={ALL_PASS} still={FREE_STILL} wall="open" />}
         </svg>
       </div>
     </Figure>

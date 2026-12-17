@@ -1,0 +1,124 @@
+export const metadata = { title: "Reservoir Sampling, step by step" };
+
+
+# Reservoir Sampling, step by step
+
+**The idea to show:** you can pick a fair random sample of *k* items from a stream without
+knowing how long the stream is and without storing it. Each new item replaces a random slot
+with probability *k / n*. Two things have to be visible: **the decision** for each card, and
+**the proof** that it's fair.
+
+**Inspired by** Sam Rose's [Reservoir Sampling](https://samwho.dev/reservoir-sampling/)
+([catalog](/catalog/sam-reservoir-sampling)), which uses playing cards and log streams. This is our
+own figure. The new technique is a **step-through simulation**: the figure is a pure function of
+"how many cards have arrived", plus a **histogram** from 10,000 runs. Code: `components/figures/ReservoirFigure.tsx`.
+
+## Step 1: Stream and reservoir
+
+Two rows that show the two roles: the **stream** (20 numbered cards) and the **reservoir** (4 slots).
+
+```tsx
+const N = 20, K = 4;
+const SX = 31, SDX = 22;                            // 19 gaps × 22 + 16 = 434 wide: 31 … 465
+const cardX = (c: number) => SX + (c - 1) * SDX;    // cards are numbered from 1
+const SLOTS_X = (480 - (K * 36 + (K - 1) * 12)) / 2;  // 4 slots of 36 + 3 gaps of 12, centred → 150
+```
+
+- **Size says importance.** Stream cards are small (16 × 22) because there are many of them and they
+  pass by. Slots are large (36 × 48) because they're what we keep.
+- **Slots are opaque plates** with a label under each (`slot 0` … `slot 3`). The algorithm refers to
+  slots by index, so the figure does too.
+
+<ReservoirFigure step={1} />
+
+## Step 2: The first four
+
+Until the reservoir is full there's no decision: cards 1–4 go straight in. The stream shows three states:
+
+| State | Look |
+|---|---|
+| upcoming | `.cell`: hollow |
+| seen and **kept** (currently in the reservoir) | `.cellOn`: filled |
+| seen and **dropped** | `.cell` at 35% opacity: faded |
+
+A ring marks the card that just arrived, and the same ring marks the slot it went into. **The same mark
+in two places** links them without an arrow.
+
+<ReservoirFigure step={2} />
+
+## Step 3: Keep with probability k / n
+
+Algorithm R, for card `c` after the reservoir is full:
+
+```ts
+const j = Math.floor(rand() * c);   // a random integer, 0 … c − 1
+if (j < K) slots[j] = c;            // happens with probability K / c — and picks the slot too
+```
+
+One random number does two jobs: `j < K` decides *whether* to keep the card (4 outcomes out of `c`),
+and `j` itself is *which* slot to replace. The figure prints the whole decision:
+
+> card 5: keep with probability 4/5 = 80% · rolled 3 (of 0–4) → replaces slot 3
+
+Card 4 now fades in the stream, because it's no longer kept. The display is a pure function of the
+reservoir's contents.
+
+<ReservoirFigure step={3} />
+
+## Step 4: Step through the stream
+
+The figure's state is just **`n`, the number of cards processed**, plus a seed. Everything on screen
+is recomputed from it:
+
+```ts
+function simulate(n: number, seed: number) {
+  const rand = mulberry32(seed);              // seeded: the same run every time (lesson 12)
+  const slots: number[] = [];
+  for (let c = 1; c <= n; c++) { /* first K in, then Algorithm R */ }
+  return { slots, last };                      // `last` = the decision to explain
+}
+```
+
+Replaying from card 1 on every click sounds wasteful, but it's 20 loop iterations. In exchange there's
+no "undo", no animation state, and **Next card**, **Play** and **New run** are each one line. New run
+just changes the seed.
+
+When a slot's card changes, its number **pops in**: the `<text>` is keyed by card number
+(`key={slots[i]}`), so React mounts a fresh element and its CSS animation (scale 0.4 → 1, a slight
+overshoot) plays once. It's a small way to make "this changed" visible without tracking it.
+
+<ReservoirFigure step={4} />
+
+## Step 5: Is it fair?
+
+One run can't prove fairness, but 10,000 can. Count how often each card is in the final reservoir:
+
+```ts
+for (let r = 0; r < 10000; r++) for (const c of simulate(20, r + 1).slots) counts[c]++;
+```
+
+Draw a **bar under each stream card**, aligned to the same `cardX(c)`, so the chart's x-axis *is* the
+stream. A dashed line marks the expected value, k / n = 4 / 20 = **20%**. Every bar comes out between
+**19.3% and 20.7%**: card 1, which survived 16 chances to be replaced, is as likely to be kept as card
+20, which had one chance to get in.
+
+- **Scale.** Bar height is `p / 0.4 × 50`, so 40% would fill the 50-unit chart and 20% sits halfway.
+  Leaving headroom means a biased algorithm would *visibly* overshoot.
+- **Computed once** (`useMemo` on `step`). The chart doesn't depend on the run you're stepping through.
+
+<ReservoirFigure step={5} />
+
+## Step 6: Final
+
+Everything together: step through a run on top and see the fairness of all runs below. Playback adds one
+card every 700 ms. It's slower than in lesson 8 on purpose, because each step here has a sentence to read.
+
+<ReservoirFigure />
+
+## What you learned
+
+1. **Make the decision visible**: print the random number and what it caused.
+2. **Simulation as a pure function of `n`** (and a seed): stepping, replay and reset come for free.
+3. **Re-key to animate a change**: a new `key` remounts an element and replays its animation.
+4. **Prove properties with aggregates**: one run shows the mechanism, 10,000 runs show the guarantee.
+

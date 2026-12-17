@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Figure from "./Figure";
 import Grid from "./Grid";
 import s from "./figure.module.css";
+import type { Lang } from "@/lib/i18n";
 import { round } from "@/lib/geometry";
 
 /*
@@ -32,7 +33,7 @@ const harmonics = (n: number) => Array.from({ length: n }, (_, i) => 2 * i + 1).
 /** Height of the sum at time t (positive = up). This is the whole signal. */
 const signal = (terms: { k: number; r: number }[], t: number) => terms.reduce((y, h) => y + h.r * Math.sin(h.k * OMEGA * t), 0);
 
-const TITLES: Record<number, string> = {
+const TITLES_EN: Record<number, string> = {
   1: "Step 1 · A rotating arm",
   2: "Step 2 · Its height over time",
   3: "Step 3 · Animate it",
@@ -40,7 +41,17 @@ const TITLES: Record<number, string> = {
   5: "Step 5 · More circles, squarer wave",
 };
 
-export default function EpicyclesFigure({ step = EPICYCLE_STEPS }: { step?: number }) {
+const TITLES_FR: Record<number, string> = {
+  1: "Étape 1 · Un bras qui tourne",
+  2: "Étape 2 · Sa hauteur au fil du temps",
+  3: "Étape 3 · L'animer",
+  4: "Étape 4 · Ajouter un second cercle",
+  5: "Étape 5 · Plus de cercles, un signal plus carré",
+};
+
+export default function EpicyclesFigure({ step = EPICYCLE_STEPS, lang = "en" }: { step?: number; lang?: Lang }) {
+  const tr = (en: string, fr: string) => (lang === "fr" ? fr : en);
+  const TITLES = lang === "fr" ? TITLES_FR : TITLES_EN;
   const final = step >= EPICYCLE_STEPS;
   const wrapRef = useRef<HTMLDivElement>(null);
   const [t, setT] = useState(0.6); // a frozen moment where the arm points up and right
@@ -97,8 +108,8 @@ export default function EpicyclesFigure({ step = EPICYCLE_STEPS }: { step?: numb
 
   return (
     <Figure
-      title={final ? "Epicycles" : TITLES[step]}
-      label={final ? "Circles spinning at 1, 3, 5 … times the base speed, each riding on the last; the height of the final tip traces an approximation of a square wave." : `Epicycles figure, ${TITLES[step]}`}
+      title={final ? tr("Epicycles", "Épicycles") : TITLES[step]}
+      label={final ? tr("Circles spinning at 1, 3, 5 … times the base speed, each riding on the last; the height of the final tip traces an approximation of a square wave.", "Des cercles tournant à 1, 3, 5… fois la vitesse de base, chacun porté par le précédent ; la hauteur de la dernière pointe trace une approximation d'un signal carré.") : TITLES[step]}
     >
       <div className={s.canvas} ref={wrapRef}>
         <svg className={s.svg} viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`} fill="none" aria-hidden="true">
@@ -127,18 +138,18 @@ export default function EpicyclesFigure({ step = EPICYCLE_STEPS }: { step?: numb
           )}
 
           {step === 1 && (
-            <text className={s.text} x={C0.x + 80} y={C0.y - 72}>{`radius = 4/π × ${R} ≈ ${round(terms[0].r, 1)}`}</text>
+            <text className={s.text} x={C0.x + 80} y={C0.y - 72}>{tr(`radius = 4/π × ${R} ≈ ${round(terms[0].r, 1)}`, `rayon = 4/π × ${R} ≈ ${round(terms[0].r, 1)}`)}</text>
           )}
           <text className={s.small} x={24} y={210}>
-            {`${n} circle${n > 1 ? "s" : ""} · harmonics k = ${terms.map((h) => h.k).join(", ")} · radius = 4/(πk) × ${R}`}
+            {tr(`${n} circle${n > 1 ? "s" : ""} · harmonics k = ${terms.map((h) => h.k).join(", ")} · radius = 4/(πk) × ${R}`, `${n} cercle${n > 1 ? "s" : ""} · harmoniques k = ${terms.map((h) => h.k).join(", ")} · rayon = 4/(πk) × ${R}`)}
           </text>
         </svg>
 
         {step >= 5 && (
           <div className={s.controls}>
-            <button type="button" onClick={() => setPlaying((p) => !p)}>{playing ? "Pause" : "Play"}</button>
-            <input type="range" min={1} max={12} value={n} onChange={(e) => setN(+e.target.value)} aria-label="Number of circles" />
-            <span>{n} circles</span>
+            <button type="button" onClick={() => setPlaying((p) => !p)}>{playing ? "Pause" : tr("Play", "Lecture")}</button>
+            <input type="range" min={1} max={12} value={n} onChange={(e) => setN(+e.target.value)} aria-label={tr("Number of circles", "Nombre de cercles")} />
+            <span>{n} {tr("circles", "cercles")}</span>
           </div>
         )}
       </div>

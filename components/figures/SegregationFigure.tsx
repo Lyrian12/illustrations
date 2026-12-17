@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Figure from "./Figure";
 import Grid from "./Grid";
 import s from "./figure.module.css";
+import type { Lang } from "@/lib/i18n";
 import { mulberry32, randInt, shuffle } from "@/lib/random";
 
 /*
@@ -96,7 +97,7 @@ function Agent({ kind, i, happy }: { kind: Cell; i: number; happy: boolean }) {
 
 const FOCUS = 5 * W + 7; // the agent step 2 explains
 
-const TITLES: Record<number, string> = {
+const TITLES_EN: Record<number, string> = {
   1: "Step 1 · Two kinds of agents",
   2: "Step 2 · Eight neighbours",
   3: "Step 3 · The rule",
@@ -104,7 +105,17 @@ const TITLES: Record<number, string> = {
   5: "Step 5 · Measure it",
 };
 
-export default function SegregationFigure({ step = SEGREGATION_STEPS }: { step?: number }) {
+const TITLES_FR: Record<number, string> = {
+  1: "Étape 1 · Deux sortes d'agents",
+  2: "Étape 2 · Huit voisins",
+  3: "Étape 3 · La règle",
+  4: "Étape 4 · Les mécontents déménagent",
+  5: "Étape 5 · Mesurer",
+};
+
+export default function SegregationFigure({ step = SEGREGATION_STEPS, lang = "en" }: { step?: number; lang?: Lang }) {
+  const tr = (en: string, fr: string) => (lang === "fr" ? fr : en);
+  const TITLES = lang === "fr" ? TITLES_FR : TITLES_EN;
   const final = step >= SEGREGATION_STEPS;
   const [seed, setSeed] = useState(4);
   const [threshold, setThreshold] = useState(1 / 3);
@@ -149,8 +160,8 @@ export default function SegregationFigure({ step = SEGREGATION_STEPS }: { step?:
 
   return (
     <Figure
-      title={final ? "Segregation" : TITLES[step]}
-      label={final ? "Triangles and squares move when fewer than a third of their neighbours are like them; a mild preference produces strongly segregated neighbourhoods." : `Segregation figure, ${TITLES[step]}`}
+      title={final ? tr("Segregation", "Ségrégation") : TITLES[step]}
+      label={final ? tr("Triangles and squares move when fewer than a third of their neighbours are like them; a mild preference produces strongly segregated neighbourhoods.", "Triangles et carrés déménagent quand moins d'un tiers de leurs voisins leur ressemblent ; une légère préférence produit des quartiers très ségrégués.") : TITLES[step]}
     >
       <div className={s.canvas}>
         <svg className={s.svg} viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`} fill="none" aria-hidden="true">
@@ -171,19 +182,19 @@ export default function SegregationFigure({ step = SEGREGATION_STEPS }: { step?:
           {/* captions under the board */}
           {step === 2 && (
             <text className={s.text} x={GX} y={GY + H * C + 18}>
-              {`${f.same} of ${f.occupied} neighbours alike = ${Math.round(f.frac * 100)}%`}
+              {tr(`${f.same} of ${f.occupied} neighbours alike = ${Math.round(f.frac * 100)}%`, `${f.same} voisins semblables sur ${f.occupied} = ${Math.round(f.frac * 100)} %`)}
             </text>
           )}
           {rule && (
             <text className={s.text} x={GX} y={GY + H * C + 18}>
-              {`${unhappyCount} unhappy (hollow) · move if under ${Math.round(threshold * 100)}% alike`}
+              {tr(`${unhappyCount} unhappy (hollow) · move if under ${Math.round(threshold * 100)}% alike`, `${unhappyCount} mécontents (évidés) · déménage sous ${Math.round(threshold * 100)} % de semblables`)}
             </text>
           )}
 
           {/* the metric over time */}
           {step >= 5 && (
             <g>
-              <text className={s.text} x={CHART.x} y={CHART.y - 8}>how alike, on average</text>
+              <text className={s.text} x={CHART.x} y={CHART.y - 8}>{tr("how alike, on average", "ressemblance moyenne")}</text>
               <rect className={s.cell} x={CHART.x} y={CHART.y} width={CHART.w} height={CHART.h} />
               {[0.25, 0.5, 0.75].map((v) => (
                 <g key={v}>
@@ -193,23 +204,23 @@ export default function SegregationFigure({ step = SEGREGATION_STEPS }: { step?:
               ))}
               <path className={s.line} d={history.map((v, k) => `${k ? "L" : "M"}${chartX(k)} ${chartY(v)}`).join("")} />
               <circle className={s.accentDot} cx={chartX(history.length - 1)} cy={chartY(history[history.length - 1])} r={2.5} />
-              <text className={s.small} x={CHART.x} y={CHART.y + CHART.h + 12}>{`rounds → (${rounds})`}</text>
+              <text className={s.small} x={CHART.x} y={CHART.y + CHART.h + 12}>{tr(`rounds → (${rounds})`, `tours → (${rounds})`)}</text>
             </g>
           )}
         </svg>
 
         {step >= 4 && (
           <div className={s.controls}>
-            <button type="button" onClick={advance} disabled={unhappyCount === 0}>Step</button>
-            <button type="button" onClick={() => setPlaying((p) => !p)} disabled={!playing && unhappyCount === 0}>{playing ? "Pause" : "Play"}</button>
-            <button type="button" onClick={() => reset()}>Reset</button>
+            <button type="button" onClick={advance} disabled={unhappyCount === 0}>{tr("Step", "Pas")}</button>
+            <button type="button" onClick={() => setPlaying((p) => !p)} disabled={!playing && unhappyCount === 0}>{playing ? "Pause" : tr("Play", "Lecture")}</button>
+            <button type="button" onClick={() => reset()}>{tr("Reset", "Réinitialiser")}</button>
             {final && (
               <label style={{ display: "flex", gap: 8, alignItems: "center", flex: "1 1 200px" }}>
-                threshold
+                {tr("threshold", "seuil")}
                 <input
                   type="range" min={0} max={0.9} step={0.05} value={threshold}
                   onChange={(e) => setThreshold(+e.target.value)}
-                  aria-label="How many neighbours must be alike"
+                  aria-label={tr("How many neighbours must be alike", "Part de voisins semblables requise")}
                 />
                 <span>{Math.round(threshold * 100)}%</span>
               </label>

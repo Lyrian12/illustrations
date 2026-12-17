@@ -4,10 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import Figure from "./Figure";
 import Grid from "./Grid";
 import s from "./figure.module.css";
+import type { Lang } from "@/lib/i18n";
 import { mulberry32 } from "@/lib/random";
 
 /*
- * Lesson 13 — Reservoir sampling. Inspired by Sam Rose's "Reservoir Sampling" (samwho.dev/reservoir-sampling).
+ * Lesson 13 — Reservoir sampling. Inspired by Sam Rose's tr("Reservoir Sampling", "Échantillonnage par réservoir") (samwho.dev/reservoir-sampling).
  *
  *   1  a stream of 20 cards, an empty reservoir of 4     4  step through, or play
  *   2  the first 4 cards always go in                     5  10,000 runs: every card ≈ 20%
@@ -58,16 +59,19 @@ function histogram(runs: number) {
 const cardX = (c: number) => SX + (c - 1) * SDX;
 const slotX = (i: number) => SLOTS_X + i * (SLOT.w + SLOT.gap);
 
-function explain(e: Event | null) {
+function explain(e: Event | null, lang: Lang) {
   if (!e) return "";
-  if (e.roll < 0) return `card ${e.card}: one of the first ${K}, so it always goes in`;
+  const fr = lang === "fr";
+  if (e.roll < 0) return fr ? `carte ${e.card} : une des ${K} premières, elle entre toujours` : `card ${e.card}: one of the first ${K}, so it always goes in`;
   const p = Math.round((K / e.card) * 100);
-  return e.slot !== null
-    ? `card ${e.card}: keep with probability ${K}/${e.card} = ${p}% · rolled ${e.roll} (of 0–${e.card - 1}) → replaces slot ${e.slot}`
-    : `card ${e.card}: keep with probability ${K}/${e.card} = ${p}% · rolled ${e.roll} (of 0–${e.card - 1}) → ${e.roll} ≥ ${K}, skip`;
+  const head = fr
+    ? `carte ${e.card} : gardée avec une probabilité ${K}/${e.card} = ${p} % · tirage ${e.roll} (parmi 0–${e.card - 1})`
+    : `card ${e.card}: keep with probability ${K}/${e.card} = ${p}% · rolled ${e.roll} (of 0–${e.card - 1})`;
+  if (e.slot !== null) return `${head} → ${fr ? "remplace la case" : "replaces slot"} ${e.slot}`;
+  return `${head} → ${e.roll} ≥ ${K}, ${fr ? "ignorée" : "skip"}`;
 }
 
-const TITLES: Record<number, string> = {
+const TITLES_EN: Record<number, string> = {
   1: "Step 1 · Stream and reservoir",
   2: "Step 2 · The first four",
   3: "Step 3 · Keep with probability k / n",
@@ -75,7 +79,17 @@ const TITLES: Record<number, string> = {
   5: "Step 5 · Is it fair?",
 };
 
-export default function ReservoirFigure({ step = RESERVOIR_STEPS }: { step?: number }) {
+const TITLES_FR: Record<number, string> = {
+  1: "Étape 1 · Le flux et le réservoir",
+  2: "Étape 2 · Les quatre premières",
+  3: "Étape 3 · Garder avec une probabilité k / n",
+  4: "Étape 4 · Avancer dans le flux",
+  5: "Étape 5 · Est-ce équitable ?",
+};
+
+export default function ReservoirFigure({ step = RESERVOIR_STEPS, lang = "en" }: { step?: number; lang?: Lang }) {
+  const tr = (en: string, fr: string) => (lang === "fr" ? fr : en);
+  const TITLES = lang === "fr" ? TITLES_FR : TITLES_EN;
   const final = step >= RESERVOIR_STEPS;
   // cards processed so far: step 2 shows the reservoir just filled, step 3 the first real decision
   const [n, setN] = useState(step === 2 ? K : step === 3 ? K + 1 : 0);
@@ -94,13 +108,13 @@ export default function ReservoirFigure({ step = RESERVOIR_STEPS }: { step?: num
 
   return (
     <Figure
-      title={final ? "Reservoir Sampling" : TITLES[step]}
-      label={final ? "Cards stream past a reservoir of four slots; card n replaces a random slot with probability 4/n, so after 20 cards every card had the same 20% chance to be kept." : `Reservoir sampling figure, ${TITLES[step]}`}
+      title={final ? tr("Reservoir Sampling", "Échantillonnage par réservoir") : TITLES[step]}
+      label={final ? tr("Cards stream past a reservoir of four slots; card n replaces a random slot with probability 4/n, so after 20 cards every card had the same 20% chance to be kept.", "Des cartes défilent devant un réservoir de quatre cases ; la carte n remplace une case au hasard avec une probabilité 4/n, si bien qu'après 20 cartes chacune a eu la même chance de 20 % d'être gardée.") : TITLES[step]}
     >
       <div className={s.canvas}>
         <svg className={s.svg} viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`} fill="none" aria-hidden="true">
           {!final && step <= 1 && <Grid {...VIEW} />}
-          <text className={s.text} x={SX} y={SY - 8}>stream (cards arrive left to right)</text>
+          <text className={s.text} x={SX} y={SY - 8}>{tr("stream (cards arrive left to right)", "flux (les cartes arrivent de gauche à droite)")}</text>
 
           {/* the stream */}
           {Array.from({ length: N }, (_, i) => {
@@ -117,7 +131,7 @@ export default function ReservoirFigure({ step = RESERVOIR_STEPS }: { step?: num
           })}
 
           {/* the reservoir */}
-          <text className={`${s.text} ${s.mid}`} x={240} y={SLOT_Y - 8}>{`reservoir · k = ${K}`}</text>
+          <text className={`${s.text} ${s.mid}`} x={240} y={SLOT_Y - 8}>{`${tr("reservoir", "réservoir")} · k = ${K}`}</text>
           {Array.from({ length: K }, (_, i) => (
             <g key={i}>
               <rect className={`${s.plate} ${s.opaque}`} x={slotX(i)} y={SLOT_Y} width={SLOT.w} height={SLOT.h} rx={6} />
@@ -126,10 +140,10 @@ export default function ReservoirFigure({ step = RESERVOIR_STEPS }: { step?: num
                 <text key={slots[i]} className={`${s.name} ${s.mid} ${s.popIn}`} x={slotX(i) + SLOT.w / 2} y={SLOT_Y + 29}>{slots[i]}</text>
               )}
               {last && last.slot === i && <rect className={s.ring} x={slotX(i) - 2} y={SLOT_Y - 2} width={SLOT.w + 4} height={SLOT.h + 4} rx={8} />}
-              <text className={`${s.small} ${s.mid}`} x={slotX(i) + SLOT.w / 2} y={SLOT_Y + SLOT.h + 11}>{`slot ${i}`}</text>
+              <text className={`${s.small} ${s.mid}`} x={slotX(i) + SLOT.w / 2} y={SLOT_Y + SLOT.h + 11}>{`${tr("slot", "case")} ${i}`}</text>
             </g>
           ))}
-          <text className={`${s.text} ${s.mid}`} x={240} y={SLOT_Y + SLOT.h + 30}>{explain(last)}</text>
+          <text className={`${s.text} ${s.mid}`} x={240} y={SLOT_Y + SLOT.h + 30}>{explain(last, lang)}</text>
 
           {/* fairness: how often each card was kept, over 10,000 runs */}
           {hist && (
@@ -140,17 +154,17 @@ export default function ReservoirFigure({ step = RESERVOIR_STEPS }: { step?: num
               })}
               <path className={s.control} d={`M${SX - 4} ${CHART.base - ((K / N) / 0.4) * CHART.h}H${cardX(N) + CARD.w + 4}`} />
               <path className={s.leader} d={`M${SX - 4} ${CHART.base}H${cardX(N) + CARD.w + 4}`} />
-              <text className={s.small} x={SX} y={CHART.base + 12}>{`chance each card was kept, ${RUNS.toLocaleString("en")} runs · dashed line = k / n = ${K}/${N} = 20%`}</text>
+              <text className={s.small} x={SX} y={CHART.base + 12}>{tr(`chance each card was kept, ${RUNS.toLocaleString("en")} runs · dashed line = k / n = ${K}/${N} = 20%`, `chance de chaque carte d'être gardée, ${RUNS.toLocaleString("fr")} tirages · pointillés = k / n = ${K}/${N} = 20 %`)}</text>
             </g>
           )}
         </svg>
 
         {step >= 4 && (
           <div className={s.controls}>
-            <button type="button" onClick={() => setN((v) => Math.min(N, v + 1))} disabled={n >= N}>Next card</button>
-            <button type="button" onClick={() => { if (n >= N) setN(0); setPlaying((p) => !p); }}>{playing ? "Pause" : "Play"}</button>
-            <button type="button" onClick={() => { setPlaying(false); setN(0); setSeed((v) => v + 1); }}>New run</button>
-            <span>{n} of {N} cards</span>
+            <button type="button" onClick={() => setN((v) => Math.min(N, v + 1))} disabled={n >= N}>{tr("Next card", "Carte suivante")}</button>
+            <button type="button" onClick={() => { if (n >= N) setN(0); setPlaying((p) => !p); }}>{playing ? "Pause" : tr("Play", "Lecture")}</button>
+            <button type="button" onClick={() => { setPlaying(false); setN(0); setSeed((v) => v + 1); }}>{tr("New run", "Nouveau tirage")}</button>
+            <span>{tr(`${n} of ${N} cards`, `${n} cartes sur ${N}`)}</span>
           </div>
         )}
       </div>

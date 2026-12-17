@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import Figure from "./Figure";
 import s from "./figure.module.css";
+import type { Lang } from "@/lib/i18n";
 
 /*
  * Lesson 15 — Compositing, on a <canvas>. Inspired by Bartosz Ciechanowski's "Alpha Compositing"
@@ -28,6 +29,15 @@ const CAPTION: Record<Op, string> = {
   xor: "either, not both",
 };
 
+const CAPTION_FR: Record<Op, string> = {
+  "source-over": "le cercle sur le carré",
+  "destination-over": "le carré sur le cercle",
+  "source-in": "le cercle, dans le carré",
+  "source-out": "le cercle, hors du carré",
+  "source-atop": "le cercle sur le carré, rogné",
+  xor: "l'un ou l'autre, pas les deux",
+};
+
 type Layout = { ops: Op[]; h: number; at: (k: number) => { x: number; y: number } };
 function layout(step: number): Layout {
   if (step <= 3) {
@@ -45,7 +55,7 @@ function layout(step: number): Layout {
 /** Read a CSS custom property from the page, so canvas colours follow light/dark mode. */
 const token = (el: Element, name: string, fallback: string) => getComputedStyle(el).getPropertyValue(name).trim() || fallback;
 
-const TITLES: Record<number, string> = {
+const TITLES_EN: Record<number, string> = {
   1: "Step 1 · A crisp canvas",
   2: "Step 2 · Source over destination",
   3: "Step 3 · One operator, offscreen",
@@ -53,7 +63,17 @@ const TITLES: Record<number, string> = {
   5: "Step 5 · Drag the circle",
 };
 
-export default function CompositingFigure({ step = COMPOSITING_STEPS }: { step?: number }) {
+const TITLES_FR: Record<number, string> = {
+  1: "Étape 1 · Un canvas net",
+  2: "Étape 2 · La source sur la destination",
+  3: "Étape 3 · Un opérateur, hors écran",
+  4: "Étape 4 · Six opérateurs",
+  5: "Étape 5 · Déplacer le cercle",
+};
+
+export default function CompositingFigure({ step = COMPOSITING_STEPS, lang = "en" }: { step?: number; lang?: Lang }) {
+  const tr = (en: string, fr: string) => (lang === "fr" ? fr : en);
+  const TITLES = lang === "fr" ? TITLES_FR : TITLES_EN;
   const final = step >= COMPOSITING_STEPS;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [src, setSrc] = useState({ x: 80, y: 34 }); // circle centre, in panel coordinates
@@ -114,9 +134,9 @@ export default function CompositingFigure({ step = COMPOSITING_STEPS }: { step?:
       ctx.font = "500 10px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.fillText(op, x, y + PANEL.h + 13);
       ctx.font = "10px ui-sans-serif, system-ui, sans-serif";
-      ctx.fillText(step >= 2 ? CAPTION[op] : "destination only", x, y + PANEL.h + 25);
+      ctx.fillText(step >= 2 ? (lang === "fr" ? CAPTION_FR : CAPTION)[op] : lang === "fr" ? "destination seule" : "destination only", x, y + PANEL.h + 25);
     });
-  }, [L, src, step, final]);
+  }, [L, src, step, final, lang]);
 
   useEffect(() => { draw(); }, [draw, theme]);
 
@@ -126,7 +146,10 @@ export default function CompositingFigure({ step = COMPOSITING_STEPS }: { step?:
     const bump = () => setTheme((t) => t + 1);
     mq.addEventListener("change", bump);
     window.addEventListener("resize", bump);
-    return () => { mq.removeEventListener("change", bump); window.removeEventListener("resize", bump); };
+    // the reader's own choice lives in <html data-theme> (the header's theme switch)
+    const mo = new MutationObserver(bump);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => { mq.removeEventListener("change", bump); window.removeEventListener("resize", bump); mo.disconnect(); };
   }, []);
 
   /** Pointer → logical canvas coordinates → (panel, point inside panel). */
@@ -161,15 +184,15 @@ export default function CompositingFigure({ step = COMPOSITING_STEPS }: { step?:
 
   return (
     <Figure
-      title={final ? "Compositing" : TITLES[step]}
-      label={final ? "A red circle composited onto a blue square with six canvas operators: source-over, destination-over, source-in, source-out, source-atop and xor." : `Compositing figure, ${TITLES[step]}`}
+      title={final ? tr("Compositing", "Composition") : TITLES[step]}
+      label={final ? tr("A red circle composited onto a blue square with six canvas operators: source-over, destination-over, source-in, source-out, source-atop and xor.", "Un cercle rouge composé sur un carré bleu avec six opérateurs du canvas : source-over, destination-over, source-in, source-out, source-atop et xor.") : TITLES[step]}
     >
       <div className={s.canvas}>
         <canvas
           ref={canvasRef}
           className={s.svg}
           role="img"
-          aria-label="Six panels showing canvas compositing operators; drag the circle to move it in every panel."
+          aria-label={tr("Six panels showing canvas compositing operators; drag the circle to move it in every panel.", "Six panneaux montrant les opérateurs de composition du canvas ; déplacez le cercle pour le bouger dans tous les panneaux.")}
           style={{ aspectRatio: `${W} / ${L.h}`, touchAction: step >= 5 ? "none" : undefined }}
           {...handlers}
         />

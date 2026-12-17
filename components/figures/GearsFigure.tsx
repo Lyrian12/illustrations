@@ -2,10 +2,11 @@ import type { CSSProperties } from "react";
 import Figure from "./Figure";
 import Grid from "./Grid";
 import s from "./figure.module.css";
+import type { Lang } from "@/lib/i18n";
 import { polar, round, type Pt } from "@/lib/geometry";
 
 /*
- * Lesson 11 — Gears. Inspired by Bartosz Ciechanowski's "Gears" (ciechanow.ski/gears).
+ * Lesson 11 — Gears. Inspired by Bartosz Ciechanowski's tr("Gears", "Engrenages") (ciechanow.ski/gears).
  *
  *   1  two pitch circles that touch          4  the second gear, meshed (half-pitch offset)
  *   2  one tooth from four polar points       5  rotation in the right ratio
@@ -57,12 +58,20 @@ function gearPath(g: Gear, teeth = g.z) {
   return teeth === g.z ? `${d}Z` : d;
 }
 
-const TITLES: Record<number, string> = {
+const TITLES_EN: Record<number, string> = {
   1: "Step 1 · Pitch circles",
   2: "Step 2 · One tooth",
   3: "Step 3 · A whole gear",
   4: "Step 4 · Meshing",
   5: "Step 5 · Turning in ratio",
+};
+
+const TITLES_FR: Record<number, string> = {
+  1: "Étape 1 · Cercles primitifs",
+  2: "Étape 2 · Une dent",
+  3: "Étape 3 · Une roue entière",
+  4: "Étape 4 · L'engrènement",
+  5: "Étape 5 · Tourner dans le bon rapport",
 };
 
 function GearShape({ g, spin, cw, marker }: { g: Gear; spin: boolean; cw: boolean; marker: boolean }) {
@@ -79,14 +88,16 @@ function GearShape({ g, spin, cw, marker }: { g: Gear; spin: boolean; cw: boolea
   );
 }
 
-export default function GearsFigure({ step = GEAR_STEPS }: { step?: number }) {
+export default function GearsFigure({ step = GEAR_STEPS, lang = "en" }: { step?: number; lang?: Lang }) {
+  const tr = (en: string, fr: string) => (lang === "fr" ? fr : en);
+  const TITLES = lang === "fr" ? TITLES_FR : TITLES_EN;
   const final = step >= GEAR_STEPS;
   const t = `${s.text} ${final ? "" : s.nohalo}`;
 
   return (
     <Figure
-      title={final ? "Gears" : TITLES[step]}
-      label={final ? "A 12-tooth gear drives a 24-tooth gear: the small one turns twice for every turn of the large one, in the opposite direction." : `Gears figure, ${TITLES[step]}`}
+      title={final ? tr("Gears", "Engrenages") : TITLES[step]}
+      label={final ? tr("A 12-tooth gear drives a 24-tooth gear: the small one turns twice for every turn of the large one, in the opposite direction.", "Une roue de 12 dents entraîne une roue de 24 dents : la petite fait deux tours pour un tour de la grande, en sens inverse.") : TITLES[step]}
     >
       <div className={s.canvas}>
         <svg className={s.svg} viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`} fill="none" aria-hidden="true">
@@ -124,16 +135,16 @@ export default function GearsFigure({ step = GEAR_STEPS }: { step?: number }) {
 
           {step === 1 && (
             <text className={`${t} ${s.mid}`} x={G1.c.x + G1.r} y={G1.c.y + 92}>
-              centres 36 + 72 = 108 apart: the circles touch
+              {tr("centres 36 + 72 = 108 apart: the circles touch", "centres à 36 + 72 = 108 : les cercles se touchent")}
             </text>
           )}
 
           {final && (
             <g>
-              <text className={s.name} x={352} y={74}>12 teeth · 4 s a turn</text>
-              <text className={s.name} x={352} y={94}>24 teeth · 8 s a turn</text>
-              <text className={s.text} x={352} y={118}>ratio 2 : 1</text>
-              <text className={s.text} x={352} y={134}>same speed at the rim</text>
+              <text className={s.name} x={352} y={74}>{tr("12 teeth · 4 s a turn", "12 dents · 4 s par tour")}</text>
+              <text className={s.name} x={352} y={94}>{tr("24 teeth · 8 s a turn", "24 dents · 8 s par tour")}</text>
+              <text className={s.text} x={352} y={118}>{tr("ratio 2 : 1", "rapport 2 : 1")}</text>
+              <text className={s.text} x={352} y={134}>{tr("same speed at the rim", "même vitesse au bord")}</text>
             </g>
           )}
         </svg>

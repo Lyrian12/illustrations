@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Figure from "./Figure";
 import Grid from "./Grid";
 import s from "./figure.module.css";
+import type { Lang } from "@/lib/i18n";
 import { mulberry32 } from "@/lib/random";
 
 /*
@@ -48,7 +49,7 @@ function tally(shuffle: Shuffle, trials: number, seed: number) {
   return counts;
 }
 
-const TITLES: Record<number, string> = {
+const TITLES_EN: Record<number, string> = {
   1: "Step 1 · Before → after",
   2: "Step 2 · One shuffle",
   3: "Step 3 · 20,000 shuffles",
@@ -56,10 +57,18 @@ const TITLES: Record<number, string> = {
   5: "Step 5 · A broken shuffle",
 };
 
+const TITLES_FR: Record<number, string> = {
+  1: "Étape 1 · Avant → après",
+  2: "Étape 2 · Un mélange",
+  3: "Étape 3 · 20 000 mélanges",
+  4: "Étape 4 · Au-dessus ou en dessous de l'attendu",
+  5: "Étape 5 · Un mélange défectueux",
+};
+
 function Matrix({
-  ox, title, counts, mode, single,
+  ox, title, counts, mode, single, lang,
 }: {
-  ox: number; title: string; counts: number[][] | null; mode: "raw" | "bias" | "none"; single: number[] | null;
+  ox: number; title: string; counts: number[][] | null; mode: "raw" | "bias" | "none"; single: number[] | null; lang: Lang;
 }) {
   const expected = TRIALS / N;
   const max = counts ? Math.max(...counts.flat()) : 1;
@@ -88,13 +97,15 @@ function Matrix({
           );
         }),
       )}
-      <text className={s.small} x={ox} y={OY + SIZE + 12}>position before →</text>
-      <text className={s.small} x={ox - 6} y={OY} transform={`rotate(-90 ${ox - 6} ${OY})`} textAnchor="end">← after</text>
+      <text className={s.small} x={ox} y={OY + SIZE + 12}>{lang === "fr" ? "position avant →" : "position before →"}</text>
+      <text className={s.small} x={ox - 6} y={OY} transform={`rotate(-90 ${ox - 6} ${OY})`} textAnchor="end">{lang === "fr" ? "← après" : "← after"}</text>
     </g>
   );
 }
 
-export default function ShuffleBiasFigure({ step = SHUFFLE_STEPS }: { step?: number }) {
+export default function ShuffleBiasFigure({ step = SHUFFLE_STEPS, lang = "en" }: { step?: number; lang?: Lang }) {
+  const tr = (en: string, fr: string) => (lang === "fr" ? fr : en);
+  const TITLES = lang === "fr" ? TITLES_FR : TITLES_EN;
   const final = step >= SHUFFLE_STEPS;
   // Computed after mount, in *your* browser: the broken shuffle's bias depends on its sort algorithm.
   const [fy, setFy] = useState<number[][] | null>(null);
@@ -113,25 +124,25 @@ export default function ShuffleBiasFigure({ step = SHUFFLE_STEPS }: { step?: num
 
   return (
     <Figure
-      title={final ? "Shuffle Bias" : TITLES[step]}
-      label={final ? "Where each element ends up after 20,000 shuffles: Fisher–Yates is uniform, sorting with a random comparator shows strong bias." : `Shuffle bias figure, ${TITLES[step]}`}
+      title={final ? tr("Shuffle Bias", "Biais de mélange") : TITLES[step]}
+      label={final ? tr("Where each element ends up after 20,000 shuffles: Fisher–Yates is uniform, sorting with a random comparator shows strong bias.", "Où finit chaque élément après 20 000 mélanges : Fisher–Yates est uniforme, trier avec un comparateur aléatoire montre un fort biais.") : TITLES[step]}
     >
       <div className={s.canvas}>
         <svg className={s.svg} viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`} fill="none" aria-hidden="true">
           {!final && step <= 2 && <Grid {...VIEW} step={14} />}
-          <Matrix ox={origins[0]} title="Fisher–Yates" counts={step >= 3 ? fy : null} mode={mode} single={single} />
-          {two && <Matrix ox={origins[1]} title="sort(() => random − 0.5)" counts={rs} mode="bias" single={null} />}
-          {step >= 3 && !fy && <text className={`${s.text} ${s.mid}`} x={240} y={OY + SIZE / 2}>shuffling…</text>}
+          <Matrix lang={lang} ox={origins[0]} title="Fisher–Yates" counts={step >= 3 ? fy : null} mode={mode} single={single} />
+          {two && <Matrix lang={lang} ox={origins[1]} title="sort(() => random − 0.5)" counts={rs} mode="bias" single={null} />}
+          {step >= 3 && !fy && <text className={`${s.text} ${s.mid}`} x={240} y={OY + SIZE / 2}>{tr("shuffling…", "mélange…")}</text>}
 
           {final && (
             <g transform={`translate(${origins[0]} ${OY + SIZE + 26})`}>
               <rect className={s.neg} width={10} height={10} fillOpacity={0.9} />
-              <text className={s.small} x={14} y={8}>25% less often</text>
+              <text className={s.small} x={14} y={8}>{tr("25% less often", "25 % moins souvent")}</text>
               <rect className={s.cell} x={84} width={10} height={10} />
-              <text className={s.small} x={98} y={8}>as expected</text>
+              <text className={s.small} x={98} y={8}>{tr("as expected", "comme attendu")}</text>
               <rect className={s.pos} x={160} width={10} height={10} fillOpacity={0.9} />
-              <text className={s.small} x={174} y={8}>25% more often</text>
-              <text className={s.small} x={0} y={26}>{`${TRIALS.toLocaleString("en")} shuffles of ${N} items each, run in your browser with a seeded random generator`}</text>
+              <text className={s.small} x={174} y={8}>{tr("25% more often", "25 % plus souvent")}</text>
+              <text className={s.small} x={0} y={26}>{tr(`${TRIALS.toLocaleString("en")} shuffles of ${N} items each, run in your browser with a seeded random generator`, `${TRIALS.toLocaleString("fr")} mélanges de ${N} éléments, exécutés dans votre navigateur avec un générateur aléatoire à graine`)}</text>
             </g>
           )}
         </svg>

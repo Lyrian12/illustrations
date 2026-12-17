@@ -4,11 +4,12 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import Figure from "./Figure";
 import Grid from "./Grid";
 import s from "./figure.module.css";
+import type { Lang } from "@/lib/i18n";
 import { useSvgDrag } from "./useSvgDrag";
 import { clamp, round, type Pt } from "@/lib/geometry";
 
 /*
- * Lesson 18 — 2D visibility. Inspired by Amit Patel's "2D Visibility" (redblobgames.com/articles/visibility).
+ * Lesson 18 — 2D visibility. Inspired by Amit Patel's tr("2D Visibility", "Visibilité 2D") (redblobgames.com/articles/visibility).
  *
  *   1  a room and some walls (segments)            4  each ray stops at the first wall it meets
  *   2  a light you can drag                         5  rays just either side of each corner → polygon
@@ -78,7 +79,7 @@ function visibility(o: Pt, eps: number) {
   return rays.sort((r1, r2) => r1.angle - r2.angle);
 }
 
-const TITLES: Record<number, string> = {
+const TITLES_EN: Record<number, string> = {
   1: "Step 1 · Walls are segments",
   2: "Step 2 · A light to drag",
   3: "Step 3 · Look at every corner",
@@ -86,7 +87,17 @@ const TITLES: Record<number, string> = {
   5: "Step 5 · Sweep, sort, fill",
 };
 
-export default function VisibilityFigure({ step = VISIBILITY_STEPS }: { step?: number }) {
+const TITLES_FR: Record<number, string> = {
+  1: "Étape 1 · Les murs sont des segments",
+  2: "Étape 2 · Une lumière à déplacer",
+  3: "Étape 3 · Viser chaque coin",
+  4: "Étape 4 · S'arrêter au premier mur",
+  5: "Étape 5 · Balayer, trier, remplir",
+};
+
+export default function VisibilityFigure({ step = VISIBILITY_STEPS, lang = "en" }: { step?: number; lang?: Lang }) {
+  const tr = (en: string, fr: string) => (lang === "fr" ? fr : en);
+  const TITLES = lang === "fr" ? TITLES_FR : TITLES_EN;
   const final = step >= VISIBILITY_STEPS;
   const svgRef = useRef<SVGSVGElement>(null);
   const gradId = `light-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -106,8 +117,8 @@ export default function VisibilityFigure({ step = VISIBILITY_STEPS }: { step?: n
 
   return (
     <Figure
-      title={final ? "2D Visibility" : TITLES[step]}
-      label={final ? "A room with walls and a draggable light; the lit area is the polygon found by casting rays at every wall corner and keeping the nearest hit." : `Visibility figure, ${TITLES[step]}`}
+      title={final ? tr("2D Visibility", "Visibilité 2D") : TITLES[step]}
+      label={final ? tr("A room with walls and a draggable light; the lit area is the polygon found by casting rays at every wall corner and keeping the nearest hit.", "Une pièce avec des murs et une lumière déplaçable ; la zone éclairée est le polygone obtenu en lançant des rayons vers chaque coin et en gardant l'impact le plus proche.") : TITLES[step]}
     >
       <div className={s.canvas}>
         <svg ref={svgRef} className={s.svg} viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`} fill="none">
@@ -148,7 +159,7 @@ export default function VisibilityFigure({ step = VISIBILITY_STEPS }: { step?: n
                 r={16}
                 tabIndex={final ? 0 : undefined}
                 role={final ? "slider" : undefined}
-                aria-label={final ? "Light position. Drag, or use the arrow keys." : undefined}
+                aria-label={final ? tr("Light position. Drag, or use the arrow keys.", "Position de la lumière. Faites glisser ou utilisez les flèches.") : undefined}
                 aria-valuetext={final ? `x ${Math.round(light.x)}, y ${Math.round(light.y)}` : undefined}
                 onKeyDown={final ? onKey : undefined}
                 {...drag}
@@ -159,7 +170,11 @@ export default function VisibilityFigure({ step = VISIBILITY_STEPS }: { step?: n
 
           {step >= 3 && !final && (
             <text className={s.small} x={ROOM.x0} y={ROOM.y1 + 14}>
-              {step === 3 ? `${CORNERS.length} corners → ${CORNERS.length} rays` : step === 4 ? `${rays.length} rays, each stopped at its nearest wall` : `${rays.length} rays (3 per corner), sorted by angle → one polygon`}
+              {step === 3
+                ? tr(`${CORNERS.length} corners → ${CORNERS.length} rays`, `${CORNERS.length} coins → ${CORNERS.length} rayons`)
+                : step === 4
+                  ? tr(`${rays.length} rays, each stopped at its nearest wall`, `${rays.length} rayons, chacun arrêté par le mur le plus proche`)
+                  : tr(`${rays.length} rays (3 per corner), sorted by angle → one polygon`, `${rays.length} rayons (3 par coin), triés par angle → un polygone`)}
             </text>
           )}
         </svg>

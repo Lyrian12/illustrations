@@ -2,7 +2,7 @@
    A 12-step gray ramp like the reference site. Only a few steps are
    used by name; figures read --gray-1, -9, -11, -12. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --gray-1: #ffffff;
   --gray-2: #fafafa;
   --gray-3: #f0f0f0;
@@ -22,8 +22,11 @@
   --border-secondary: color-mix(in oklab, var(--gray-12) 12%, transparent);
 }
 
+/* Dark tokens apply when the system is dark (unless the reader chose light),
+   or when the reader chose dark. The choice lives in <html data-theme>. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --gray-1: #080808;
     --gray-2: #101010;
     --gray-3: #1a1a1a;
@@ -33,6 +36,17 @@
     --gray-12: #ffffff;
     --red: #ff6369;
   }
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --gray-1: #080808;
+    --gray-2: #101010;
+    --gray-3: #1a1a1a;
+    --gray-9: #6d6d6d;
+    --gray-10: #7d7d7d;
+    --gray-11: #bcbcbc;
+    --gray-12: #ffffff;
+    --red: #ff6369;
 }
 
 * { box-sizing: border-box; }
@@ -150,3 +164,34 @@ body { margin: 0; background: var(--background-primary); }
 @media (max-width: 520px) { .refs li { grid-template-columns: 1fr; gap: 0; } }
 .fineprint { font-size: 12px; color: var(--text-tertiary); margin-top: 16px !important; }
 .cta { display: inline-block; margin-top: 8px; }
+
+/* ─── Site header: name · catalog · language · theme ─────────────── */
+.site-header {
+  position: absolute; inset: 0 0 auto 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  max-width: 672px; margin: 0 auto; padding: 20px 16px;
+  font-size: 13px;
+}
+.site-header .site-name { color: var(--text-primary); font-weight: 500; text-decoration: none; }
+.site-header nav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.site-header nav > a { color: var(--text-secondary); text-decoration: none; }
+.site-header nav > a:hover { color: var(--text-primary); }
+
+.segmented {
+  display: inline-flex; padding: 2px; gap: 2px;
+  border: 1px solid var(--border-secondary); border-radius: 8px;
+  background: var(--background-secondary);
+}
+.segmented > * {
+  font: inherit; font-size: 12px; line-height: 20px;
+  padding: 0 8px; border: 0; border-radius: 6px;
+  color: var(--text-tertiary); background: transparent; cursor: pointer; text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.segmented > *:hover { color: var(--text-primary); }
+.segmented > [aria-checked="true"], .segmented > [aria-current="true"] {
+  color: var(--text-primary);
+  background: var(--background-primary);
+  box-shadow: 0 0 0 1px var(--border-secondary);
+}
+.segmented > *:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }

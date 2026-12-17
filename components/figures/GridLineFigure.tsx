@@ -4,6 +4,7 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import Figure from "./Figure";
 import Grid from "./Grid";
 import s from "./figure.module.css";
+import type { Lang } from "@/lib/i18n";
 import { clamp, lerp } from "@/lib/geometry";
 
 /*
@@ -36,7 +37,7 @@ function lineCells(a: Cell, b: Cell) {
   return { N, samples, cells: samples.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) })) };
 }
 
-const TITLES: Record<number, string> = {
+const TITLES_EN: Record<number, string> = {
   1: "Step 1 · Tiles",
   2: "Step 2 · Two endpoints",
   3: "Step 3 · Evenly spaced samples",
@@ -44,7 +45,17 @@ const TITLES: Record<number, string> = {
   5: "Step 5 · Drag the endpoints",
 };
 
-export default function GridLineFigure({ step = GRID_LINE_STEPS }: { step?: number }) {
+const TITLES_FR: Record<number, string> = {
+  1: "Étape 1 · Les cases",
+  2: "Étape 2 · Deux extrémités",
+  3: "Étape 3 · Des échantillons réguliers",
+  4: "Étape 4 · Arrondir aux cases",
+  5: "Étape 5 · Déplacer les extrémités",
+};
+
+export default function GridLineFigure({ step = GRID_LINE_STEPS, lang = "en" }: { step?: number; lang?: Lang }) {
+  const tr = (en: string, fr: string) => (lang === "fr" ? fr : en);
+  const TITLES = lang === "fr" ? TITLES_FR : TITLES_EN;
   const final = step >= GRID_LINE_STEPS;
   const svgRef = useRef<SVGSVGElement>(null);
   const dragging = useRef<number | null>(null);
@@ -102,8 +113,8 @@ export default function GridLineFigure({ step = GRID_LINE_STEPS }: { step?: numb
 
   return (
     <Figure
-      title={final ? "Line on a Grid" : TITLES[step]}
-      label={final ? "Two draggable endpoints on a tile grid; the tiles a straight line passes through are found by sampling the line evenly and rounding each sample to a tile." : `Grid line figure, ${TITLES[step]}`}
+      title={final ? tr("Line on a Grid", "Ligne sur une grille") : TITLES[step]}
+      label={final ? tr("Two draggable endpoints on a tile grid; the tiles a straight line passes through are found by sampling the line evenly and rounding each sample to a tile.", "Deux extrémités déplaçables sur une grille ; les cases traversées par la droite sont trouvées en l'échantillonnant régulièrement et en arrondissant chaque échantillon à une case.") : TITLES[step]}
     >
       <div className={s.canvas}>
         <svg ref={svgRef} className={s.svg} viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`} fill="none">
@@ -147,8 +158,8 @@ export default function GridLineFigure({ step = GRID_LINE_STEPS }: { step?: numb
                       r={16}
                       tabIndex={0}
                       role="slider"
-                      aria-label={`Endpoint ${i + 1}, column ${c.x}, row ${c.y}. Use arrow keys to move.`}
-                      aria-valuetext={`column ${c.x}, row ${c.y}`}
+                      aria-label={tr(`Endpoint ${i + 1}, column ${c.x}, row ${c.y}. Use arrow keys to move.`, `Extrémité ${i + 1}, colonne ${c.x}, ligne ${c.y}. Flèches pour déplacer.`)}
+                      aria-valuetext={tr(`column ${c.x}, row ${c.y}`, `colonne ${c.x}, ligne ${c.y}`)}
                       onKeyDown={keys(i)}
                       {...handlers(i)}
                     />
@@ -167,7 +178,7 @@ export default function GridLineFigure({ step = GRID_LINE_STEPS }: { step?: numb
 
           {step >= 3 && (
             <text className={s.small} x={OX} y={OY + ROWS * S + 16}>
-              {`N = max(|Δx|, |Δy|) = max(${Math.abs(ends[1].x - ends[0].x)}, ${Math.abs(ends[1].y - ends[0].y)}) = ${N} → ${N + 1} samples`}
+              {`N = max(|Δx|, |Δy|) = max(${Math.abs(ends[1].x - ends[0].x)}, ${Math.abs(ends[1].y - ends[0].y)}) = ${N} → ${N + 1} ${tr("samples", "échantillons")}`}
             </text>
           )}
         </svg>

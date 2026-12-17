@@ -1,6 +1,7 @@
 import Figure from "./Figure";
 import Grid from "./Grid";
 import s from "./figure.module.css";
+import type { Lang } from "@/lib/i18n";
 
 /*
  * Lesson 04. Steps:
@@ -46,14 +47,23 @@ const EDGES = GENS.flatMap((nodes, g) => {
   return nodes.map((child, i) => ({ from: parents[i >> 1], to: child, g }));
 });
 
-const TITLES: Record<number, string> = {
+const TITLES_EN: Record<number, string> = {
   1: "Step 1 · Root and first copies",
   2: "Step 2 · Curves, not lines",
   3: "Step 3 · Sixteen copies",
   4: "Step 4 · Drawing in waves",
 };
 
-export default function CopiesFigure({ step = COPIES_STEPS }: { step?: number }) {
+const TITLES_FR: Record<number, string> = {
+  1: "Étape 1 · La racine et les premières copies",
+  2: "Étape 2 · Des courbes, pas des lignes",
+  3: "Étape 3 · Seize copies",
+  4: "Étape 4 · Dessiner par vagues",
+};
+
+export default function CopiesFigure({ step = COPIES_STEPS, lang = "en" }: { step?: number; lang?: Lang }) {
+  const tr = (en: string, fr: string) => (lang === "fr" ? fr : en);
+  const TITLES = lang === "fr" ? TITLES_FR : TITLES_EN;
   const final = step >= COPIES_STEPS;
   const animated = step >= 4;
   const edges = step <= 2 ? EDGES.filter((e) => e.g === 0) : EDGES;
@@ -61,8 +71,8 @@ export default function CopiesFigure({ step = COPIES_STEPS }: { step?: number })
 
   return (
     <Figure
-      title={final ? "Copies Spreading" : TITLES[step]}
-      label={final ? "The first dot is still there after sixteen copies." : `Copies figure, construction ${TITLES[step]}`}
+      title={final ? tr("Copies Spreading", "Copies qui se propagent") : TITLES[step]}
+      label={final ? tr("The first dot is still there after sixteen copies.", "Le premier point est toujours là après seize copies.") : TITLES[step]}
     >
       <div className={s.canvas}>
         <svg className={s.svg} viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`} fill="none" aria-hidden="true">
@@ -114,8 +124,8 @@ export default function CopiesFigure({ step = COPIES_STEPS }: { step?: number })
 
         {final && (
           <div className={s.labels} aria-hidden="true">
-            <span>One person learns it</span>
-            <span>Everyone after them</span>
+            <span>{tr("One person learns it", "Une personne l'apprend")}</span>
+            <span>{tr("Everyone after them", "Tous ceux qui suivent")}</span>
           </div>
         )}
       </div>

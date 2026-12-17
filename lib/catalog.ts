@@ -2,9 +2,13 @@
  * The illustration catalog: how design and software engineers built their explanatory
  * illustrations, step by step, each with references back to the original work.
  *
- * Data lives in data/catalog/*.json, one file per source group. Every entry was read from
- * the original page; steps the page does not spell out are marked `inferred: true`.
+ * English data lives in data/catalog/*.json, one file per source group. French translations
+ * live in data/catalog/fr/*.json, keyed by each entry's URL, and only hold the text that changes
+ * (illustration, steps, notes, reference labels). Titles, URLs, stack and techniques are shared.
+ * Every entry was read from the original page; steps the page does not spell out are `inferred`.
  */
+import type { Lang } from "./i18n";
+
 import joshComeau from "@/data/catalog/josh-comeau.json";
 import ciechanowski from "@/data/catalog/bartosz-ciechanowski.json";
 import samRose from "@/data/catalog/sam-rose.json";
@@ -16,6 +20,18 @@ import codrops from "@/data/catalog/codrops.json";
 import explorables from "@/data/catalog/explorables.json";
 import mlAndShaders from "@/data/catalog/ml-and-shaders.json";
 import svgAndCss from "@/data/catalog/svg-and-css.json";
+
+import frJoshComeau from "@/data/catalog/fr/josh-comeau.json";
+import frCiechanowski from "@/data/catalog/fr/bartosz-ciechanowski.json";
+import frSamRose from "@/data/catalog/fr/sam-rose.json";
+import frRedBlobGames from "@/data/catalog/fr/red-blob-games.json";
+import frMaximeHeckel from "@/data/catalog/fr/maxime-heckel.json";
+import frDesignEngineers from "@/data/catalog/fr/design-engineers.json";
+import frCompanyEngineering from "@/data/catalog/fr/company-engineering.json";
+import frCodrops from "@/data/catalog/fr/codrops.json";
+import frExplorables from "@/data/catalog/fr/explorables.json";
+import frMlAndShaders from "@/data/catalog/fr/ml-and-shaders.json";
+import frSvgAndCss from "@/data/catalog/fr/svg-and-css.json";
 
 export type Category =
   | "explorable-essay"
@@ -43,77 +59,60 @@ type RawEntry = {
   references: Reference[];
   notes?: string;
 };
-
 type Group = { group: string; description: string; entries: RawEntry[] };
 
-export type Entry = Omit<RawEntry, "category"> & {
-  slug: string;
-  group: string;
-  category: Category;
-};
+type FrEntry = { illustration?: string; steps?: { title: string; detail: string }[]; notes?: string; refLabels?: string[] };
+type FrGroup = { group: string; description: string; entries: Record<string, FrEntry> };
 
-export const CATEGORY_LABELS: Record<Category, string> = {
-  "explorable-essay": "Explorable essay",
-  "ui-component": "UI component",
-  diagram: "Diagram",
-  "data-viz": "Data visualisation",
-  "svg-animation": "SVG animation",
-  "3d-scene": "3D scene",
-  shader: "Shader",
-  process: "Process",
-};
+export type Entry = Omit<RawEntry, "category"> & { slug: string; group: string; category: Category; translated: boolean };
 
-const GROUPS: Group[] = [
-  joshComeau,
-  ciechanowski,
-  samRose,
-  redBlobGames,
-  maximeHeckel,
-  designEngineers,
-  companyEngineering,
-  codrops,
-  explorables,
-  mlAndShaders,
-  svgAndCss,
-] as Group[];
+const CATEGORIES: Category[] = ["explorable-essay", "ui-component", "diagram", "data-viz", "svg-animation", "3d-scene", "shader", "process"];
+
+const GROUPS = [joshComeau, ciechanowski, samRose, redBlobGames, maximeHeckel, designEngineers, companyEngineering, codrops, explorables, mlAndShaders, svgAndCss] as Group[];
+const FR = [frJoshComeau, frCiechanowski, frSamRose, frRedBlobGames, frMaximeHeckel, frDesignEngineers, frCompanyEngineering, frCodrops, frExplorables, frMlAndShaders, frSvgAndCss] as FrGroup[];
 
 const slugify = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 72);
+  s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 72);
 
-function build(): Entry[] {
+/** Slugs come from the English entry, so /en/catalog/x and /fr/catalog/x are the same illustration. */
+function build(lang: Lang): Entry[] {
   const seen = new Map<string, number>();
   const out: Entry[] = [];
-  for (const g of GROUPS) {
+  GROUPS.forEach((g, gi) => {
+    const fr = lang === "fr" ? FR[gi] : null;
     for (const e of g.entries) {
-      if (!(e.category in CATEGORY_LABELS)) throw new Error(`Unknown category "${e.category}" in ${e.url}`);
+      if (!CATEGORIES.includes(e.category as Category)) throw new Error(`Unknown category "${e.category}" in ${e.url}`);
       if (e.steps.length === 0 || e.references.length === 0) throw new Error(`Entry needs steps and references: ${e.url}`);
       let slug = slugify(`${e.author.split(/[ ,(]/)[0]}-${e.title}`);
       const n = seen.get(slug) ?? 0;
       seen.set(slug, n + 1);
       if (n) slug = `${slug}-${n + 1}`;
-      out.push({ ...e, slug, group: g.group, category: e.category as Category });
+
+      const t = fr?.entries[e.url];
+      if (t?.steps && t.steps.length !== e.steps.length) throw new Error(`French steps don't match English for ${e.url}`);
+      out.push({
+        ...e,
+        slug,
+        group: fr?.group || g.group,
+        category: e.category as Category,
+        illustration: t?.illustration ?? e.illustration,
+        steps: e.steps.map((s, i) => ({ ...s, ...(t?.steps?.[i] ?? {}) })),
+        notes: t?.notes ?? e.notes,
+        references: e.references.map((r, i) => ({ ...r, label: t?.refLabels?.[i] ?? r.label })),
+        translated: lang === "en" || !!t,
+      });
     }
-  }
+  });
   return out;
 }
 
-export const CATALOG: Entry[] = build();
-export const GROUP_INFO = GROUPS.map((g) => ({ group: g.group, description: g.description, count: g.entries.length }));
+const CATALOGS: Record<Lang, Entry[]> = { en: build("en"), fr: build("fr") };
+export const getCatalog = (lang: Lang) => CATALOGS[lang];
+export const getEntry = (lang: Lang, slug: string) => CATALOGS[lang].find((e) => e.slug === slug);
+export const groupNames = (lang: Lang) => GROUPS.map((g, i) => (lang === "fr" && FR[i].group) || g.group);
 
-export const getEntry = (slug: string) => CATALOG.find((e) => e.slug === slug);
-
-export function neighboursOf(slug: string) {
-  const i = CATALOG.findIndex((e) => e.slug === slug);
-  return { prev: CATALOG[i - 1], next: CATALOG[i + 1], index: i };
+export function neighboursOf(lang: Lang, slug: string) {
+  const list = CATALOGS[lang];
+  const i = list.findIndex((e) => e.slug === slug);
+  return { prev: list[i - 1], next: list[i + 1], index: i };
 }
-
-/** Every technique tag with how many entries use it, most common first. */
-export const TECHNIQUES = Object.entries(
-  CATALOG.flatMap((e) => e.techniques).reduce<Record<string, number>>((acc, t) => ((acc[t] = (acc[t] ?? 0) + 1), acc), {}),
-).sort((a, b) => b[1] - a[1]);

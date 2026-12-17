@@ -1,0 +1,123 @@
+export const metadata = { title: "Copies Spreading, step by step" };
+
+
+# Copies Spreading, step by step
+
+The idea to show: **one person shares what they know, and it doubles with every
+generation: 1 → 2 → 4 → 8 → 16.** The original never disappears. The code is in
+`components/figures/CopiesFigure.tsx`.
+
+## Step 1: Root and first copies
+
+The root sits at (40, 88), the vertical middle of the drawing. Generations are columns
+**100 units apart**: x = 140, 240, 340, 440.
+
+Generation 1 has two nodes, spread evenly within a vertical **band** from 56 to 120:
+
+```tsx
+const ROOT = { x: 40, y: 88 };
+const BANDS = [[56, 120], [32, 144], [18, 158], [12, 164]];
+
+function generation(g) {
+  const count = 2 ** (g + 1);                       // 2, 4, 8, 16
+  const [top, bottom] = BANDS[g];
+  const gap = (bottom - top) / (count - 1);
+  return Array.from({ length: count }, (_, i) => ({ x: 40 + 100 * (g + 1), y: top + i * gap }));
+}
+```
+
+Joined with straight lines it works, but it looks stiff:
+
+<CopiesFigure step={1} />
+
+## Step 2: Curves, not lines
+
+Swap each line for a cubic Bézier where **both control points sit at the horizontal
+midpoint**: one at the parent's height, one at the child's. The curve leaves the parent
+horizontally and arrives at the child horizontally, like a cable.
+
+```tsx
+const curve = (a, b) => {
+  const mid = (a.x + b.x) / 2;
+  return `M${a.x} ${a.y} C${mid} ${a.y} ${mid} ${b.y} ${b.x} ${b.y}`;
+};
+```
+
+The blue dots below are the control points:
+
+<CopiesFigure step={2} />
+
+## Step 3: Sixteen copies
+
+Each child `i` hangs off parent `i >> 1` (integer division by 2). That one rule builds the
+whole binary tree:
+
+```tsx
+const EDGES = GENS.flatMap((nodes, g) => {
+  const parents = g === 0 ? [ROOT] : GENS[g - 1];
+  return nodes.map((child, i) => ({ from: parents[i >> 1], to: child, g }));
+});
+```
+
+Look at the bands: 64 → 112 → 140 → 152 tall. They grow quickly, then barely grow at all,
+so the fan *feels* like it keeps spreading while staying inside the frame. The last
+generation's dots shrink from r = 2.5 to r = 2 so sixteen of them still fit.
+
+<CopiesFigure step={3} />
+
+## Step 4: Drawing the lines in waves
+
+To make a path draw itself, set `pathLength="1"` on it. Now the browser treats **every curve
+as 1 unit long**, whatever its real length. Then use a single dash the length of the whole
+path, and slide it in:
+
+```tsx
+<path d={curve(from, to)} pathLength={1} className={`${s.line} ${s.edge} ${s.a}`} />
+```
+
+```css
+.edge { stroke-dasharray: 1; }                     /* one dash, one gap, each the full length */
+
+@keyframes draw-a {
+  0%       { opacity: 0; stroke-dashoffset: 1; animation-timing-function: step-end; }
+  4%       { opacity: 1; stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+  14%,100% { opacity: 1; stroke-dashoffset: 0; }
+}
+```
+
+- `stroke-dashoffset: 1` hides the path behind its gap, and `0` shows the whole dash.
+- `step-end` on the first segment keeps the path invisible until its turn. That avoids
+  a 1px dot showing at the start.
+- Each generation gets its own keyframes, `draw-a` to `draw-d`, with slots **11% apart**:
+  4–14%, 15–25%, 26–36%, 37–47% of a 6s loop. The timing lives entirely in CSS, and the
+  markup only says which wave an edge belongs to.
+
+<CopiesFigure step={4} />
+
+## Step 5: Nodes pop, the tree resets, the root stays
+
+- **Nodes** scale from 0 to 1 when their edge is about 85% drawn, using an overshoot curve,
+  `cubic-bezier(0.34, 1.56, 0.64, 1)`, so they land with a small bounce.
+  `transform-box: fill-box; transform-origin: 50% 50%` makes each circle scale from its own
+  centre instead of the SVG's origin.
+
+```css
+@keyframes pop-a {
+  0%, 12.5% { transform: scale(0); animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+  18%, 100% { transform: scale(1); }
+}
+```
+
+- **Reset.** The whole tree is in one `<g class="tree">` that fades out between 84% and 94%,
+  then the loop starts again.
+- **The root is outside that group.** It's drawn after the `<g>`, so it never fades. That's
+  the point of the figure: *the first dot is still there after sixteen copies.* The
+  structure of the SVG carries the meaning.
+- Captions are HTML under the SVG, not SVG text, so they reflow and use the page font
+  at a fixed 12px.
+
+<CopiesFigure />
+
+With reduced motion, none of the `.edge`/`.node` rules apply (they're inside the media
+query), so you get the full static tree from step 3.
+

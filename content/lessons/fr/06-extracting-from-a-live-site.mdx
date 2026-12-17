@@ -1,0 +1,92 @@
+export const metadata = { title: "Extracting from a live site" };
+
+
+# Extracting from a live site
+
+When you see a figure you like on a website, don't trace a screenshot. If it's an inline
+SVG, the exact coordinates, classes and keyframes are already in the page. This is how the
+three figures in this course were studied. Paste each snippet into the DevTools console.
+
+## 1. Find the figures
+
+```js
+[...document.querySelectorAll("main figure, main svg, main video, main canvas")]
+  .filter((e) => e.getBoundingClientRect().width > 150)
+  .map((e) => ({
+    tag: e.tagName,
+    cls: String(e.className?.baseVal ?? e.className),
+    label: e.getAttribute("aria-label"),
+    text: e.innerText?.slice(0, 120),
+  }));
+```
+
+This tells you what kind of thing each figure is (`svg`, `video`, `canvas`, `img`) and gives
+you its class names. Hashed prefixes like `_5IXara_svg` mean **CSS modules**: one module per
+component, which hints at how the original code is organised.
+
+## 2. Copy the markup
+
+```js
+copy(document.querySelectorAll("figure")[1].outerHTML);
+```
+
+`copy()` is a DevTools helper that puts the result on your clipboard. You now have the
+viewBox, every coordinate, and inline details like `style="animation-delay:-3s"`.
+
+## 3. Copy the CSS rules, not the computed styles
+
+The Styles panel and `getComputedStyle` show **resolved** values: `rgb(109, 109, 109)` instead
+of `var(--gray-9)`, with no media queries and no keyframes. Walk the stylesheets to get the
+source rules:
+
+```js
+const re = /(_5IXara_|b_SPhq_)/;   // the class prefixes you found in step 1
+const out = [];
+(function walk(rules, ctx = "") {
+  for (const r of rules) {
+    if (r instanceof CSSStyleRule) { if (re.test(r.selectorText)) out.push(ctx + r.cssText); }
+    else if (r instanceof CSSKeyframesRule) { if (re.test(r.name)) out.push(r.cssText); }
+    else if (r.cssRules) walk(r.cssRules, r.conditionText ? "@" + r.conditionText + " " : ctx);
+  }
+})([...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } }));
+copy(out.join("\n"));
+```
+
+The `ctx` prefix keeps track of which `@media` block a rule came from, so you can see that
+the animations only exist under `(prefers-reduced-motion: no-preference)`.
+
+## 4. Copy the tokens
+
+```js
+[...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } })
+  .filter((r) => r.selectorText?.startsWith(":root") || r.conditionText?.includes("dark"))
+  .map((r) => r.cssText).join("\n");
+```
+
+## 5. Rebuild it, don't paste it
+
+The point isn't a copy. It's understanding why each number is what it is. So:
+
+1. Turn repeated coordinates into **named constants** (`START`, `END`, `WALL`).
+2. Replace hand-typed positions with **the rule that generates them** (`top + i * gap`).
+3. Re-derive the motion maths. If two speeds match, that's a decision, not a coincidence.
+4. Map the colours onto **your own** tokens.
+
+## 6. Check it against the original
+
+Print the geometry of your SVG and the original's, then diff them:
+
+```js
+[...svg.querySelectorAll("path,circle,rect,text")].map((e) => e.tagName + " " +
+  ["d", "cx", "cy", "r", "x", "y", "width", "height", "rx"]
+    .filter((k) => e.hasAttribute(k)).map((k) => `${k}=${e.getAttribute(k)}`).join(" "));
+```
+
+If every line matches, the drawings match. When something looks a little off, this finds
+the cause in seconds.
+
+<Note title="Be a good citizen">
+Studying how something is built is how most of us learned. Use what you extract to learn and
+to make your own figures, and credit the work you learned from.
+</Note>
+
