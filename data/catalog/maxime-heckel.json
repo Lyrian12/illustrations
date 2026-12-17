@@ -1,0 +1,220 @@
+{
+  "group": "Maxime Heckel",
+  "description": "Deep dives into shaders, post-processing and 3D on the web with React Three Fiber, each with live code playgrounds.",
+  "entries": [
+    {
+      "url": "https://blog.maximeheckel.com/posts/shades-of-halftone/",
+      "title": "Shades of Halftone",
+      "author": "Maxime Heckel",
+      "year": 2026,
+      "illustration": "A CMYK halftone filter over a live 3D scene, built from four rotated dot grids that mimic print color separation and show why grid angles matter.",
+      "category": "shader",
+      "stack": ["React Three Fiber", "GLSL"],
+      "techniques": ["halftone", "cmyk-separation", "grid-rotation", "moire-avoidance", "fwidth-antialiasing", "post-processing"],
+      "steps": [
+        {"title": "Rotate a cell grid per ink", "detail": "Rotate screen UVs by each ink's angle (cyan 15°, magenta 75°, yellow 0°, black 45°), scale by dot size, and fract() for per-cell coordinates.", "inferred": false},
+        {"title": "Sample at cell centers", "detail": "Read the source color at each rotated cell's center, so every pixel in a cell shares one color and dots aren't clipped by color edges.", "inferred": false},
+        {"title": "Convert RGB to CMYK", "detail": "Black is the smallest inverted channel; cyan, magenta and yellow come from the remainder, clamped to 0–1.", "inferred": false},
+        {"title": "Size dots by coverage", "detail": "Radius = dot size × √coverage, so dot area tracks ink coverage; an fwidth-based smoothstep antialiases the edge at any resolution.", "inferred": false},
+        {"title": "Multiply inks onto white", "detail": "Start from white and multiply by (1 − ink × mask) per ink, so overlaps darken toward black like stacked printed ink.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://blog.maximeheckel.com/posts/shades-of-halftone/"},
+        {"label": "Related", "url": "https://paper.design/blog/retro-print-cmyk-halftone-shader"}
+      ]
+    },
+    {
+      "url": "https://blog.maximeheckel.com/posts/post-processing-as-a-creative-medium/",
+      "title": "Post-Processing Shaders as a Creative Medium",
+      "author": "Maxime Heckel",
+      "year": 2025,
+      "illustration": "Cursor-following pixelation: pixels near the pointer enlarge and warp along the direction of motion, driven by a trail stored in offscreen buffers.",
+      "category": "shader",
+      "stack": ["React Three Fiber", "three.js", "GLSL"],
+      "techniques": ["pixelation", "fbo", "ping-pong", "render-targets", "uv-distortion", "cursor-trail"],
+      "steps": [
+        {"title": "Render the trail offscreen", "detail": "A MouseTrail component renders into its own scene through createPortal, so its output becomes a texture without appearing on screen.", "inferred": false},
+        {"title": "Store the trail in ping-pong FBOs", "detail": "Two float RGBA framebuffers alternate each frame, feeding previous state forward; the trail carries cursor position and velocity.", "inferred": false},
+        {"title": "Order the per-frame render", "detail": "In useFrame, bind the trail FBO and render the trail scene, then reset the target to null for the main post-processing pass.", "inferred": false},
+        {"title": "Derive pixel size from the trail", "detail": "Pixel size starts at 32 and grows with trail intensity and a falloff around the cursor; UVs snap to that grid.", "inferred": false},
+        {"title": "Warp UVs along motion", "detail": "Offset UVs by trail value × falloff × smoothed mouse direction, then blend a light tint from the trail's red channel.", "inferred": false}
+      ],
+      "references": [{"label": "Article", "url": "https://blog.maximeheckel.com/posts/post-processing-as-a-creative-medium/"}],
+      "notes": "Later steps were read from a summary of the article's final section."
+    },
+    {
+      "url": "https://blog.maximeheckel.com/posts/on-crafting-painterly-shaders/",
+      "title": "On Crafting Painterly Shaders",
+      "author": "Maxime Heckel",
+      "year": 2024,
+      "illustration": "A 3D scene rendered as a brush-like painting by an anisotropic Kuwahara filter, whose strokes follow the image's structure.",
+      "category": "shader",
+      "stack": ["React Three Fiber", "postprocessing", "GLSL"],
+      "techniques": ["kuwahara", "structure-tensor", "eigen-decomposition", "sobel", "multi-pass", "quantization", "tone-mapping"],
+      "steps": [
+        {"title": "Pick the lowest-variance sector", "detail": "Split a box around each pixel into four sectors; output the mean of the sector with the lowest luminance variance. Edges stay sharp.", "inferred": false},
+        {"title": "Use a circular 8-sector kernel", "detail": "Eight Gaussian-weighted sectors (σ = radius/3) avoid the boxy strokes of the square version at large sizes.", "inferred": false},
+        {"title": "Build a structure-tensor pass", "detail": "Sobel-style derivatives feed a first pass that outputs Jxx, Jyy and Jxy per pixel.", "inferred": false},
+        {"title": "Get orientation from eigenvalues", "detail": "The dominant eigenvector sets stroke direction; anisotropy (λ1 − λ2)/(λ1 + λ2) is ~0 in flat areas and ~1 along edges.", "inferred": false},
+        {"title": "Stretch the kernel", "detail": "Anisotropy scales sampling into an ellipse rotated to the dominant orientation.", "inferred": false},
+        {"title": "Quantize, tone-map, add paper", "detail": "Quantize grayscale to 16 levels, boost saturation, apply an ACES curve, and blend a paper texture.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://blog.maximeheckel.com/posts/on-crafting-painterly-shaders/"},
+        {"label": "Paper (Kang et al.)", "url": "https://www.umsl.edu/~kangh/Papers/kang-tpcg2010.pdf"}
+      ]
+    },
+    {
+      "url": "https://blog.maximeheckel.com/posts/moebius-style-post-processing/",
+      "title": "Moebius-style post-processing and other stylized shaders",
+      "author": "Maxime Heckel",
+      "year": 2024,
+      "illustration": "A spaceship over dunes drawn in a Moebius-like ink style, with wobbly outlines and crosshatched shadows, all from post-processing buffers.",
+      "category": "shader",
+      "stack": ["React Three Fiber", "three.js", "postprocessing", "GLSL"],
+      "techniques": ["sobel", "edge-detection", "depth-buffer", "normal-buffer", "override-material", "crosshatch", "post-processing"],
+      "steps": [
+        {"title": "Capture depth and normals", "detail": "Render once into a depth-texture target, then again with a normal material via overrideMaterial into a second target.", "inferred": false},
+        {"title": "Sobel on both buffers", "detail": "3×3 Sobel kernels over depth and normal luma, combined; depth weighted ×25 so inner creases get outlined too.", "inferred": false},
+        {"title": "Wobble the outline", "detail": "Offset samples by a hashed, sine-modulated displacement at low frequency (~0.08) so straight edges read as hand-drawn.", "inferred": false},
+        {"title": "Luma-driven crosshatching", "detail": "Dark pixels get stripes from mod() on pixel coordinates: diagonal first, then vertical, then horizontal as shadows deepen, on an 8px period.", "inferred": false},
+        {"title": "Hand-drawn highlights", "detail": "Phong specular in the normal material is forced to white above a threshold, so the Sobel pass outlines highlights too.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://blog.maximeheckel.com/posts/moebius-style-post-processing/"},
+        {"label": "Demo", "url": "https://r3f.maximeheckel.com/moebius"}
+      ]
+    },
+    {
+      "url": "https://blog.maximeheckel.com/posts/the-study-of-shaders-with-react-three-fiber/",
+      "title": "The Study of Shaders with React Three Fiber",
+      "author": "Maxime Heckel",
+      "year": 2022,
+      "illustration": "An icosahedron sphere whose vertices are pushed by animated Perlin noise, colored by displacement, and more turbulent on hover.",
+      "category": "shader",
+      "stack": ["React Three Fiber", "GLSL"],
+      "techniques": ["vertex-displacement", "perlin-noise", "uniforms", "varyings", "lerp-easing"],
+      "steps": [
+        {"title": "High-detail icosahedron", "detail": "Radius 2, detail 20, so the subdivision hides faceting and reads as a smooth sphere.", "inferred": false},
+        {"title": "Perlin displacement", "detail": "Offset each vertex along its normal by Perlin noise animated with a u_time uniform. The shader body is elided on the page.", "inferred": true},
+        {"title": "Pass displacement as a varying", "detail": "The fragment shader colors by the displacement, so raised and lowered areas get different hues.", "inferred": false},
+        {"title": "Ease hover intensity", "detail": "A u_intensity uniform scales the noise; hover sets a target and useFrame lerps toward it.", "inferred": false},
+        {"title": "Keep uniforms stable", "detail": "Memoize the uniforms object; a new one on re-render leaves useFrame updating a stale reference.", "inferred": false}
+      ],
+      "references": [{"label": "Article", "url": "https://blog.maximeheckel.com/posts/the-study-of-shaders-with-react-three-fiber/"}]
+    },
+    {
+      "url": "https://blog.maximeheckel.com/posts/the-art-of-dithering-and-retro-shading-web/",
+      "title": "The Art of Dithering and Retro Shading for the Web",
+      "author": "Maxime Heckel",
+      "year": 2024,
+      "illustration": "A post-processing effect that turns a 3D scene into a limited-palette, pixelated retro image with Bayer-matrix ordered dithering.",
+      "category": "shader",
+      "stack": ["React Three Fiber", "@react-three/postprocessing", "GLSL"],
+      "techniques": ["ordered-dithering", "bayer-matrix", "quantization", "pixelation", "palette-lookup"],
+      "steps": [
+        {"title": "Wrap a custom Effect", "detail": "Subclass Effect with a fragment shader, wrap it with wrapEffect, and place it in EffectComposer.", "inferred": false},
+        {"title": "Compute luminance", "detail": "Luma = 0.2126 R + 0.7152 G + 0.0722 B drives the threshold comparison.", "inferred": false},
+        {"title": "Compare against a 4×4 Bayer matrix", "detail": "Index the matrix (÷16) with screen coordinates mod 4; output white above threshold + bias, else black.", "inferred": false},
+        {"title": "Quantize to n levels", "detail": "floor(c·(n−1)+0.5)/(n−1) per channel; a palette texture can map the levels to custom colors.", "inferred": false},
+        {"title": "Pixelate first", "detail": "Snap UVs to a pixelSize grid before dithering so the pattern shows as blocks.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://blog.maximeheckel.com/posts/the-art-of-dithering-and-retro-shading-web/"},
+        {"label": "Demo", "url": "https://r3f.maximeheckel.com/dithered-waves"}
+      ]
+    },
+    {
+      "url": "https://blog.maximeheckel.com/posts/painting-with-math-a-gentle-study-of-raymarching/",
+      "title": "Painting with Math: A Gentle Study of Raymarching",
+      "author": "Maxime Heckel",
+      "year": 2023,
+      "illustration": "A raymarched Martian landscape from noise with analytic derivatives, lit with soft shadows, fog and glow — a whole world in one shader.",
+      "category": "shader",
+      "stack": ["GLSL", "React Three Fiber"],
+      "techniques": ["raymarching", "sdf", "fbm", "noise-derivatives", "soft-shadows", "fog"],
+      "steps": [
+        {"title": "Full-screen canvas and march loop", "detail": "A full-screen plane, aspect-corrected UVs, rays from a camera; up to 100 steps with a 0.01 surface distance.", "inferred": false},
+        {"title": "Noise with derivatives", "detail": "noised() interpolates a noise texture over each cell's corners and returns height plus its analytic derivative.", "inferred": false},
+        {"title": "Eight-octave terrain", "detail": "Each octave adds a derivative-damped term shaping ridges, then shrinks amplitude and rotates/scales the sample point.", "inferred": false},
+        {"title": "March the height field", "detail": "Terrain height is the distance the ray marches against; normals come from finite differences.", "inferred": false},
+        {"title": "Light, shadow, fog, glow", "detail": "Ambient 0.5 + 0.5·n.y, diffuse from the light, Quilez-style soft shadows, exponential fog toward sky, and a scattering glow.", "inferred": false}
+      ],
+      "references": [{"label": "Article", "url": "https://blog.maximeheckel.com/posts/painting-with-math-a-gentle-study-of-raymarching/"}]
+    },
+    {
+      "url": "https://blog.maximeheckel.com/posts/refraction-dispersion-and-other-shader-light-effects/",
+      "title": "Refraction, dispersion, and other shader light effects",
+      "author": "Maxime Heckel",
+      "year": 2023,
+      "illustration": "A transparent mesh that bends and splits the background into RGB-shifted colors via per-channel refraction and multi-sampling.",
+      "category": "shader",
+      "stack": ["React Three Fiber", "drei", "three.js", "GLSL"],
+      "techniques": ["refraction", "chromatic-dispersion", "fbo", "fresnel", "multi-sample", "backside-rendering"],
+      "steps": [
+        {"title": "Make the mesh see-through", "detail": "Each frame: hide the mesh, render the scene into a target, pass the texture to the mesh's shader, show the mesh.", "inferred": false},
+        {"title": "Refract the screen lookup", "detail": "Eye vector and world normal into GLSL refract() with ratio 1/1.31; offset the screen UV by the result.", "inferred": false},
+        {"title": "One index per channel", "detail": "Separate IORs for R, G and B, so each channel samples the background at a slightly different point.", "inferred": false},
+        {"title": "Smooth with a sample loop", "detail": "Loop with a growing offset per channel and average; smoother split, more GPU cost.", "inferred": false},
+        {"title": "Render back faces too", "detail": "Back side into its own target first, then the front refracts it again.", "inferred": false},
+        {"title": "Add Blinn-Phong and Fresnel", "detail": "Half-vector specular, normal-based diffuse, and pow(1 − |eye·n|, p) for an edge glow.", "inferred": false}
+      ],
+      "references": [{"label": "Article", "url": "https://blog.maximeheckel.com/posts/refraction-dispersion-and-other-shader-light-effects/"}]
+    },
+    {
+      "url": "https://blog.maximeheckel.com/posts/the-magical-world-of-particles-with-react-three-fiber-and-shaders/",
+      "title": "The magical world of Particles with React Three Fiber and Shaders",
+      "author": "Maxime Heckel",
+      "year": 2022,
+      "illustration": "A sphere of GPU-simulated points advanced by curl noise in a float render target and drawn as glowing additive points.",
+      "category": "3d-scene",
+      "stack": ["React Three Fiber", "three.js", "GLSL", "drei"],
+      "techniques": ["gpgpu", "fbo", "curl-noise", "data-texture", "point-sprites", "additive-blending"],
+      "steps": [
+        {"title": "Seed positions in a data texture", "detail": "A Float32 RGBA DataTexture of size×size holds initial positions, passed to a simulation material.", "inferred": false},
+        {"title": "Simulate with curl noise", "detail": "An offscreen quad's fragment shader reads positions, applies curl noise, and writes new positions as colors.", "inferred": false},
+        {"title": "Float target offscreen", "detail": "useFBO makes a 128×128 float target with nearest filtering; createPortal keeps the simulation in its own scene.", "inferred": false},
+        {"title": "Read positions when drawing", "detail": "The target texture becomes uPositions; each point looks up its texel to find its position.", "inferred": true},
+        {"title": "Glowing additive points", "detail": "gl_PointSize in the vertex shader, a radial fade in the fragment shader, and additive blending so overlaps glow.", "inferred": false}
+      ],
+      "references": [{"label": "Article", "url": "https://blog.maximeheckel.com/posts/the-magical-world-of-particles-with-react-three-fiber-and-shaders/"}],
+      "notes": "The author pushed the demo past a million particles."
+    },
+    {
+      "url": "https://blog.maximeheckel.com/posts/the-physics-behind-spring-animations/",
+      "title": "The physics behind spring animations",
+      "author": "Maxime Heckel",
+      "year": 2020,
+      "illustration": "A spring playground where mass, stiffness and damping reshape a motion curve, showing a spring animation is a damped harmonic oscillator.",
+      "category": "explorable-essay",
+      "stack": ["Framer Motion", "JavaScript"],
+      "techniques": ["hookes-law", "harmonic-oscillator", "damping", "numerical-integration", "springs"],
+      "steps": [
+        {"title": "Hooke's law", "detail": "Spring force is −k·x; with F = m·a, acceleration is −k·x/m.", "inferred": false},
+        {"title": "Add damping", "detail": "A damping force −d·v bleeds energy so the oscillation settles.", "inferred": false},
+        {"title": "Step at 60 fps", "detail": "dt = 1/60: compute net force, update velocity by a·dt, then position by the new velocity.", "inferred": false},
+        {"title": "Record 600 frames", "detail": "Ten seconds of positions are stored and plotted beside a component animated with the same parameters.", "inferred": false},
+        {"title": "Map to Framer Motion", "detail": "Its default spring is stiffness 100, damping 10, mass 1, passed as transition options.", "inferred": false}
+      ],
+      "references": [{"label": "Article", "url": "https://blog.maximeheckel.com/posts/the-physics-behind-spring-animations/"}]
+    },
+    {
+      "url": "https://blog.maximeheckel.com/posts/beautiful-and-mind-bending-effects-with-webgl-render-targets/",
+      "title": "Beautiful and mind-bending effects with WebGL Render Targets",
+      "author": "Maxime Heckel",
+      "year": 2023,
+      "illustration": "A magnifying lens revealing an alternate version of the scene, made by re-rendering it with swapped materials into a render target.",
+      "category": "3d-scene",
+      "stack": ["React Three Fiber", "three.js", "GLSL", "drei"],
+      "techniques": ["render-targets", "fbo", "material-swapping", "screen-coordinates"],
+      "steps": [
+        {"title": "Allocate target and lens", "detail": "useFBO makes a target; the lens mesh's shader reads it through a uniform.", "inferred": false},
+        {"title": "Swap visibility and materials", "detail": "In useFrame, hide/show meshes and replace materials with black wireframes, saving the originals.", "inferred": false},
+        {"title": "Render the altered scene offscreen", "detail": "Set the target, render, and hand the texture to the lens uniform.", "inferred": false},
+        {"title": "Restore the scene", "detail": "Undo the swaps and reset the target to null so the normal frame draws.", "inferred": false},
+        {"title": "Sample by screen coordinates", "detail": "The lens divides gl_FragCoord by resolution to look up the texture, so the alternate view appears in place.", "inferred": false}
+      ],
+      "references": [{"label": "Article", "url": "https://blog.maximeheckel.com/posts/beautiful-and-mind-bending-effects-with-webgl-render-targets/"}]
+    }
+  ]
+}

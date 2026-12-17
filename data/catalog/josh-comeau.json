@@ -1,0 +1,222 @@
+{
+  "group": "Josh W. Comeau",
+  "description": "Interactive guides to CSS, SVG and animation, each built around playgrounds and live demos.",
+  "entries": [
+    {
+      "url": "https://www.joshwcomeau.com/react/animated-sparkles-in-react/",
+      "title": "Animated Sparkles in React",
+      "author": "Josh W. Comeau",
+      "year": 2020,
+      "illustration": "Sparkle stars pop in at random spots around wrapped text, twinkling by scaling and spinning, which shows how small randomized, self-cleaning decorative effects are built in React.",
+      "category": "ui-component",
+      "stack": ["React", "styled-components", "SVG", "CSS keyframes"],
+      "techniques": ["svg-asset-recolor", "keyframe-scale-rotate-split", "random-interval-hook", "stale-element-cleanup", "reduced-motion"],
+      "steps": [
+        {"title": "Build the sparkle SVG asset", "detail": "Create a four-pointed star as an SVG path, then convert it to JSX so its fill can be a prop and each sparkle can get its own color.", "inferred": false},
+        {"title": "Generate randomized sparkle data", "detail": "generateSparkle returns an id, a creation timestamp, a color, a random size between 10 and 20, and top/left percentages so each sparkle lands somewhere inside the wrapped box.", "inferred": false},
+        {"title": "Split scale and spin into two layers", "detail": "A wrapper runs a grow-and-shrink keyframe with ease-in-out while the inner SVG spins linearly. Both animations use transform, so one element cannot carry both independently.", "inferred": false},
+        {"title": "Spawn sparkles on a random timer", "detail": "A useRandomInterval hook fires between 50 and 450ms. Each tick adds one sparkle and drops any created more than 750ms earlier, so stale nodes do not pile up in the DOM.", "inferred": false},
+        {"title": "Honor reduced-motion preference", "detail": "usePrefersReducedMotion starts with three static sparkles and passes null to the interval to stop it. CSS animations sit inside a prefers-reduced-motion: no-preference media query.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://www.joshwcomeau.com/react/animated-sparkles-in-react/"},
+        {"label": "Related", "url": "https://www.joshwcomeau.com/animation/keyframe-animations/"}
+      ],
+      "notes": "Positions use percentages because the container's size is unknown. The technique isn't tied to any styling library."
+    },
+    {
+      "url": "https://www.joshwcomeau.com/svg/friendly-introduction-to-svg/",
+      "title": "A Friendly Introduction to SVG",
+      "author": "Josh W. Comeau",
+      "year": 2025,
+      "illustration": "A polygon outline appears to draw itself onto the screen, showing how one oversized dash slid along a path can reveal a shape.",
+      "category": "svg-animation",
+      "stack": ["SVG", "CSS"],
+      "techniques": ["stroke-dashoffset", "stroke-dasharray", "draw-on-effect", "get-total-length", "presentational-attributes"],
+      "steps": [
+        {"title": "Create a plain SVG shape", "detail": "Start with a polygon inside an svg element. Stroke attributes like stroke and stroke-width are presentational, and they double as CSS properties that can be animated.", "inferred": false},
+        {"title": "Measure the outline length", "detail": "Call getTotalLength on the element to get its exact perimeter in user units. A pathLength attribute can instead rescale the path to a custom length.", "inferred": false},
+        {"title": "Make one dash cover the outline", "detail": "Set stroke-dasharray to the full length followed by a very large gap, so a single dash spans the whole shape and the rest of the pattern is hidden.", "inferred": false},
+        {"title": "Slide the dash into view", "detail": "Animate stroke-dashoffset so the dash moves into place along the outline, producing the drawing effect. Going from the full length to zero is the usual pairing.", "inferred": true},
+        {"title": "Loop the dash seamlessly", "detail": "For a repeating marching-dash effect, set the offset equal to dash plus gap so the loop restarts without a jump. Tune the gap so it divides the perimeter evenly.", "inferred": false}
+      ],
+      "references": [{"label": "Article", "url": "https://www.joshwcomeau.com/svg/friendly-introduction-to-svg/"}]
+    },
+    {
+      "url": "https://www.joshwcomeau.com/svg/interactive-guide-to-paths/",
+      "title": "An Interactive Guide to SVG Paths",
+      "author": "Josh W. Comeau",
+      "year": 2025,
+      "illustration": "A draggable SVG arc between two handles, with controls for radii, arc-size and sweep flags, shows how one A command picks a single route through a hidden ellipse.",
+      "category": "diagram",
+      "stack": ["SVG", "JavaScript"],
+      "techniques": ["path-d-attribute", "elliptical-arc", "drag-handles", "sweep-flag", "large-arc-flag"],
+      "steps": [
+        {"title": "Set up the path origin", "detail": "Begin the d attribute with an M command to place the pen. Each following command starts where the previous one ended, so the arc only needs its end point and radii.", "inferred": false},
+        {"title": "Declare the arc with A", "detail": "The A command takes rx and ry, a rotation, two flags, and an end point. All parameters are required, so unused ones such as rotation are set to 0.", "inferred": false},
+        {"title": "Derive the hidden ellipse", "detail": "The browser fits an ellipse through both points from rx and ry. Smaller radii give deeper arcs; radii too small to span the gap are scaled up, keeping their ratio.", "inferred": false},
+        {"title": "Choose the route with flags", "detail": "large-arc-flag 0 takes the short way round and 1 the long way. sweep-flag 0 draws counter-clockwise and 1 clockwise, picking which of two possible ellipses is used.", "inferred": false},
+        {"title": "Rotate the ellipse optionally", "detail": "The rotation value turns the ellipse before it connects the points. It has no visible effect on circles.", "inferred": false},
+        {"title": "Wire the handles", "detail": "The playground's drag handles rewrite the end point and radii on pointer move and re-render the path. The event wiring isn't described on the page.", "inferred": true}
+      ],
+      "references": [{"label": "Article", "url": "https://www.joshwcomeau.com/svg/interactive-guide-to-paths/"}]
+    },
+    {
+      "url": "https://www.joshwcomeau.com/css/interactive-guide-to-flexbox/",
+      "title": "An Interactive Guide to Flexbox",
+      "author": "Josh W. Comeau",
+      "year": 2022,
+      "illustration": "A contact form whose name, email and submit fields reflow into different rows as the container is resized, showing how flex-basis, flex-grow and wrapping produce a layout without breakpoints.",
+      "category": "ui-component",
+      "stack": ["CSS"],
+      "techniques": ["flex-wrap", "flex-grow", "flex-basis", "align-items", "fluid-layout"],
+      "steps": [
+        {"title": "Make the form a flex container", "detail": "Set display: flex, flex-wrap: wrap and a gap on the form, plus align-items: flex-end so the button lines up with the inputs when they wrap onto new rows.", "inferred": false},
+        {"title": "Give each field a preferred width", "detail": "flex-basis sets each field's hypothetical size: 160px for name, 200px for email and 80px for the button. These are suggestions the algorithm can override.", "inferred": false},
+        {"title": "Split leftover space by ratio", "detail": "flex-grow values of 1, 3 and 1 divide any extra width in that ratio, so the email field takes the largest share.", "inferred": false},
+        {"title": "Wrap rather than shrink", "detail": "When fields can't fit at their basis, wrap moves them onto new rows. With wrapping available, items don't shrink below their hypothetical size.", "inferred": false},
+        {"title": "Tune the numbers and gap", "detail": "The closing playground uses bases of 120, 170 and 70px, grows of 1, 3 and 1, and an 8px gap, showing the numbers are tunable, not fixed.", "inferred": false}
+      ],
+      "references": [{"label": "Article", "url": "https://www.joshwcomeau.com/css/interactive-guide-to-flexbox/"}],
+      "notes": "No media or container queries are used."
+    },
+    {
+      "url": "https://www.joshwcomeau.com/css/designing-shadows/",
+      "title": "Designing Beautiful Shadows in CSS",
+      "author": "Josh W. Comeau",
+      "year": 2021,
+      "illustration": "A card whose shadow deepens and softens as an elevation slider rises, teaching that offset, blur and opacity should change together to suggest an element lifting off the page.",
+      "category": "ui-component",
+      "stack": ["CSS", "box-shadow", "hsl()"],
+      "techniques": ["box-shadow", "shared-light-angle", "layered-shadows", "color-matched-shadows", "elevation-tokens"],
+      "steps": [
+        {"title": "Fix one light angle", "detail": "Every shadow shares one offset ratio, vertical twice the horizontal, as if all elements were lit by the same distant light above and to the left.", "inferred": false},
+        {"title": "Scale offset and blur together", "detail": "As elevation rises, offsets and blur grow while opacity drops. The mid-elevation example uses a 4px/8px offset, 8px blur, and black at 0.38 alpha.", "inferred": false},
+        {"title": "Stack several shadows", "detail": "Layer five shadows with growing offsets and blur, each at low alpha (about 0.075). This approximates the soft falloff of real shadows that one shadow can't produce.", "inferred": false},
+        {"title": "Tint shadows with the surface hue", "detail": "Use a darker, more saturated version of the background hue instead of translucent black, which would grey out colored backgrounds.", "inferred": false},
+        {"title": "Tokenize elevation levels", "detail": "Store the layered shadow strings as named elevation presets that read a shared --shadow-color variable, so each background can swap its shadow tint.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://www.joshwcomeau.com/css/designing-shadows/"},
+        {"label": "Tool", "url": "https://www.joshwcomeau.com/shadow-palette/"}
+      ]
+    },
+    {
+      "url": "https://www.joshwcomeau.com/animation/3d-button/",
+      "title": "Building a Magical 3D Button with HTML and CSS",
+      "author": "Josh W. Comeau",
+      "year": 2021,
+      "illustration": "A push button whose top face sinks onto a darker edge and shadow layer when pressed, teaching how stacked, translated spans create a 3D press without animating box-shadow.",
+      "category": "ui-component",
+      "stack": ["HTML", "CSS"],
+      "techniques": ["transform-translate", "layering", "state-specific-transitions", "cubic-bezier", "filter-brightness"],
+      "steps": [
+        {"title": "Create a two-tone base", "detail": "The button's dark background shows as the bottom edge. A brighter child span, shifted up with translateY(-6px), sits on top as the face.", "inferred": false},
+        {"title": "Sink the face on press", "detail": "On :active the face moves to translateY(-2px), leaving a 2px edge visible so the 3D look holds while pressed. Transforms are cheap to animate.", "inferred": false},
+        {"title": "Stack shadow, edge and face", "detail": "The button wraps three spans: shadow, edge, face. The face is relatively positioned to give the size; the others are absolute. DOM order sets the stacking, no z-index needed.", "inferred": false},
+        {"title": "Tune easing per state", "detail": "Rest uses a 600ms ease-out curve. Hover uses 250ms with an overshooting curve (second control point above 1), and press uses 34ms for a near-instant snap.", "inferred": false},
+        {"title": "Shade the edge, brighten on hover", "detail": "A linear gradient darkens the edge's ends to suggest rounded corners. On hover, brightness(110%) lifts all layers, and the shadow moves opposite to the face.", "inferred": false}
+      ],
+      "references": [{"label": "Article", "url": "https://www.joshwcomeau.com/animation/3d-button/"}],
+      "notes": "HTML and CSS only, no JavaScript."
+    },
+    {
+      "url": "https://www.joshwcomeau.com/react/rainbow-button/",
+      "title": "Magical Rainbow Gradients with CSS Houdini and React Hooks",
+      "author": "Josh W. Comeau",
+      "year": 2020,
+      "illustration": "A button whose radial gradient flows through rainbow colors, teaching how animating registered custom properties lets CSS interpolate gradients it can't transition directly.",
+      "category": "ui-component",
+      "stack": ["React", "CSS custom properties", "CSS Houdini", "CSS transitions"],
+      "techniques": ["animated-custom-properties", "radial-gradient", "register-property", "interval-palette", "use-id"],
+      "steps": [
+        {"title": "Anchor a three-stop radial gradient", "detail": "A radial gradient at the top-left corner uses three colors from a 10-color palette. Each tick shifts the colors one slot, so color moves across a fixed element.", "inferred": false},
+        {"title": "Route colors through custom properties", "detail": "Each gradient stop reads a --magic-rainbow-color variable. Gradients can't be transitioned, so the variables become the animated values.", "inferred": false},
+        {"title": "Register each variable's type", "detail": "CSS.registerProperty declares each variable with syntax '<color>', inherits false, and an initial value, so the browser knows how to interpolate it.", "inferred": false},
+        {"title": "Transition the custom properties", "detail": "Each color variable transitions over 1000ms linear. The gradient repaints as the variables tween, with no JavaScript animation loop.", "inferred": false},
+        {"title": "Advance the palette with a hook", "detail": "useRainbow derives three colors from an interval counter with modulo arithmetic; useId gives each instance unique property names in the global registry.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://www.joshwcomeau.com/react/rainbow-button/"},
+        {"label": "Source code (earlier blog version)", "url": "https://github.com/joshwcomeau/blog/blob/master/src/components/MagicRainbowButton/"}
+      ],
+      "notes": "Without CSS.registerProperty it falls back to a static gradient; reduced motion also disables it."
+    },
+    {
+      "url": "https://www.joshwcomeau.com/animation/keyframe-animations/",
+      "title": "An Interactive Guide to Keyframe Animations",
+      "author": "Josh W. Comeau",
+      "year": 2021,
+      "illustration": "A ball that bounces by a height each box supplies through a CSS variable, teaching how one reusable keyframe set can serve many elements with different parameters.",
+      "category": "ui-component",
+      "stack": ["CSS"],
+      "techniques": ["keyframes", "css-variables", "calc", "timing-function", "fill-mode"],
+      "steps": [
+        {"title": "Write the bounce keyframes", "detail": "A named @keyframes rule moves translateY from 0 to a negative value. A cubic-bezier timing curve makes the rise and fall look more physical than linear.", "inferred": false},
+        {"title": "Expose height as a custom property", "detail": "Each box sets --bounce-height on its own selector. The keyframes read it, so one animation bounces each element to its own height.", "inferred": false},
+        {"title": "Hide the sign inside calc", "detail": "The keyframe multiplies the positive height by -1 inside calc, so callers pass a positive number and the upward direction stays internal.", "inferred": false},
+        {"title": "Apply the animation declaration", "detail": "Name, duration, timing function and iteration count go in the animation shorthand, with delay kept separate. The demo's exact declaration isn't shown.", "inferred": true},
+        {"title": "Persist start and end states", "detail": "A fill mode holds the first keyframe before the animation starts and the last after it ends; the article explains both directions.", "inferred": true}
+      ],
+      "references": [{"label": "Article", "url": "https://www.joshwcomeau.com/animation/keyframe-animations/"}]
+    },
+    {
+      "url": "https://www.joshwcomeau.com/css/interactive-guide-to-grid/",
+      "title": "An Interactive Guide to CSS Grid",
+      "author": "Josh W. Comeau",
+      "year": 2023,
+      "illustration": "A 4×4 grid where a dragged child snaps into cells and spans multiple tracks, showing how grid lines and slash syntax place items without changing the DOM.",
+      "category": "ui-component",
+      "stack": ["CSS Grid", "JavaScript"],
+      "techniques": ["grid-template", "grid-lines", "drag-to-place", "negative-line-numbers", "source-order"],
+      "steps": [
+        {"title": "Define the tracks", "detail": "display: grid with repeat(4, 1fr) for columns and rows. Grid lines are invisible in real CSS; the article fakes its dashed guides with pseudo-elements.", "inferred": false},
+        {"title": "Map pointer drags to cells", "detail": "Pressing and dragging over the grid decides which cells the child should occupy; keyboard controls exist too. The event wiring isn't described.", "inferred": true},
+        {"title": "Place the child on grid lines", "detail": "grid-column and grid-row take start and end line numbers separated by a slash, e.g. 1 / 4. A four-column grid has five lines.", "inferred": false},
+        {"title": "Span to the last line", "detail": "Negative line numbers count from the end, so a positive start and a -1 end span the full grid whatever its column count.", "inferred": false},
+        {"title": "Keep source order matching visuals", "detail": "Tab order follows DOM order, not grid placement, so the article recommends keeping source order and visual order the same.", "inferred": false}
+      ],
+      "references": [{"label": "Article", "url": "https://www.joshwcomeau.com/css/interactive-guide-to-grid/"}]
+    },
+    {
+      "url": "https://www.joshwcomeau.com/animation/a-friendly-introduction-to-spring-physics/",
+      "title": "A Friendly Introduction to Spring Physics",
+      "author": "Josh W. Comeau",
+      "year": 2020,
+      "illustration": "A draggable weight on a spring that bobs back to rest, with sliders for mass, tension and friction, teaching how three parameters shape the feel of motion.",
+      "category": "explorable-essay",
+      "stack": ["JavaScript", "React Spring"],
+      "techniques": ["springs", "mass-tension-friction", "damping", "sandbox", "keyboard-trigger"],
+      "steps": [
+        {"title": "Model a weight on a spring", "detail": "Dragging stores potential energy; releasing lets the weight oscillate and settle at rest. The article presents a simplified model of spring behaviour.", "inferred": false},
+        {"title": "Expose mass, tension and friction", "detail": "Mass sets inertia, tension (stiffness elsewhere) sets snappiness, and friction (damping elsewhere) removes energy so the bobbing dies out.", "inferred": false},
+        {"title": "Store parameters as a config", "detail": "The sandbox shows one object such as mass 1.75, tension 200, friction 12, shaped like spring-library configs.", "inferred": true},
+        {"title": "Drive frames with a solver", "detail": "A spring library integrates the physics each frame in JavaScript and writes the position to the element. The rendering code isn't shown.", "inferred": true},
+        {"title": "Wire drag and keyboard triggers", "detail": "Drag-and-release fires the motion, touch works too, and focusing the weight then pressing Enter or Space triggers it for keyboard users.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://www.joshwcomeau.com/animation/a-friendly-introduction-to-spring-physics/"},
+        {"label": "Related (linear() timing)", "url": "https://www.joshwcomeau.com/animation/linear-timing-function/"}
+      ],
+      "notes": "The article says springs need JavaScript rather than CSS."
+    },
+    {
+      "url": "https://www.joshwcomeau.com/css/color-formats/",
+      "title": "Color Formats in CSS",
+      "author": "Josh W. Comeau",
+      "year": 2022,
+      "illustration": "Red text variants whose hue, saturation and lightness are stored as CSS variables and recombined with calc, showing how HSL lets one base color generate a family of tokens.",
+      "category": "ui-component",
+      "stack": ["CSS", "CSS custom properties", "calc()", "HSL"],
+      "techniques": ["hsl-channels", "css-variables", "calc", "design-tokens"],
+      "steps": [
+        {"title": "Choose HSL channels", "detail": "Express the base color as hue in degrees plus saturation and lightness percentages. Each channel maps to an adjustment a person can reason about.", "inferred": false},
+        {"title": "Store channels as variables", "detail": "Declare --red-hue, --red-sat and --red-lit on html, so every derived color reads from one source of truth.", "inferred": false},
+        {"title": "Assemble the base token", "detail": "Build --red with hsl() and var() references to the three channels; derived tokens reuse the same hue and saturation.", "inferred": false},
+        {"title": "Derive variants with calc", "detail": "Subtract 20% lightness for darker, subtract 30% saturation and add 10% lightness for softer, and add a slash alpha for translucent.", "inferred": false},
+        {"title": "Apply the tokens", "detail": "Elements reference the variables. Variables are live, so changing one channel with JavaScript updates every token built from it.", "inferred": false}
+      ],
+      "references": [{"label": "Article", "url": "https://www.joshwcomeau.com/css/color-formats/"}]
+    }
+  ]
+}

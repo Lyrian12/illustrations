@@ -1,0 +1,94 @@
+{
+  "group": "ML visuals & shader references",
+  "description": "Illustrated explanations of machine-learning models, and reference shader figures by Inigo Quilez and The Book of Shaders.",
+  "entries": [
+    {
+      "url": "https://jalammar.github.io/illustrated-transformer/",
+      "title": "The Illustrated Transformer",
+      "author": "Jay Alammar",
+      "year": 2018,
+      "illustration": "A color-coded grid of positional-encoding values (20 positions × 512 dimensions) showing how sine and cosine waves of different frequencies encode word order.",
+      "category": "diagram",
+      "stack": ["Python", "Jupyter", "TensorFlow (Tensor2Tensor)"],
+      "techniques": ["heatmap", "color-coding", "sinusoidal-encoding", "static-figure"],
+      "steps": [
+        {"title": "Fix the grid dimensions", "detail": "Rows are token positions (20) and columns are embedding dimensions (512); each row is added to one word's embedding.", "inferred": false},
+        {"title": "Left half: sine", "detail": "The left half of each row is a sine whose frequency varies across columns.", "inferred": false},
+        {"title": "Right half: cosine", "detail": "The right half uses cosine over the same frequencies, pairing with the left.", "inferred": false},
+        {"title": "Concatenate halves", "detail": "The halves join into one vector per position; a 2020 update notes the paper interleaves them instead, with a notebook for that version.", "inferred": false},
+        {"title": "Map values to color", "detail": "Each value in −1..1 maps to a color so the wave pattern is visible. The colormap isn't stated.", "inferred": true}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://jalammar.github.io/illustrated-transformer/"},
+        {"label": "Notebook (positional encoding graph)", "url": "https://github.com/jalammar/jalammar.github.io/blob/master/notebookes/transformer/transformer_positional_encoding_graph.ipynb"},
+        {"label": "Paper", "url": "https://arxiv.org/abs/1706.03762"}
+      ]
+    },
+    {
+      "url": "https://poloclub.github.io/transformer-explainer/",
+      "title": "Transformer Explainer",
+      "author": "Aeree Cho, Grace C. Kim, Alexander Karpekov, Alec Helbling, Jay Wang, Seongmin Lee, Benjamin Hoover, Polo Chau",
+      "year": null,
+      "illustration": "An interactive masked self-attention matrix per head, with future positions blanked and rows summing to one, computed live by GPT-2 in the browser.",
+      "category": "explorable-essay",
+      "stack": ["Svelte", "D3.js", "ONNX Runtime Web", "GPT-2 small"],
+      "techniques": ["heatmap", "causal-mask", "softmax", "hover-highlight", "live-inference"],
+      "steps": [
+        {"title": "Project to Q, K, V", "detail": "Each token embedding is multiplied by learned matrices into Query, Key and Value, split across 12 heads.", "inferred": false},
+        {"title": "Dot products", "detail": "Q·K forms a square token-by-token score grid per head — the grid you see.", "inferred": false},
+        {"title": "Scale and mask", "detail": "Scores are scaled and the upper triangle set to −∞ so tokens only attend backward.", "inferred": false},
+        {"title": "Softmax rows", "detail": "Each row becomes probabilities summing to one; dropout is off at inference.", "inferred": false},
+        {"title": "Weight values and recombine", "detail": "The matrix multiplies V; heads concatenate and project.", "inferred": false},
+        {"title": "Render live", "detail": "Values come from GPT-2 running via ONNX Runtime; D3 draws them inside Svelte components.", "inferred": true}
+      ],
+      "references": [
+        {"label": "Demo", "url": "https://poloclub.github.io/transformer-explainer/"},
+        {"label": "Source code", "url": "https://github.com/poloclub/transformer-explainer"},
+        {"label": "Upstream model (nanoGPT)", "url": "https://github.com/karpathy/nanoGPT"}
+      ]
+    },
+    {
+      "url": "https://iquilezles.org/articles/distfunctions2d/",
+      "title": "2D Distance Functions",
+      "author": "Inigo Quilez",
+      "year": null,
+      "illustration": "2D shapes drawn as signed distance fields, with onion-ring bands tracing each outline, showing how one field can be reshaped into contours.",
+      "category": "shader",
+      "stack": ["GLSL", "Shadertoy"],
+      "techniques": ["sdf", "abs-fold", "contour-rings", "domain-operations"],
+      "steps": [
+        {"title": "Exact signed distance", "detail": "Start with an exact SDF for a primitive: distance to the outline, negative inside.", "inferred": true},
+        {"title": "Take the absolute value", "detail": "abs() folds inside and outside together so the outline is the zero set.", "inferred": false},
+        {"title": "Subtract a radius", "detail": "abs(d) − r turns the outline into a band about 2r thick: the onion look.", "inferred": true},
+        {"title": "Color by distance", "detail": "Each pixel maps its distance to a color, producing the ring bands.", "inferred": true},
+        {"title": "Check the live demos", "detail": "Every primitive links to a Shadertoy where the shader runs live.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://iquilezles.org/articles/distfunctions2d/"},
+        {"label": "Demos (Shadertoy playlist)", "url": "https://www.shadertoy.com/playlist/MXdSRf"},
+        {"label": "Video (rounded box)", "url": "https://www.youtube.com/watch?v=s5NGeUV2EyU"}
+      ]
+    },
+    {
+      "url": "https://thebookofshaders.com/05/",
+      "title": "Shaping functions",
+      "author": "Patricio Gonzalez Vivo, Jen Lowe",
+      "year": 2015,
+      "illustration": "A gradient driven by x with a green curve on top, showing how 1D shaping functions turn a coordinate into a shape.",
+      "category": "shader",
+      "stack": ["GLSL", "WebGL"],
+      "techniques": ["shaping-functions", "smoothstep", "step", "plot-function"],
+      "steps": [
+        {"title": "Normalize coordinates", "detail": "st.x runs 0..1 and is used directly as brightness.", "inferred": false},
+        {"title": "Draw the gradient", "detail": "Assign x to the color so the screen fades black to white — the baseline.", "inferred": false},
+        {"title": "Shape x", "detail": "pow(x, 5) bends the line; step gives a hard edge and smoothstep a soft one.", "inferred": false},
+        {"title": "A bump from two smoothsteps", "detail": "One smoothstep minus another makes a bump, used to draw the line.", "inferred": false},
+        {"title": "Plot the curve", "detail": "Compare each pixel's y with the shaped value and blend green where they're close.", "inferred": true}
+      ],
+      "references": [
+        {"label": "Chapter", "url": "https://thebookofshaders.com/05/"},
+        {"label": "Tool (GraphToy)", "url": "http://www.iquilezles.org/apps/graphtoy/"}
+      ]
+    }
+  ]
+}

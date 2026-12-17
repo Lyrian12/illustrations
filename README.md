@@ -20,6 +20,20 @@ bun run dev        # http://localhost:3000
 | 5 | Wallet States, step by step | `app/lessons/05-wallet-states/page.mdx` |
 | 6 | Extracting from a live site | `app/lessons/06-extracting-from-a-live-site/page.mdx` |
 
+## Catalog: how 112 illustrations were built
+
+`/catalog` breaks down explanatory illustrations by design and software engineers (Josh W. Comeau,
+Bartosz Ciechanowski, Sam Rose, Amit Patel, Maxime Heckel, Emil Kowalski, Rauno Freiberg, Nicky Case,
+Mike Bostock, Bret Victor, Distill, Codrops authors, and the GitHub, Stripe, Shopify, Linear and Vercel
+teams). Each entry has what the illustration teaches, what it's built with, 4–6 build steps, and
+references to the original article, source code and demos.
+
+- Data: `data/catalog/*.json`, one file per source group; loaded and validated by `lib/catalog.ts`.
+- Every entry was read from the original page. Steps the author doesn't spell out are flagged
+  `"inferred": true` and shown with an *inferred* badge.
+- Breakdowns are summaries in our own words. Credit belongs to the original authors; read the
+  originals for the full explanation.
+
 ## See the MDX compiler at work
 
 ```bash

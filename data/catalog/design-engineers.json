@@ -1,0 +1,242 @@
+{
+  "group": "Design engineers",
+  "description": "Interface craft write-ups by Emil Kowalski, Rauno Freiberg, Raphael Salaja and Nanda Syahrasyad.",
+  "entries": [
+    {
+      "url": "https://emilkowal.ski/ui/building-a-toast-component",
+      "title": "Building a toast component",
+      "author": "Emil Kowalski",
+      "year": null,
+      "illustration": "A stack of toasts that slides in, shrinks and offsets by index, fans out on hover and swipes away — showing how transitions and index math make interruptible stacking.",
+      "category": "ui-component",
+      "stack": ["React", "CSS", "CSS custom properties"],
+      "techniques": ["transitions", "interruptible-motion", "stacking", "css-variables", "drag", "velocity", "pointer-capture"],
+      "steps": [
+        {"title": "Mount-driven enter transition", "detail": "A mounted flag flips after first render, so the toast starts at translateY(100%) and transitions to 0 over 400ms. Transitions can retarget mid-flight; keyframes can't.", "inferred": false},
+        {"title": "Offset and scale by index", "detail": "Each toast is absolute; its y offset is a lift × toasts in front, and scale drops 0.05 per index, via CSS variables.", "inferred": false},
+        {"title": "Equal heights when stacked", "detail": "Collapsed toasts all take the front toast's height so varying heights don't poke out behind it.", "inferred": false},
+        {"title": "Expanded offsets from heights", "detail": "On hover each toast's offset is index × gap + summed heights before it, set as --offset.", "inferred": false},
+        {"title": "Swipe with momentum", "detail": "Pointer movement writes --swipe-amount; on release velocity = distance/time, and the toast dismisses past a threshold or above ~0.11 velocity.", "inferred": false},
+        {"title": "Hover-gap and timer polish", "detail": "Pseudo-elements fill the gaps so hover isn't lost; pointer capture keeps drags; the timer pauses in background tabs.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://emilkowal.ski/ui/building-a-toast-component"},
+        {"label": "Sonner", "url": "https://sonner.emilkowal.ski/"},
+        {"label": "Source code (Sonner)", "url": "https://github.com/emilkowalski/sonner"}
+      ]
+    },
+    {
+      "url": "https://emilkowal.ski/ui/building-a-drawer-component",
+      "title": "Building a drawer component",
+      "author": "Emil Kowalski",
+      "year": null,
+      "illustration": "A mobile-style bottom drawer that follows the finger, snaps or dismisses on flick, and scales the page behind it.",
+      "category": "ui-component",
+      "stack": ["React", "Radix Dialog", "Vaul", "CSS transitions", "Visual Viewport API"],
+      "techniques": ["drag", "transforms", "momentum", "snap-points", "cubic-bezier", "scroll-gating", "background-scale"],
+      "steps": [
+        {"title": "Radix Dialog as the base", "detail": "Vaul builds on Radix Dialog primitives for focus management and accessibility, mirroring its API.", "inferred": false},
+        {"title": "Write drag to an inline transform", "detail": "Drag distance goes straight into translateY on the element — not an inherited CSS variable, which forced style recalcs past ~20 items.", "inferred": false},
+        {"title": "Gate drag on scroll and add momentum", "detail": "Drag only starts when content is scrolled to top (100ms lockout); flick velocity can close it; dragging past the top is damped.", "inferred": false},
+        {"title": "Ease like iOS", "detail": "0.5s transform transition with a cubic-bezier borrowed from Ionic to match iOS sheets.", "inferred": false},
+        {"title": "Scale the background and dodge the keyboard", "detail": "The page wrapper scales and rounds with drag progress; a visualViewport listener keeps the drawer above the keyboard.", "inferred": false},
+        {"title": "Snap points", "detail": "Release picks the nearest snap point; fast flicks can skip points or close.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://emilkowal.ski/ui/building-a-drawer-component"},
+        {"label": "Source code (Vaul)", "url": "https://github.com/emilkowalski/vaul"},
+        {"label": "Radix Dialog", "url": "https://www.radix-ui.com/primitives/docs/components/dialog"}
+      ]
+    },
+    {
+      "url": "https://emilkowal.ski/ui/the-magic-of-clip-path",
+      "title": "The Magic of Clip Path",
+      "author": "Emil Kowalski",
+      "year": null,
+      "illustration": "A tab bar whose active pill is a clipped copy of the same list, so the highlight slides by changing a clip-path inset instead of animating colors.",
+      "category": "ui-component",
+      "stack": ["React", "CSS clip-path"],
+      "techniques": ["clip-path", "inset", "duplicated-layers", "offset-measurement", "aria-hidden"],
+      "steps": [
+        {"title": "Duplicate the tab list", "detail": "A second copy styled as active (blue, white text) sits exactly over the normal list; only its clipped window shows.", "inferred": false},
+        {"title": "Measure the active tab", "detail": "Read offsetLeft and offsetWidth of the active button for its edges in pixels.", "inferred": false},
+        {"title": "Convert to an inset clip", "detail": "Turn the edges into percentages and set clip-path: inset() with a 17px round, leaving only the active pill visible.", "inferred": false},
+        {"title": "Update on change", "detail": "An effect keyed on the active tab writes the new clip-path to the container style.", "inferred": false},
+        {"title": "Animate the clip", "detail": "Transitioning clip-path makes the window slide. The transition CSS isn't shown.", "inferred": true},
+        {"title": "Hide the copy from assistive tech", "detail": "The overlay is aria-hidden with tabIndex −1, so the real list stays the accessible control.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://emilkowal.ski/ui/the-magic-of-clip-path"},
+        {"label": "Radix Tabs", "url": "https://www.radix-ui.com/primitives/docs/components/tabs"}
+      ]
+    },
+    {
+      "url": "https://emilkowal.ski/ui/building-a-hold-to-delete-component",
+      "title": "Building a Hold to Delete Component",
+      "author": "Emil Kowalski",
+      "year": null,
+      "illustration": "A button whose red label wipes in from the left while held and snaps back on release — one clip-path inset with asymmetric transitions.",
+      "category": "ui-component",
+      "stack": ["CSS", "React"],
+      "techniques": ["clip-path", "inset", "active-state", "asymmetric-transitions", "press-scale"],
+      "steps": [
+        {"title": "Stack a hidden overlay", "detail": "An aria-hidden overlay with the same icon and label sits absolutely over the button.", "inferred": false},
+        {"title": "Start fully clipped", "detail": "clip-path: inset(0 100% 0 0) hides the overlay; it reveals from the left.", "inferred": false},
+        {"title": "Reveal while held", "detail": "On :active the inset goes to 0 on all sides, so the color wipes in for as long as the button is held.", "inferred": false},
+        {"title": "Slow linear press, fast release", "detail": "Default transition is 200ms ease-out; :active overrides to 2s linear, so filling confirms intent and release snaps back.", "inferred": false},
+        {"title": "Add press feedback", "detail": "The button scales to 0.97 on :active with a 160ms ease-out transform.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://emilkowal.ski/ui/building-a-hold-to-delete-component"},
+        {"label": "Related", "url": "https://emilkowal.ski/ui/the-magic-of-clip-path"}
+      ]
+    },
+    {
+      "url": "https://emilkowal.ski/ui/great-animations",
+      "title": "Great Animations",
+      "author": "Emil Kowalski",
+      "year": null,
+      "illustration": "A spring visualizer with stiffness, damping and mass controls plus Copy and Replay, teaching how each parameter changes the motion.",
+      "category": "explorable-essay",
+      "stack": ["React", "Framer Motion"],
+      "techniques": ["springs", "spring-parameters", "replay", "interruptible-motion", "reduced-motion"],
+      "steps": [
+        {"title": "Expose three spring inputs", "detail": "Stiffness, damping and mass controls with Copy and Replay buttons beside them.", "inferred": true},
+        {"title": "Integrate a damped spring", "detail": "Each frame a damped spring solver advances position from the three parameters.", "inferred": true},
+        {"title": "Drive the visual from the solver", "detail": "Solver output is applied to an element each frame, so changing a parameter reruns the motion.", "inferred": true},
+        {"title": "Replay resets state", "detail": "Replay resets position and velocity and reruns the simulation for comparison.", "inferred": true}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://emilkowal.ski/ui/great-animations"},
+        {"label": "Sonner", "url": "https://sonner.emilkowal.ski/"}
+      ],
+      "notes": "The page says the interruptible cards use Framer Motion; the spring visualizer's build isn't described."
+    },
+    {
+      "url": "https://rauno.me/craft/vercel",
+      "title": "What will you ship?",
+      "author": "Rauno Freiberg",
+      "year": 2023,
+      "illustration": "The Vercel homepage grid: drawn guide lines and crosses for any row and column count, separating layout from decoration with display: contents.",
+      "category": "ui-component",
+      "stack": ["React", "CSS Grid", "CSS custom properties"],
+      "techniques": ["css-grid", "display-contents", "css-variables", "border-trick", "absolute-positioning"],
+      "steps": [
+        {"title": "Border trick for the frame", "detail": "The container has a top and left border only; each guide cell draws its right and bottom border, together forming a full lattice.", "inferred": false},
+        {"title": "Track counts from variables", "detail": "React passes --rows and --columns; tracks use repeat(var(--columns), 1fr).", "inferred": false},
+        {"title": "Guide layer with display: contents", "detail": "A wrapper with display: contents makes generated guide divs direct grid items, each absolute with inset 0, placed by --x and --y.", "inferred": false},
+        {"title": "Guides for empty cells", "detail": "rows × columns guides are always generated, so empty cells still get lines.", "inferred": false},
+        {"title": "Cells and crosses", "detail": "Cells set grid-row/column freely since guides don't take up tracks; crosses sit at intersections, including negative indices.", "inferred": false}
+      ],
+      "references": [{"label": "Article", "url": "https://rauno.me/craft/vercel"}]
+    },
+    {
+      "url": "https://rauno.me/craft/interaction-design",
+      "title": "Invisible Details of Interaction Design",
+      "author": "Rauno Freiberg",
+      "year": 2023,
+      "illustration": "A radial menu that opens around the pointer so every action is the same distance away — Fitts's Law makes direction-based selection fast.",
+      "category": "ui-component",
+      "stack": ["JavaScript", "CSS"],
+      "techniques": ["press-and-hold", "radial-layout", "angle-selection", "fitts-law"],
+      "steps": [
+        {"title": "Press and hold to open", "detail": "The menu opens on press-and-hold from anywhere on screen.", "inferred": false},
+        {"title": "Center on the pointer", "detail": "It spawns centered on the pointer, so every action is equally far from the start.", "inferred": false},
+        {"title": "Map angle to a sector", "detail": "The pointer's angle from the origin picks the active action. The math isn't described.", "inferred": true},
+        {"title": "Highlight the active item", "detail": "The sector under the pointer highlights as the user rotates.", "inferred": true},
+        {"title": "Commit on release", "detail": "Releasing triggers the highlighted action.", "inferred": true}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://rauno.me/craft/interaction-design"},
+        {"label": "Fitts's Law", "url": "https://en.wikipedia.org/wiki/Fitts%27s_law"}
+      ]
+    },
+    {
+      "url": "https://www.raphaelsalaja.com/library/information-should-be-free",
+      "title": "Information Should Be Free",
+      "author": "Raphael Salaja",
+      "year": 2026,
+      "illustration": "The 'Paywall and Free' figure: two lanes of dots moving toward a wall — behind the paywall only one in four gets through, on the free lane all do.",
+      "category": "svg-animation",
+      "stack": ["SVG", "CSS modules", "CSS keyframes"],
+      "techniques": ["viewbox", "negative-animation-delay", "constant-speed", "still-frame", "reduced-motion", "text-halo"],
+      "steps": [
+        {"title": "Draw two lanes", "detail": "viewBox 0 6 480 122. Each lane is a dashed guide from x=24 to 456 (432 units) with a 10px label 20 units above.", "inferred": false},
+        {"title": "Place the wall", "detail": "At x=240, the lane's middle: a 2px solid bar for the paywall, a dashed guide for the free lane.", "inferred": false},
+        {"title": "Eight dots, one per second", "detail": "Every dot starts at cx=24 with an 8s linear animation and animation-delay −i s, so the lane is full on first paint.", "inferred": false},
+        {"title": "Flow vs blocked at equal speed", "detail": "flow translates 432 in 8s; blocked translates 204 in 3.76s (both ≈54 units/s), stopping at x=228 and fading in place. 2 of 8 dots flow on the paywall lane.", "inferred": false},
+        {"title": "Hand-placed still frame", "detail": "Animations only exist under prefers-reduced-motion: no-preference; otherwise a still frame shows five dots queued at the wall and one past it.", "inferred": false},
+        {"title": "Halo the labels", "detail": "Labels get an 8px stroke in the page color with paint-order: stroke, knocking out lines behind them.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://www.raphaelsalaja.com/library/information-should-be-free"},
+        {"label": "Step-by-step recreation (this course)", "url": "/lessons/03-paywall-and-free"}
+      ],
+      "notes": "Steps come from reading the figure's live SVG and CSS in DevTools (lesson 06), not from the article text."
+    },
+    {
+      "url": "https://www.raphaelsalaja.com/work/family-wallet",
+      "title": "Family Wallet",
+      "author": "Raphael Salaja",
+      "year": 2025,
+      "illustration": "A wallet card that expands into a customization view, with a pill whose width animates smoothly while its label stays centered.",
+      "category": "ui-component",
+      "stack": ["React", "Motion", "CSS flexbox"],
+      "techniques": ["layout-animation", "width-animation", "hidden-measurement", "flex-centering", "state-flow"],
+      "steps": [
+        {"title": "Define a simple state flow", "detail": "Tap expands; Customize opens the color picker; Edit Nickname focuses the name; Done returns; Save closes back to collapsed.", "inferred": false},
+        {"title": "Lock type inside the card", "detail": "All text inherits type from the card, so the small and open cards render the same size and weight.", "inferred": false},
+        {"title": "Drop layout animation for the pill", "detail": "Motion's layout animation scales and counter-scales; re-renders mid-animation knocked the label off-center.", "inferred": false},
+        {"title": "Animate real width", "detail": "The pill animates width, with the target measured from a hidden copy of the next label.", "inferred": false},
+        {"title": "Center labels with flex", "detail": "Both labels are flex-centered so text stays put while the pill resizes around it.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://www.raphaelsalaja.com/work/family-wallet"},
+        {"label": "Wallet States recreation (this course)", "url": "/lessons/05-wallet-states"}
+      ]
+    },
+    {
+      "url": "https://www.nan.fyi/svg-paths",
+      "title": "A Deep Dive Into SVG Path Commands",
+      "author": "Nanda Syahrasyad",
+      "year": null,
+      "illustration": "A path-data playground where each command in the d attribute is drawn in sequence, showing how commands and absolute vs relative coordinates build a shape.",
+      "category": "svg-animation",
+      "stack": ["SVG", "JavaScript"],
+      "techniques": ["path-commands", "absolute-vs-relative", "bezier-curves", "sequential-drawing"],
+      "steps": [
+        {"title": "Path as a command list", "detail": "d is single-letter commands with numeric parameters; a cursor shape is broken into M, C, L and Z.", "inferred": false},
+        {"title": "Draw commands in sequence", "detail": "Each command draws one subsection; Play steps through them one at a time.", "inferred": false},
+        {"title": "Absolute vs relative", "detail": "Uppercase uses coordinates from the origin, lowercase offsets from the last point; identical arguments land differently.", "inferred": false},
+        {"title": "Reveal progressively", "detail": "The sequential drawing is likely a stroke-dash reveal; the code isn't shown.", "inferred": true},
+        {"title": "Bendy square", "detail": "Probably moves cubic control points while keeping endpoints fixed.", "inferred": true}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://www.nan.fyi/svg-paths"},
+        {"label": "Source code (site)", "url": "https://github.com/narendrasss/NotANumber"}
+      ]
+    },
+    {
+      "url": "https://www.nan.fyi/magic-motion",
+      "title": "Inside Framer's Magic Motion",
+      "author": "Nanda Syahrasyad",
+      "year": 2022,
+      "illustration": "A toggle where list tokens glide to new positions, explaining how FLIP inverts a layout change and animates it back with transforms.",
+      "category": "explorable-essay",
+      "stack": ["React", "Framer Motion", "Popmotion"],
+      "techniques": ["flip", "layout-animation", "transform-origin", "scale-correction", "use-layout-effect"],
+      "steps": [
+        {"title": "First: measure before", "detail": "getBoundingClientRect in useLayoutEffect reads the position before the change, before paint.", "inferred": false},
+        {"title": "Last: measure after", "detail": "After re-render, measure again, comparing against the previous rect stored in a ref.", "inferred": false},
+        {"title": "Invert with a transform", "detail": "Apply a translate equal to the difference so the element looks unmoved; transforms don't trigger layout.", "inferred": false},
+        {"title": "Play back to zero", "detail": "Animate the transform to zero with Popmotion so it glides into place.", "inferred": false},
+        {"title": "Handle size and origin", "detail": "Scale = final/initial width, animated to 1, with transform-origin top-left (or center-based math).", "inferred": false},
+        {"title": "Correct children's scale", "detail": "Children get 1/parent-scale each frame so text keeps its size; Framer opts them in with the layout prop.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://www.nan.fyi/magic-motion"},
+        {"label": "Framer Motion projection source", "url": "https://github.com/framer/motion/blob/main/packages/framer-motion/src/projection/node/create-projection-node.ts"}
+      ]
+    }
+  ]
+}

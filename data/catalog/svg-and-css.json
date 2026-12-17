@@ -1,0 +1,151 @@
+{
+  "group": "SVG & CSS craft",
+  "description": "Foundational SVG and CSS techniques behind most web illustrations: coordinate systems, line drawing, morphing, scroll-driven motion.",
+  "entries": [
+    {
+      "url": "https://jakearchibald.com/2013/animated-line-drawing-svg/",
+      "title": "Animated line drawing in SVG",
+      "author": "Jake Archibald",
+      "year": 2013,
+      "illustration": "A squiggle that draws itself: a dash as long as the path, shifted by its offset, reveals the stroke over time.",
+      "category": "svg-animation",
+      "stack": ["SVG", "CSS transitions", "JavaScript", "Inkscape"],
+      "techniques": ["stroke-dasharray", "stroke-dashoffset", "get-total-length", "css-transition", "forced-layout"],
+      "steps": [
+        {"title": "Draw it in Inkscape", "detail": "One path whose d attribute encodes the squiggle.", "inferred": false},
+        {"title": "Dash = path length", "detail": "stroke-dasharray is the length then the same length again: one dash, one gap.", "inferred": false},
+        {"title": "Measure with getTotalLength", "detail": "Returns about 988 for the squiggle; use it for dash and offset.", "inferred": false},
+        {"title": "Hide with the offset", "detail": "stroke-dashoffset = length pushes the dash out of view; force a layout so the start state applies.", "inferred": false},
+        {"title": "Transition to zero", "detail": "A 2s ease-in-out transition on stroke-dashoffset to 0 draws the line.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://jakearchibald.com/2013/animated-line-drawing-svg/"},
+        {"label": "Source (article markdown)", "url": "https://github.com/jakearchibald/jakearchibald.com/blob/main/static-build/posts/2013/07/animated-line-drawing-svg/index.md"}
+      ]
+    },
+    {
+      "url": "https://css-tricks.com/svg-line-animation-works/",
+      "title": "How SVG Line Animation Works",
+      "author": "Chris Coyier",
+      "year": 2014,
+      "illustration": "A single path that appears to draw itself by animating its dash offset from hidden to fully visible.",
+      "category": "svg-animation",
+      "stack": ["SVG", "CSS"],
+      "techniques": ["stroke-dasharray", "stroke-dashoffset", "keyframes", "fill-mode"],
+      "steps": [
+        {"title": "Start with a stroke", "detail": "Dashes only apply to strokes, so give the path a visible stroke.", "inferred": false},
+        {"title": "One long dash", "detail": "stroke-dasharray longer than the path (1000 as a rough guess) so one dash covers it all.", "inferred": false},
+        {"title": "Offset to hide", "detail": "stroke-dashoffset equal to the dash pushes it out of view.", "inferred": false},
+        {"title": "Animate to zero", "detail": "@keyframes to 0 over 5s linear, with fill-mode forwards to keep the drawn state.", "inferred": false},
+        {"title": "Measure the real length", "detail": "Replace the guess with getTotalLength() so the dash matches the geometry.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://css-tricks.com/svg-line-animation-works/"},
+        {"label": "Related", "url": "https://jakearchibald.com/2013/animated-line-drawing-svg/"}
+      ]
+    },
+    {
+      "url": "https://www.sarasoueidan.com/blog/svg-coordinate-systems/",
+      "title": "Understanding SVG Coordinate Systems and Transformations (Part 1)",
+      "author": "Sara Soueidan",
+      "year": 2014,
+      "illustration": "An interactive parrot SVG where editing viewBox and preserveAspectRatio crops, stretches or letterboxes the graphic inside its viewport.",
+      "category": "explorable-essay",
+      "stack": ["SVG", "HTML"],
+      "techniques": ["viewport", "viewbox", "preserveaspectratio", "user-units"],
+      "steps": [
+        {"title": "Set the viewport", "detail": "width and height on the svg define the visible window (800×600 in the example).", "inferred": false},
+        {"title": "Define user space", "detail": "viewBox min-x min-y width height redefines the drawing space; min-x/min-y shift the crop.", "inferred": false},
+        {"title": "Mismatched ratios", "detail": "preserveAspectRatio decides the result; the default xMidYMid meet scales uniformly and centers.", "inferred": false},
+        {"title": "Align, meet or slice", "detail": "xMinYMin etc. choose which edges align; slice covers and crops like background-size: cover; none stretches.", "inferred": false},
+        {"title": "Wire controls to attributes", "detail": "Form controls rewrite the attributes and re-render the parrot. The demo source isn't shown.", "inferred": true}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://www.sarasoueidan.com/blog/svg-coordinate-systems/"},
+        {"label": "Demo", "url": "https://www.sarasoueidan.com/demos/interactive-svg-coordinate-system/"}
+      ]
+    },
+    {
+      "url": "https://motion.dev/tutorials/js-svg-path-morphing",
+      "title": "SVG path morphing",
+      "author": "Matt Perry (Motion)",
+      "year": 2025,
+      "illustration": "A star and a heart that morph into each other on a loop, with the fill color cross-fading in sync.",
+      "category": "svg-animation",
+      "stack": ["SVG", "Motion", "Flubber"],
+      "techniques": ["path-morphing", "flubber-interpolate", "on-update", "fill-animation"],
+      "steps": [
+        {"title": "Scale the icon into the canvas", "detail": "A 400×400 viewBox with a group at translate(10 10) scale(17) so icon-sized coordinates fill it.", "inferred": false},
+        {"title": "Shapes as data", "detail": "Each shape is { fill, d }; the star is set first with setAttribute.", "inferred": false},
+        {"title": "Interpolate with Flubber", "detail": "interpolate(current d, target d, { maxSegmentLength: 0.1 }) returns a function from progress to path; smaller segments are smoother but costlier.", "inferred": false},
+        {"title": "Drive with Motion", "detail": "animate(0, 1, { onUpdate }) writes each intermediate d; a parallel animate tweens the fill over 0.5s.", "inferred": false},
+        {"title": "Loop", "detail": "setInterval toggles shapes every second, each morph starting from the current d.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Tutorial", "url": "https://motion.dev/tutorials/js-svg-path-morphing"},
+        {"label": "Live example", "url": "https://examples.motion.dev/js/svg-path-morphing"}
+      ]
+    },
+    {
+      "url": "https://www.smashingmagazine.com/2023/01/svg-customization-animation-practical-guide/",
+      "title": "Easy SVG Customization And Animation: A Practical Guide",
+      "author": "Adrian Bece",
+      "year": 2023,
+      "illustration": "A cookie mascot in a consent banner that rolls in with a bounce, wiggles on a timer and blinks.",
+      "category": "svg-animation",
+      "stack": ["SVG", "CSS"],
+      "techniques": ["keyframes", "cubic-bezier", "steps-easing", "transform-box", "keyframe-pauses", "reduced-motion"],
+      "steps": [
+        {"title": "Hook the eyes", "detail": "Add a class to the two eye paths, found with the inspector; leave the rest of the markup alone.", "inferred": false},
+        {"title": "Roll in with overshoot", "detail": "Fade, translate and rotate in, with a cubic-bezier whose last value is above 1 for one bounce.", "inferred": false},
+        {"title": "Fake pauses", "detail": "Wiggle keyframes hold the same transform from 0–45% and 60–100%, running 6s after a 3s delay.", "inferred": false},
+        {"title": "Blink with steps", "detail": "steps(2, jump-none) gives a snappy flicker; transform-box: fill-box scales each eye from its own center.", "inferred": false},
+        {"title": "Honor reduced motion", "detail": "Durations go to 1ms and iterations to 1 so the final state shows without looping.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://www.smashingmagazine.com/2023/01/svg-customization-animation-practical-guide/"},
+        {"label": "Demo (CodePen)", "url": "https://codepen.io/smashingmag/pen/eYjMvXz"}
+      ]
+    },
+    {
+      "url": "https://scroll-driven-animations.style/demos/stacking-cards/css/",
+      "title": "Stacking Cards (Scroll-driven Animations)",
+      "author": "Bramus Van Damme",
+      "year": null,
+      "illustration": "Cards that scroll up and overlap, each stuck card shrinking so the next appears to stack on top — in pure CSS.",
+      "category": "ui-component",
+      "stack": ["CSS", "Scroll-driven animations"],
+      "techniques": ["view-timeline", "animation-range", "position-sticky", "css-variables"],
+      "steps": [
+        {"title": "Name a view timeline", "detail": "The cards wrapper gets view-timeline-name, so its progress through the scrollport drives the cards.", "inferred": false},
+        {"title": "Stick the inner content", "detail": "position: sticky goes on each card's inner content, keeping the wrapper's height and scroll distance unchanged.", "inferred": false},
+        {"title": "Indices from variables", "detail": "--numcards and each card's --index give 0-based and reversed indices.", "inferred": false},
+        {"title": "Slice the range", "detail": "Each card uses animation-range exit-crossing for its share (25% each with four cards).", "inferred": false},
+        {"title": "Scale earlier cards down", "detail": "A scale keyframe sized by reversed index makes earlier cards shrink more.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Demo", "url": "https://scroll-driven-animations.style/demos/stacking-cards/css/"},
+        {"label": "Site", "url": "https://scroll-driven-animations.style/"},
+        {"label": "Guide", "url": "https://developer.chrome.com/articles/scroll-driven-animations"}
+      ]
+    },
+    {
+      "url": "https://ishadeed.com/article/css-container-query-guide/",
+      "title": "An Interactive Guide to CSS Container Queries",
+      "author": "Ahmad Shadeed",
+      "year": 2024,
+      "illustration": "A steps indicator that stacks in narrow containers and becomes horizontal arrow chevrons once its container is wide enough.",
+      "category": "ui-component",
+      "stack": ["CSS"],
+      "techniques": ["container-queries", "container-name", "clip-path", "css-variables"],
+      "steps": [
+        {"title": "Declare a named container", "detail": "container: steps / inline-size on the wrapper, so children query its width.", "inferred": false},
+        {"title": "Stacked default", "detail": "The base styles are the narrow vertical layout; no query needed.", "inferred": false},
+        {"title": "Wide-container query", "detail": "@container steps (min-width: 450px) adjusts padding and sizes.", "inferred": false},
+        {"title": "Marker size variable", "detail": "A pseudo-element marker sized by --size keeps dimensions in one place.", "inferred": false},
+        {"title": "Arrows with clip-path", "detail": "The wide variant clips items to arrow polygons; the exact points are elided.", "inferred": true}
+      ],
+      "references": [{"label": "Article", "url": "https://ishadeed.com/article/css-container-query-guide/"}]
+    }
+  ]
+}

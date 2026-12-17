@@ -1,0 +1,189 @@
+{
+  "group": "Company engineering blogs",
+  "description": "How product teams at GitHub, Stripe, Shopify, Linear, Vercel and Google built the visuals on their sites.",
+  "entries": [
+    {
+      "url": "https://github.blog/engineering/user-experience/how-we-built-the-github-globe/",
+      "title": "How we built the GitHub globe",
+      "author": "Tobias Ahlin (GitHub)",
+      "year": 2020,
+      "illustration": "A rotating globe of about 12,000 small flat circles with pull-request arcs flying between cities, showing how a 2D land mask can drive a dense 3D point cloud.",
+      "category": "3d-scene",
+      "stack": ["three.js", "WebGL", "GLSL", "Canvas getImageData", "Figma"],
+      "techniques": ["instancing", "pixel-mask-sampling", "lat-long-dot-layout", "halo-shader", "bezier-arcs", "draw-range"],
+      "steps": [
+        {"title": "Sample a land mask", "detail": "Load a small world-map PNG, read pixels with getImageData, and keep a dot only where alpha ≥ 90/255.", "inferred": false},
+        {"title": "Lay dots on latitude rings", "detail": "Walk latitudes pole to pole; each ring's circumference sets how many circles fit, scaled by a density lowered on slow devices.", "inferred": false},
+        {"title": "One instanced mesh", "detail": "A single CircleBufferGeometry drawn through one InstancedMesh, lit by four lights on a plain sphere — no textures.", "inferred": false},
+        {"title": "Halo and distance fade", "detail": "A back-facing sphere at 1.15 scale with a gradient shader hides the aliased edge; dots fade by depth to reduce moiré.", "inferred": false},
+        {"title": "Animate PR arcs as tubes", "detail": "Each arc is a CubicBezierCurve3 extruded with TubeBufferGeometry; setDrawRange grows it, then a dot and fading ring land.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://github.blog/engineering/user-experience/how-we-built-the-github-globe/"},
+        {"label": "Library", "url": "https://github.com/mrdoob/three.js/"}
+      ],
+      "notes": "Quality tiers lower pixel ratio and dot count (~12,000 → ~8,000) when FPS dips."
+    },
+    {
+      "url": "https://stripe.com/blog/globe",
+      "title": "To design and develop an interactive globe",
+      "author": "Nick Jones (Stripe)",
+      "year": 2020,
+      "illustration": "A stylized Earth of twinkling dots with animated arcs between countries, conveying Stripe's global reach.",
+      "category": "3d-scene",
+      "stack": ["three.js", "WebGL", "GLSL", "D3 geoInterpolate", "Canvas getImageData"],
+      "techniques": ["layered-spheres", "sunflower-spiral", "country-mask", "bezier-arcs", "draw-range", "performance-budget"],
+      "steps": [
+        {"title": "Three layers in three.js", "detail": "A semi-transparent ocean sphere (~50 segments), a dot sphere, and an arc layer wrapping both.", "inferred": false},
+        {"title": "Distribute ~60,000 dots evenly", "detail": "A sunflower spiral via setFromSphericalCoords avoids the pinching near the poles that textures and per-row counts produced.", "inferred": false},
+        {"title": "Mask dots to live countries", "detail": "A color-coded PNG marks each country; sampling it tags dots with a countryId and cuts ~60k to ~20k dots.", "inferred": false},
+        {"title": "Animate dots, arcs, rotation", "detail": "A fragment shader twinkles dots; arcs are tubes along a Bézier with controls at 25%/75% of a great-circle path, revealed with setDrawRange over 2.5s.", "inferred": false},
+        {"title": "Hold 60 fps", "detail": "Disabling antialiasing fixed stalls on a 5K display; scroll rotation is throttled to 16ms and other animations pause during scroll.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://stripe.com/blog/globe"},
+        {"label": "Prototype (sunflower dots)", "url": "https://editor.p5js.org/narrowdesign/full/nwa2IQKi"}
+      ]
+    },
+    {
+      "url": "https://stripe.com/blog/connect-front-end-experience",
+      "title": "Connect: behind the front-end experience",
+      "author": "Benjamin De Cock (Stripe)",
+      "year": 2017,
+      "illustration": "A tilted striped background with floating 3D cubes — building blocks as a metaphor for the product.",
+      "category": "3d-scene",
+      "stack": ["CSS Grid", "CSS 3D transforms", "requestAnimationFrame", "Web Animations API", "IntersectionObserver"],
+      "techniques": ["css-grid", "skew-transform", "css-3d", "fake-shading", "reduced-motion"],
+      "steps": [
+        {"title": "Stripes as grid cells", "detail": "Stripes are spans in a 5×10 CSS Grid, skewed −12° on Y — replacing absolute positioning that caused 1px gaps.", "inferred": false},
+        {"title": "Cubes from one template", "detail": "Six face divs cloned per cube, each rotated and pushed out with translateZ(50px) in a 100px box, with preserve-3d and 600px perspective.", "inferred": false},
+        {"title": "Update faces per frame", "detail": "A rAF loop rotates each cube by per-axis speeds, processing at most the three visible faces.", "inferred": false},
+        {"title": "Fake a light source", "detail": "Each face's color shifts toward a shade based on its distance from the stage center, recomputed every frame.", "inferred": false},
+        {"title": "Respect reduced motion", "detail": "A media query disables CSS animations and matchMedia stops the rAF loop.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://stripe.com/blog/connect-front-end-experience"},
+        {"label": "Live page", "url": "https://stripe.com/connect"}
+      ]
+    },
+    {
+      "url": "https://shopify.engineering/how-we-built-shopifys-bfcm-2023-globe",
+      "title": "How We Built the BFCM 2023 Globe",
+      "author": "Diego Macario Bello, Daniel Beauchamp (Shopify)",
+      "year": 2023,
+      "illustration": "A real-time globe where arcs fly from merchant to buyer, city dots glow, and fireworks celebrate first sales.",
+      "category": "3d-scene",
+      "stack": ["three.js", "React Three Fiber", "react-spring", "react-postprocessing", "GLSL"],
+      "techniques": ["bezier-arcs", "instancing", "billboarding", "noise-dissolve", "camera-slerp", "bloom"],
+      "steps": [
+        {"title": "Arcs as billboarded strips", "detail": "Cubic Béziers with controls at 25%/75%; a triangle strip offset by tangent × view direction always faces the camera.", "inferred": false},
+        {"title": "Instance all arcs", "detail": "One base geometry; per-arc control points and start time in an instanced buffer, so only changed arcs re-upload.", "inferred": false},
+        {"title": "Age and noise trails", "detail": "An age value 0..2 drives a noise dissolve along each strip, so arcs travel, land and fade independently.", "inferred": false},
+        {"title": "A slim globe shader", "detail": "A ~100-line mostly-vertex shader replaces PBR; flow noise on a six-plane UV layout avoids seams and pole distortion.", "inferred": false},
+        {"title": "Stable camera flights", "detail": "Spherical interpolation of radius/phi/theta with lookAt, resetting the up vector each frame so long routes don't flip.", "inferred": false},
+        {"title": "Bloom and cheap particles", "detail": "City dots are gl.POINTS; bloom adds glow; fireworks render in one draw call via an isBurstTrail attribute.", "inferred": false}
+      ],
+      "references": [{"label": "Article", "url": "https://shopify.engineering/how-we-built-shopifys-bfcm-2023-globe"}]
+    },
+    {
+      "url": "https://web.dev/articles/webgl-globe",
+      "title": "Introduction to the World Wonders 3D globe",
+      "author": "Ilmari Heikkinen (Google)",
+      "year": null,
+      "illustration": "A dark monochrome spinning globe with floating landmass outlines and clickable World Heritage markers.",
+      "category": "3d-scene",
+      "stack": ["WebGL", "three.js", "WebGL Globe", "GLSL", "CSS transforms"],
+      "techniques": ["vector-landmass", "mesh-compression", "custom-shader", "fake-backlight", "html-markers"],
+      "steps": [
+        {"title": "Start from a bare globe", "detail": "Strip Google's WebGL Globe down to just the globe, with UI and bar-graph code removed.", "inferred": false},
+        {"title": "Vector landmasses", "detail": "A 3D landmass mesh from Natural Earth data replaces the blurry texture, floating slightly above the surface with a dark outline.", "inferred": false},
+        {"title": "A backlit shader", "detail": "The fragment shader brightens pixels by the normal's angle to the screen; a gloss map highlights shallow water.", "inferred": false},
+        {"title": "Compress the mesh", "detail": "~3MB of JSON → 350kB gzipped → 95kB gzipped with an indexed mesh and 11-bit quantized coordinates.", "inferred": false},
+        {"title": "Project HTML markers", "detail": "Each marker's 3D position is projected through the camera every frame and placed with CSS transforms — at a performance cost.", "inferred": false}
+      ],
+      "references": [{"label": "Article", "url": "https://web.dev/articles/webgl-globe"}]
+    },
+    {
+      "url": "https://linear.app/blog/how-we-redesigned-the-linear-ui",
+      "title": "How we redesigned the Linear UI (part II)",
+      "author": "Karri Saarinen, Yann-Edern Gillet, Andreas Eldh, Romain Cascino (Linear)",
+      "year": 2024,
+      "illustration": "The redesigned app chrome — sidebar, tabs, headers, lists — in new light and dark themes generated from three variables.",
+      "category": "ui-component",
+      "stack": ["Figma", "Electron", "LCH color", "Inter"],
+      "techniques": ["design-tokens", "lch-theme-generation", "contrast-variable", "feature-flags"],
+      "steps": [
+        {"title": "Explore in Figma", "detail": "Hundreds of screens and linked prototypes focused on global chrome (sidebar, tabs); navigation was set aside.", "inferred": false},
+        {"title": "Stress-test first", "detail": "The direction was tested across Electron and browsers and every main view; labels and icons were aligned on both axes.", "inferred": false},
+        {"title": "Generate themes from three variables", "detail": "Base color, accent and contrast in LCH replace 98 hand-set variables per theme and enable high-contrast themes.", "inferred": false},
+        {"title": "Roll out behind a flag", "detail": "Offsite prototype → internal → private beta → daily percentage rollout → GA, with a dev-toolbar toggle to compare.", "inferred": false},
+        {"title": "Tune type and contrast", "detail": "Inter Display for headings, Inter for body; neutral text and icons darkened in light mode and lightened in dark mode.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://linear.app/blog/how-we-redesigned-the-linear-ui"},
+        {"label": "Part one", "url": "https://linear.app/blog/a-design-reset"}
+      ]
+    },
+    {
+      "url": "https://linear.app/blog/behind-the-latest-design-refresh",
+      "title": "A calmer interface for a product in motion",
+      "author": "Charlie Aufmann, Maxime Heckel (Linear)",
+      "year": 2026,
+      "illustration": "A refreshed app UI with a dimmer sidebar, compact tabs, fewer icons and softer borders, so content leads and chrome recedes.",
+      "category": "ui-component",
+      "stack": ["Figma", "Claude Code", "Feature flags", "Figma plugin"],
+      "techniques": ["visual-hierarchy", "feature-flags", "token-tuning", "json-token-export"],
+      "steps": [
+        {"title": "Tone down chrome", "detail": "Dim the sidebar, compact and round the tabs, shrink icons, soften separators.", "inferred": false},
+        {"title": "Ship incrementally", "detail": "Changes landed behind flags with a one-click old/new toggle.", "inferred": false},
+        {"title": "Build a live color tool", "detail": "A dev-toolbar tool (built with Claude Code) tuned hue, chroma and lightness per token; people shared recipes.", "inferred": false},
+        {"title": "Sync tokens to Figma", "detail": "Token values copied as JSON and imported into Figma with a custom plugin.", "inferred": false},
+        {"title": "Iterate toward warm neutrals", "detail": "From cool blue-gray to a warmer, less saturated gray — without going muddy.", "inferred": false}
+      ],
+      "references": [{"label": "Article", "url": "https://linear.app/blog/behind-the-latest-design-refresh"}]
+    },
+    {
+      "url": "https://vercel.com/blog/building-an-interactive-webgl-experience-in-next-js",
+      "title": "Building an interactive WebGL experience in Next.js",
+      "author": "Paul Henschel, Anthony Shew (Vercel)",
+      "year": 2022,
+      "illustration": "A prism splitting a cursor-steered light beam into a rainbow, with the beam bouncing off mirror blocks.",
+      "category": "3d-scene",
+      "stack": ["React Three Fiber", "drei", "three.js", "react-postprocessing", "GLSL"],
+      "techniques": ["raycast-reflection", "instanced-sprites", "spectrum-shader", "bloom", "lut-grading"],
+      "steps": [
+        {"title": "Raycast the beam", "detail": "A custom Reflect group raycasts, bounces off hit meshes up to a limit, and writes path points into a Float32Array.", "inferred": false},
+        {"title": "Beam and glow as sprites", "detail": "Streaks and contact glows are instancedMesh planes with stretched PNG textures, repositioned each frame.", "inferred": false},
+        {"title": "Rainbow in GLSL", "detail": "A full-screen plane combines spectral and iridescence functions from Shadertoy, animated by time; near-black pixels are discarded.", "inferred": false},
+        {"title": "Post-process", "detail": "Bloom for halos, a LUT for a blue cinematic grade, and screen-space reflections on the prism only (off on mobile).", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://vercel.com/blog/building-an-interactive-webgl-experience-in-next-js"},
+        {"label": "Library", "url": "https://github.com/pmndrs/react-three-fiber"}
+      ]
+    },
+    {
+      "url": "https://github.com/shuding/cobe",
+      "title": "COBE: a 5KB WebGL globe",
+      "author": "Shu Ding",
+      "year": null,
+      "illustration": "A tiny WebGL globe with dotted land, glowing markers and arcs, whose DOM markers stay anchored and fade behind the globe.",
+      "category": "3d-scene",
+      "stack": ["WebGL", "CSS anchor positioning"],
+      "techniques": ["spherical-fibonacci", "lit-sphere", "bezier-arcs", "dom-markers", "flat-map-morph"],
+      "steps": [
+        {"title": "Scatter land dots", "detail": "The README credits Spherical Fibonacci Mapping and an Inigo Quilez shader for evenly spaced dots forming the land mask.", "inferred": true},
+        {"title": "Shade with a few parameters", "detail": "baseColor, mapColor, mapBrightness, dark, diffuse and shading set the look, all in one canvas.", "inferred": false},
+        {"title": "Arcs with progress", "detail": "Arcs connect lat/lon pairs; animating progress 0→1 or a [start, end] range draws them or sends a pulse.", "inferred": false},
+        {"title": "Bind DOM markers", "detail": "Markers expose CSS anchor names and a visibility variable (0 behind, 1 visible) for plain-CSS fades.", "inferred": false},
+        {"title": "Morph to a flat map", "detail": "flatten 0→1 unrolls the globe into a 2:1 map.", "inferred": false},
+        {"title": "Drive with onRender", "detail": "onRender runs each frame and returns updated params such as phi for rotation.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Source code", "url": "https://github.com/shuding/cobe"},
+        {"label": "Demo", "url": "https://cobe.vercel.app"}
+      ],
+      "notes": "Only the README was read."
+    }
+  ]
+}

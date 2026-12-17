@@ -1,0 +1,243 @@
+{
+  "group": "Codrops tutorials",
+  "description": "Step-by-step creative coding tutorials, most with a live demo and source code.",
+  "entries": [
+    {
+      "url": "https://tympanus.net/codrops/2023/01/31/bringing-letters-to-life-coding-a-kinetic-svg-typography-animation/",
+      "title": "Bringing Letters to Life: Coding a Kinetic SVG Typography Animation",
+      "author": "Louis Hoebregts",
+      "year": 2023,
+      "illustration": "A monoline wordmark whose letters are each drawn in three overlapping colored strokes with staggered timing.",
+      "category": "svg-animation",
+      "stack": ["SVG", "GSAP", "Inkscape", "SVGOMG"],
+      "techniques": ["stroke-dashoffset", "path-cloning", "timeline", "stagger", "path-direction"],
+      "steps": [
+        {"title": "Create single-stroke SVG", "detail": "Use a monoline font (hand-drawn, Inkscape Hershey Text, or a tool); split letters into paths; clean with SVGOMG with Merge paths off.", "inferred": false},
+        {"title": "Clone each path three times", "detail": "Loop over a color array and cloneNode each path into the same parent, setting each clone's stroke color.", "inferred": false},
+        {"title": "Set dashes to path length", "detail": "getTotalLength sets dasharray and dashoffset to length plus a small margin (≈0.5–0.6) to hide round-cap dots.", "inferred": false},
+        {"title": "Animate offsets in a timeline", "detail": "A repeating GSAP timeline tweens dashoffset to 0 over 1.2s power3.out; each color layer starts at index × 0.25s plus a random delay.", "inferred": false},
+        {"title": "Reverse direction via path data", "detail": "To flip a letter's draw direction, reverse the path in the vector editor rather than in the tween.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://tympanus.net/codrops/2023/01/31/bringing-letters-to-life-coding-a-kinetic-svg-typography-animation/"},
+        {"label": "Demo (CodePen)", "url": "https://codepen.io/Mamboleoo/pen/OJEJLZB"}
+      ]
+    },
+    {
+      "url": "https://tympanus.net/codrops/2013/12/30/svg-drawing-animation/",
+      "title": "SVG Drawing Animation",
+      "author": "Manoela Ilic",
+      "year": 2013,
+      "illustration": "Line-art devices and a wireframe that draw themselves, then fade into the finished illustration once in view.",
+      "category": "svg-animation",
+      "stack": ["SVG", "JavaScript"],
+      "techniques": ["stroke-drawing", "line-art", "viewport-trigger", "fade-in", "stagger"],
+      "steps": [
+        {"title": "Trace illustrations as line art", "detail": "Device mockups are traced into SVG paths that can be stroked and animated.", "inferred": false},
+        {"title": "Apply the stroke-draw technique", "detail": "Based on Jake Archibald's approach of animating each path's stroke; the dashoffset mechanism is implied rather than spelled out.", "inferred": true},
+        {"title": "Trigger on viewport entry", "detail": "Drawing starts as a figure enters the viewport; the detection method isn't described.", "inferred": true},
+        {"title": "Fade in the finished image", "detail": "After drawing completes, the real image fades in over the strokes.", "inferred": false},
+        {"title": "Stagger groups", "detail": "The wireframe demo draws groups of page elements in sequence, one variant with random timing.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://tympanus.net/codrops/2013/12/30/svg-drawing-animation/"},
+        {"label": "Demo", "url": "http://tympanus.net/Development/SVGDrawingAnimation/"}
+      ]
+    },
+    {
+      "url": "https://tympanus.net/codrops/2017/12/05/creative-svg-strokes-animation/",
+      "title": "Creative SVG Strokes Animation",
+      "author": "Alaric Baraou",
+      "year": 2017,
+      "illustration": "A bike icon made of many thin strokes that draw in a chaotic, staggered way, with spinning wheels and toggling fills.",
+      "category": "svg-animation",
+      "stack": ["SVG", "GSAP", "DrawSVGPlugin"],
+      "techniques": ["drawsvg", "stagger", "timeline", "yoyo"],
+      "steps": [
+        {"title": "Group paths by part", "detail": "Named groups (mainpaths, wheelf, wheelb) so entrance, shake, rotation, strokes and fills can be targeted separately.", "inferred": false},
+        {"title": "Animate a stroke window", "detail": "drawSVG from '0 40%' to '60% 100%' with yoyo and infinite repeat, so strokes never fully draw.", "inferred": false},
+        {"title": "Stagger 1.2s apart", "detail": "staggerFromTo runs a 0.5s draw across all paths with a 1.2s stagger for a chaotic look.", "inferred": false},
+        {"title": "Start a paused timeline ahead", "detail": "Playback begins at a later position so the last paths don't start with a visible delay.", "inferred": false},
+        {"title": "Shake, rotate and fill", "detail": "Entrance, shake, wheel rotation and fills animate per group; code isn't shown.", "inferred": true}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://tympanus.net/codrops/2017/12/05/creative-svg-strokes-animation/"},
+        {"label": "Demo", "url": "http://tympanus.net/Development/AnimatedStrokes/"}
+      ]
+    },
+    {
+      "url": "https://tympanus.net/codrops/2021/08/09/superhero-animation-effect-with-svg-filters/",
+      "title": "Superhero Animation Effect with SVG Filters",
+      "author": "Abner Nascimento",
+      "year": 2021,
+      "illustration": "A wanted-poster illustration where a shapeshifter's two forms slide across each other with a turbulent edge that follows the mouse.",
+      "category": "svg-animation",
+      "stack": ["SVG", "SVG filters", "SVG masks", "GSAP", "lodash", "Inkscape"],
+      "techniques": ["masks", "svg-filters", "feTurbulence", "feDisplacementMap", "scrub", "throttle"],
+      "steps": [
+        {"title": "Prepare layered art", "detail": "Background, poster and two character layers in Inkscape, exported as optimized SVG and cleaned with SVGOMG.", "inferred": false},
+        {"title": "Stack images in one SVG", "detail": "viewBox 0 0 196 296 with a background rect and four full-size image elements.", "inferred": false},
+        {"title": "Define two masks", "detail": "White rects in two masks: one starts at y −100% (hidden), the other covers everything (visible).", "inferred": false},
+        {"title": "Distort the masks", "detail": "feTurbulence (baseFrequency 0.08, 2 octaves) into feDisplacementMap (scale 50), applied to a group inside each mask.", "inferred": false},
+        {"title": "Animate and scrub", "detail": "GSAP moves the mask rects in a yoyo timeline; mouse Y sets timeline progress, throttled to 60ms.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://tympanus.net/codrops/2021/08/09/superhero-animation-effect-with-svg-filters/"},
+        {"label": "Demo", "url": "https://tympanus.net/Tutorials/Mystique/"},
+        {"label": "Source code", "url": "https://github.com/abnersn/x-men-svg-filter-animation"}
+      ],
+      "notes": "SVG filters are slow; the author suggests WebGL for performance-sensitive cases."
+    },
+    {
+      "url": "https://tympanus.net/codrops/2026/05/21/creating-scroll-driven-svg-map-animations-with-gsap",
+      "title": "Creating Scroll-Driven SVG Map Animations with GSAP",
+      "author": "Tom Miller",
+      "year": 2026,
+      "illustration": "A map whose route draws itself on scroll, with a dot travelling it and a camera that pans and zooms to follow.",
+      "category": "svg-animation",
+      "stack": ["SVG", "GSAP", "ScrollTrigger", "DrawSVGPlugin", "MotionPathPlugin"],
+      "techniques": ["scroll-trigger", "scrub", "pin", "draw-svg", "motion-path", "camera-transform"],
+      "steps": [
+        {"title": "Build the stage", "detail": "viewBox 0 0 1500 1500, preserveAspectRatio slice, a map image, a route path, two circles, and nested groups used as a camera.", "inferred": false},
+        {"title": "Pin while scrolling", "detail": "A 300vh section pins the SVG; one ScrollTrigger with scrub 1 drives one timeline.", "inferred": false},
+        {"title": "Draw route, move dot", "detail": "drawSVG from 0 draws the route; motionPath moves the end dot along it.", "inferred": false},
+        {"title": "Center the camera", "detail": "Outer group at (750, 750) scale 2.5; inner group offset by the negative dot position keeps the end centered.", "inferred": false},
+        {"title": "Ease the camera", "detail": "gsap.quickTo eases the inner group's x/y in onUpdate; scale tweens 2.5 → 4 across the timeline.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://tympanus.net/codrops/2026/05/21/creating-scroll-driven-svg-map-animations-with-gsap"},
+        {"label": "Demo", "url": "https://tympanus.net/Tutorials/ScrollMap/"}
+      ]
+    },
+    {
+      "url": "https://tympanus.net/codrops/2019/01/17/interactive-particles-with-three-js/",
+      "title": "Interactive Particles with Three.js",
+      "author": "Bruno Imbrizi",
+      "year": 2019,
+      "illustration": "An image rendered as thousands of soft grey dots that jitter with noise and push away where the cursor has been.",
+      "category": "shader",
+      "stack": ["three.js", "GLSL", "glslify"],
+      "techniques": ["instancing", "raw-shader-material", "offscreen-canvas-texture", "raycaster", "particles"],
+      "steps": [
+        {"title": "One quad per pixel", "detail": "An InstancedBufferGeometry quad with per-instance offset/angle/index for each pixel of a 320×180 image.", "inferred": false},
+        {"title": "Discard dark pixels", "detail": "Read pixels with getImageData; skip those with red ≤ 34 to cut the instance count.", "inferred": false},
+        {"title": "Displace in the vertex shader", "detail": "Uniforms for time, randomness, depth, size and a touch texture offset each particle with simplex noise.", "inferred": false},
+        {"title": "Soft grey circles", "detail": "The fragment shader converts to greyscale and fades alpha by distance from the UV center with smoothstep.", "inferred": false},
+        {"title": "Trail the cursor", "detail": "A raycaster hits an invisible plane; hits are drawn into an offscreen canvas texture that pushes particles away.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://tympanus.net/codrops/2019/01/17/interactive-particles-with-three-js/"},
+        {"label": "Demo", "url": "http://tympanus.net/Tutorials/InteractiveParticles/"},
+        {"label": "Source code", "url": "https://github.com/brunoimbrizi/interactive-particles"}
+      ]
+    },
+    {
+      "url": "https://tympanus.net/codrops/2019/10/29/real-time-multiside-refraction-in-three-steps/",
+      "title": "Real-time Multiside Refraction in Three Steps",
+      "author": "Jesper Vos",
+      "year": 2019,
+      "illustration": "A glass diamond that distorts the background through it, with Fresnel edge reflections and its far-side faces.",
+      "category": "shader",
+      "stack": ["three.js", "GLSL", "WebGL"],
+      "techniques": ["refraction", "fresnel", "render-to-texture", "backface-normals", "multi-pass"],
+      "steps": [
+        {"title": "Background to a texture", "detail": "A full-screen plane on an orthographic camera renders into a render target each frame.", "inferred": false},
+        {"title": "Refract in the shader", "detail": "refract() with ratio 1/1.5 offsets the screen UV before sampling the background.", "inferred": false},
+        {"title": "Fresnel reflection", "detail": "pow(1 + dot(eye, normal), 3) blends toward white to fake reflected light.", "inferred": false},
+        {"title": "Back-face normals pass", "detail": "Back faces' normals go into a second target; front·(1−a) − back·a with a = 0.33 adds the far side.", "inferred": false},
+        {"title": "Order the passes", "detail": "Background → FBO, back faces → FBO, background → screen, clear depth, then the diamond, with autoClear off.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://tympanus.net/codrops/2019/10/29/real-time-multiside-refraction-in-three-steps/"},
+        {"label": "Demo (step 3)", "url": "https://codesandbox.io/s/quiet-thunder-ljnqj"}
+      ]
+    },
+    {
+      "url": "https://tympanus.net/codrops/2016/03/21/animated-animals-css-svg/",
+      "title": "Animated Animals in CSS and SVG",
+      "author": "David Khourshid",
+      "year": 2016,
+      "illustration": "A CSS-drawn husky and an SVG fox animating head, ears, tail and legs, with a wobbly hand-drawn edge from SVG filters.",
+      "category": "svg-animation",
+      "stack": ["CSS", "Sass", "SVG", "SVG filters", "Illustrator"],
+      "techniques": ["border-radius-shapes", "sass-keyframes", "nested-transforms", "feTurbulence", "squigglevision"],
+      "steps": [
+        {"title": "Shape the animals", "detail": "The husky uses border-radius and skew on pseudo-elements; the fox uses SVG background images inlined via Sass.", "inferred": false},
+        {"title": "Nest body parts", "detail": "Nested divs (head > face > ears…) inherit parent transforms; tail segments rotate relative to their parent to curve.", "inferred": false},
+        {"title": "Storyboard in Sass", "detail": "A Sass map lists each part's transforms by second over 17s; loops turn them into keyframe percentages.", "inferred": false},
+        {"title": "Sinusoidal easing", "detail": "cubic-bezier(0.645, 0.045, 0.355, 1) avoids hard starts and stops.", "inferred": false},
+        {"title": "Squigglevision", "detail": "Five feTurbulence + feDisplacementMap filters cycled by a keyframe animation make outlines wobble.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://tympanus.net/codrops/2016/03/21/animated-animals-css-svg/"},
+        {"label": "Demo", "url": "http://tympanus.net/Tutorials/AnimatedAnimals/"},
+        {"label": "Source code", "url": "https://github.com/codrops/AnimatedAnimals/"}
+      ]
+    },
+    {
+      "url": "https://tympanus.net/codrops/?p=27976",
+      "title": "Fancy SVG Letter Animation",
+      "author": "Manoela Ilic",
+      "year": 2016,
+      "illustration": "Single-stroke letters each drawn three times in different colors with staggered timing, then bounced in and out.",
+      "category": "svg-animation",
+      "stack": ["SVG", "anime.js", "CSS"],
+      "techniques": ["layered-strokes", "stroke-dashoffset", "stagger", "elastic-easing"],
+      "steps": [
+        {"title": "Single-stroke glyphs", "detail": "Letters must be open strokes, not outlines; the Path Type glyph set or hand-drawn paths work.", "inferred": false},
+        {"title": "Triple each path", "detail": "Each letter part holds three identical paths with different color classes.", "inferred": false},
+        {"title": "Widen successive layers", "detail": "Butt caps, bevel joins, stroke widths 9, 9.5 and 10px so no outline shows through.", "inferred": false},
+        {"title": "Draw with anime.js", "detail": "Dasharray and offset = length, animated to 0 with easeOutQuint over 800ms, 200ms between paths.", "inferred": true},
+        {"title": "Bounce the letters", "detail": "translateY with elastic easing and opacity fades for in and out.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://tympanus.net/codrops/?p=27976"},
+        {"label": "Demo", "url": "http://tympanus.net/Development/FancyLetterAnimation/"},
+        {"label": "Source code", "url": "https://github.com/codrops/FancyLetterAnimation/"}
+      ]
+    },
+    {
+      "url": "https://tympanus.net/codrops/?p=63809",
+      "title": "How to Animate SVG Shapes on Scroll",
+      "author": "Manoela Ilic",
+      "year": 2022,
+      "illustration": "A flat band and a clipped image edge that morph from a rectangle into a wave as you scroll.",
+      "category": "svg-animation",
+      "stack": ["SVG", "GSAP", "ScrollTrigger", "Lenis", "Sketch", "SvgPathEditor"],
+      "techniques": ["path-morphing", "scroll-trigger", "scrub", "clip-path", "smooth-scroll"],
+      "steps": [
+        {"title": "Author matching paths", "detail": "Draw the wave in Sketch; build a starting rectangle with the same number of points in SvgPathEditor so the morph is smooth.", "inferred": false},
+        {"title": "Store the target in a data attribute", "detail": "d holds the start shape and data-path-to the end shape; clip-path variants do the same inside a clipPath.", "inferred": false},
+        {"title": "Style the separator", "detail": "Absolute, full width, 150px tall, pointer-events none, filled with the background variable.", "inferred": false},
+        {"title": "Smooth scroll with Lenis", "detail": "lerp 0.1, driven by a requestAnimationFrame loop.", "inferred": false},
+        {"title": "Morph on scroll", "detail": "A scrubbed ScrollTrigger timeline tweens attr d to data-path-to with ease none.", "inferred": false}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://tympanus.net/codrops/?p=63809"},
+        {"label": "Demo", "url": "http://tympanus.net/Tutorials/OnScrollPathAnimations/"},
+        {"label": "Source code", "url": "https://github.com/codrops/OnScrollPathAnimations/"}
+      ]
+    },
+    {
+      "url": "https://tympanus.net/codrops/2021/12/07/coloring-with-code-a-programmatic-approach-to-design/",
+      "title": "Coloring With Code — A Programmatic Approach To Design",
+      "author": "George Francis",
+      "year": 2021,
+      "illustration": "A generative pattern colored by a hue-shifted LCH palette, where lighter tints shift hue one way and darker shades the other.",
+      "category": "process",
+      "stack": ["JavaScript", "Culori", "LCH color"],
+      "techniques": ["lch", "hue-shift", "palette-generation", "generative"],
+      "steps": [
+        {"title": "Pick a base LCH color", "detail": "e.g. lightness 55, chroma 75, hue 0, with mode lch.", "inferred": false},
+        {"title": "Set range and hue step", "detail": "Lightness from 10 to 90 and a 12° hue step per tint/shade.", "inferred": false},
+        {"title": "Build the palette", "detail": "Four passes add a lighter tint in front and a darker shade behind, shifting hue by step × pass: nine colors.", "inferred": false},
+        {"title": "Convert to hex", "detail": "Culori's formatHex makes each color usable in CSS or SVG.", "inferred": false},
+        {"title": "Render a pattern", "detail": "A linked CodePen draws random patterns from the palette; the drawing method isn't described.", "inferred": true}
+      ],
+      "references": [
+        {"label": "Article", "url": "https://tympanus.net/codrops/2021/12/07/coloring-with-code-a-programmatic-approach-to-design/"},
+        {"label": "Library (Culori)", "url": "https://culorijs.org/"}
+      ]
+    }
+  ]
+}
