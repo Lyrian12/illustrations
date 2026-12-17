@@ -1,1 +1,123 @@
-{ "group": "", "description": "", "entries": {} }
+{
+  "group": "Bartosz Ciechanowski",
+  "description": "De longs articles interactifs sur la physique et l'ingénierie. Les pages expliquent les modèles en profondeur mais nomment rarement leur technique de rendu : ces étapes sont donc marquées « déduite ».",
+  "entries": {
+    "https://ciechanow.ski/mechanical-watch/": {
+      "illustration": "Un modèle 3D d'un mouvement de montre, coloré par fonction, qu'on fait tourner et dévoile avec un curseur : comment l'énergie d'un ressort est dosée par un échappement pour donner un mouvement régulier des aiguilles.",
+      "steps": [
+        ["Disposer la chaîne de mesure du temps", "Les pièces centrales (barillet, rouages, roue d'échappement, ancre, balancier) sont d'abord alignées, puis montées une à une sur la platine."],
+        ["Stocker l'énergie dans un ressort", "Un ressort de barillet est remonté en faisant glisser un curseur d'arbre. Un cliquet et un rochet l'empêchent de se détendre : l'énergie passe lentement par les rouages."],
+        ["Réduire la vitesse avec rouages et échappement", "Quatre roues réduisent la vitesse jusqu'à la trotteuse, visant un rapport proche de 343:1. Une ancre à rubis bloque la roue d'échappement et la libère à chaque oscillation du balancier."],
+        ["Régler le balancier avec des curseurs", "Des curseurs de raideur du spiral et de moment d'inertie modifient la période ; le balancier de l'article bat environ 8 fois par seconde."],
+        ["Afficher un modèle 3D interactif", "Le mouvement tourne au glisser et se dévoile au curseur ; très probablement une scène WebGL, ce que la page ne précise pas."]
+      ]
+    },
+    "https://ciechanow.ski/gears/": {
+      "illustration": "Des démos animées qui passent de disques en rotation à des dents qui s'engrènent et à un profil en développante : pourquoi le rapport des roues fixe la vitesse et le couple.",
+      "steps": [
+        ["Montrer la vitesse angulaire sur un disque", "Un disque marqué de six points tourne sous un curseur de vitesse. La vitesse de chaque point croît avec le rayon (v = ω·r) : les points extérieurs parcourent plus de chemin par tour."],
+        ["Coupler deux disques à friction", "Deux disques de rayons différents qui se touchent partagent la même vitesse au bord : la vitesse angulaire de sortie suit le rapport des rayons, le couple l'inverse."],
+        ["Remplacer la friction par des dents", "Des dents de même pas entraînent sans glisser. Le rapport des nombres de dents égale celui des rayons, ce qui fixe la relation de vitesse entre les arbres."],
+        ["Tracer la développante", "Un repère au bout d'un fil qui se déroule d'un cercle de base trace le flanc de la dent. La normale au contact passe alors toujours par le point primitif ; un angle de pression de 20° est courant."],
+        ["Animer et faire défiler", "Des boutons lecture/pause, des curseurs de temps et la trace de chaque point permettent de comparer les longueurs d'arc. La méthode de dessin n'est pas précisée."]
+      ]
+    },
+    "https://ciechanow.ski/cameras-and-lenses/": {
+      "illustration": "Un modèle d'appareil photo en optique géométrique, du sténopé à la lentille mince, avec une démo de profondeur de champ qui relie ouverture, focale et distance du sujet à ce qui est net.",
+      "steps": [
+        ["Échantillonner la lumière sur un capteur", "Une grille de 32×32 photosites sous une matrice de Bayer (deux verts, un rouge, un bleu par bloc de 2×2). Un curseur de temps règle l'exposition et donc la luminosité des pixels."],
+        ["Une boîte à sténopé et deux curseurs", "Un capteur dans une boîte noire percée d'un trou. Un curseur règle le diamètre du trou, l'autre la distance du capteur : on voit l'image inversée et l'assombrissement des coins."],
+        ["Remplacer le trou par une lentille", "Une lentille convergente à focale réglable suit 1/so + 1/si = 1/f ; la position du capteur fixe le champ de vision."],
+        ["Les réglages de profondeur de champ", "Des curseurs d'ouverture, de focale et de distance du sujet pilotent un point de mise au point et deux points de limites sur la grille du capteur."],
+        ["Ajouter les aberrations", "Des curseurs de rayon de lentille et de dispersion séparent les rayons rouges, verts et bleus pour montrer les aberrations sphérique et chromatique. Le moteur de rayons n'est pas décrit."]
+      ]
+    },
+    "https://ciechanow.ski/bicycle/": {
+      "illustration": "Une démo pneu et route où des curseurs de vitesse linéaire et angulaire montrent comment le taux de glissement fixe la force que peut transmettre un pneu, tracée en courbe force/glissement.",
+      "steps": [
+        ["Faire rouler une roue seule", "Une roue peinte roule sous des curseurs de vitesse d'avancement et de vitesse angulaire : on voit quand elle roule net, glisse ou patine."],
+        ["Marquer la bande de roulement au contact", "Des repères sur la bande montrent la déformation sous la charge. Le taux de glissement s = (ω − ω0)/ω0 compare la rotation réelle à celle du roulement libre."],
+        ["Tracer la force selon le glissement", "Une courbe force/glissement avec un curseur de charge verticale : la force monte avec le glissement, culmine puis retombe ; plus de charge relève le pic."],
+        ["Dessiner forces et moments", "Des flèches colorées pour les forces, des pointillés pour les bras de levier, et des rectangles colorés pour comparer les moments : des moments équilibrés ont la même aire."],
+        ["Afficher des vues 3D orientables", "Les vues tournent au glisser au-dessus d'un sol en damier. La technique de rendu n'est pas précisée ; une scène WebGL est probable."]
+      ]
+    },
+    "https://ciechanow.ski/internal-combustion-engine/": {
+      "illustration": "Une démo de profil de came où des curseurs de hauteur et d'ouverture angulaire déforment la came, avec une courbe de levée de soupape selon l'angle : quand et de combien une soupape s'ouvre.",
+      "steps": [
+        ["Partir d'une manivelle et d'un canon", "Une manivelle transforme une force en couple. Un boulet de canon devient un piston dans un cylindre avec soupapes et bougie : le cycle à quatre temps se construit par étapes."],
+        ["Monter bloc, vilebrequin et pistons", "Quatre cylindres en ligne sur un vilebrequin à cinq paliers et quatre manetons ; un curseur règle l'angle du vilebrequin pour montrer la course des pistons."],
+        ["Façonner la levée de came", "Des curseurs règlent la hauteur et l'étendue angulaire de la bosse de came ; une courbe levée/angle montre quand et de combien la soupape s'ouvre."],
+        ["Relier l'arbre à cames au vilebrequin", "Le pignon du vilebrequin est deux fois plus petit que celui de chaque arbre à cames : l'arbre à cames fait un tour pour deux du vilebrequin, comme le veut le cycle à quatre temps."],
+        ["Tracer le couple et le lissage du volant", "Les couples de pression et d'inertie de chaque piston sont additionnés sur des courbes ; un volant d'inertie lourd lisse la vitesse angulaire."]
+      ]
+    },
+    "https://ciechanow.ski/gps/": {
+      "illustration": "Un objet qu'on place autour d'une Terre fixe, avec des flèches de gravité et de vitesse et la trajectoire qui en résulte : pourquoi les trajectoires liées par la gravité sont des ellipses, et quand elles s'échappent.",
+      "steps": [
+        ["Placer un corps déplaçable", "On attrape l'objet et on le déplace autour d'une Terre fixe ; le relâcher lance le mouvement depuis l'endroit où il a été posé."],
+        ["Montrer gravité et vitesse en flèches", "De petites flèches bleues montrent l'attraction vers la Terre à l'endroit courant, et une flèche jaune la vitesse."],
+        ["Avancer en gravité en carré inverse", "À chaque image, F = G·m·M / r² met à jour vitesse et position. La formule est donnée, pas l'intégrateur numérique."],
+        ["Ajouter une vitesse initiale", "Avec une vitesse de départ, la trajectoire peut retomber, rester liée en ellipse, ou s'échapper sur une hyperbole."]
+      ]
+    },
+    "https://ciechanow.ski/sound/": {
+      "illustration": "Un canvas où une forme périodique dessinée à la main est approchée par 64 sinusoïdes de fréquences croissantes, avec des barres d'amplitude et une somme progressive : la décomposition de Fourier.",
+      "steps": [
+        ["Accepter une forme dessinée", "Le panneau du haut permet d'esquisser l'onde cible, que la démo traite comme une période d'un motif répété."],
+        ["Construire une banque de sinusoïdes", "64 composantes sinusoïdales de fréquence croissante, chacune avec une amplitude calculée d'après le dessin. Le calcul exact n'est pas donné."],
+        ["Animer la somme progressive", "La contribution de chaque composante apparaît en flèches qui poussent la courbe : l'approximation se construit terme après terme."],
+        ["Tracer les amplitudes en barres", "L'amplitude de chaque sinusoïde est une barre, serrée contre les autres dans le panneau du bas, comme un spectre."]
+      ]
+    },
+    "https://ciechanow.ski/airfoil/": {
+      "illustration": "Des zones de haute et basse pression qu'on déplace, montrées en couleurs, en isobares et en relief 3D : seules les différences avec la pression ambiante poussent sur un corps.",
+      "steps": [
+        ["Définir des sources de pression déplaçables", "Chaque cercle a une intensité et une portée ; le déplacer redessine le champ combiné, et les forces sur le profil suivent."],
+        ["Colorer selon l'écart à la pression ambiante", "Rouge au-dessus de la pression statique, bleu en dessous, aucune couleur pour la pression statique : seules les différences produisent une force nette."],
+        ["Tracer des isobares à pas fixe", "Des lignes d'égale pression à intervalles égaux ; des lignes serrées marquent les endroits où la pression change vite."],
+        ["Afficher la pression en relief", "La haute pression soulève une surface et la basse la creuse : l'air se comporte comme une bille qui roule sur des collines. La méthode de rendu est déduite."]
+      ]
+    },
+    "https://ciechanow.ski/moon/": {
+      "illustration": "Un bac à sable à deux corps avec trajectoires prévues et une caméra réglable entre eux : le barycentre file en ligne droite et les orbites relatives sont des ellipses.",
+      "steps": [
+        ["Calculer la gravité entre deux corps", "L'accélération de chaque corps vaut G fois la masse de l'autre divisée par la distance au carré, appliquée à chaque pas."],
+        ["Prévoir les trajectoires", "De fines lignes montrent le chemin de chaque corps avant le lâcher, très probablement en faisant tourner la simulation en avance à partir des réglages courants."],
+        ["Déplacer une caméra entre les corps", "Un curseur place la caméra n'importe où entre eux. Au barycentre, la caméra avance en ligne droite, ce qui sépare la dérive de l'orbite."],
+        ["Tracer dans le repère de la caméra", "Un plan attaché à la caméra enregistre chaque traînée ; les deux corps tracent des ellipses de même forme."],
+        ["Régler excentricité et demi-grand axe", "Des curseurs règlent l'excentricité et le demi-grand axe ; les apsides sont marquées sur l'ellipse."]
+      ]
+    },
+    "https://ciechanow.ski/lights-and-shadows/": {
+      "illustration": "Un essaim de minuscules lumières entoure une scène et un curseur agrandit la sphère jusqu'à englober le spectateur : une lumière uniforme venue de partout donne un ombrage mat uniforme.",
+      "steps": [
+        ["Répartir des émetteurs sur une sphère", "Beaucoup de petites lumières autour d'un point ; leurs projections sur l'hémisphère local montrent la part de lumière de chaque direction."],
+        ["Agrandir la sphère au curseur", "Le curseur agrandit la sphère de lumières jusqu'à englober le spectateur : la scène est alors éclairée de toutes les directions."],
+        ["Ombrer avec un modèle en cosinus", "La luminosité d'un point mat est la lumière reçue pondérée par le cosinus de l'angle d'incidence ; un éclairage uniforme donne un ombrage uniforme."],
+        ["Occulter avec une tuile noire", "Déplacer une tuile noire bloque une partie de l'hémisphère : l'ombre fonce à mesure que la tuile s'approche de la surface."],
+        ["Rendre en interactif", "Aucune technique n'est nommée ; une scène canvas ou WebGL qui se redessine aux réglages est plausible."]
+      ]
+    },
+    "https://ciechanow.ski/color-spaces/": {
+      "illustration": "Deux cubes déformés montrent comment une matrice 3×3 fait passer d'un jeu de primaires RVB à un autre, avec un repère de couleur : le gamut, et pourquoi certaines couleurs sortent d'un espace.",
+      "steps": [
+        ["Établir la matrice 3×3 des primaires", "Exprimer chaque primaire source dans l'espace cible donne neuf coefficients ; la première ligne de l'exemple commence par 0,712, 0,221, 0,067."],
+        ["Dessiner le cube source", "Le cube extérieur est le cube RVB unité de la source ; la cible apparaît comme un parallélépipède déformé produit par la matrice."],
+        ["Piloter un repère de couleur au curseur", "Des curseurs règlent les composantes d'une couleur et un repère se déplace dans les deux formes : on voit où elle se situe dans chaque espace."],
+        ["Inverser pour le sens retour", "La conversion inverse est la matrice inverse. Des composantes sous 0 ou au-dessus de 1 marquent des couleurs hors de l'autre gamut."],
+        ["Construire la vue 3D orientable", "Les cubes tournent au glisser ; une autre démo de la page exige explicitement WebGL, celle-ci l'utilise donc probablement aussi."]
+      ]
+    },
+    "https://ciechanow.ski/alpha-compositing/": {
+      "illustration": "Un cœur rouge déplaçable sur un trèfle noir, avec un choix d'opérateurs de Porter-Duff et une mini-carte source-over : comment l'alpha et la couleur prémultipliée définissent la composition.",
+      "steps": [
+        ["Poser source et destination", "La destination est un trèfle noir, la source un cœur rouge. L'alpha de chaque pixel vaut sa couverture multipliée par son opacité."],
+        ["Stocker les couleurs prémultipliées", "Chaque canal est multiplié par l'alpha : chaque opérateur se réduit à un terme source plus un terme destination."],
+        ["Choisir les facteurs de chaque opérateur", "Chaque opérateur choisit un facteur source parmi 0, 1, DA, 1−DA et un facteur destination parmi 0, 1, SA, 1−SA. Source-over, c'est 1 et 1−SA."],
+        ["Déplacer et comparer", "Déplacer le cœur met à jour la composition en direct ; une mini-carte montre toujours le simple source-over comme référence."],
+        ["Mélanger pixel par pixel", "Aucune technique n'est nommée ; un mélange par pixel en canvas ou dans un shader WebGL est plausible."]
+      ]
+    }
+  }
+}

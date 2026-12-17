@@ -1,1 +1,120 @@
-{ "group": "", "description": "", "entries": {} }
+{
+  "group": "Maxime Heckel",
+  "description": "Des plongées dans les shaders, le post-traitement et la 3D sur le web avec React Three Fiber, chacune avec des bacs à sable de code en direct.",
+  "entries": {
+    "https://blog.maximeheckel.com/posts/shades-of-halftone/": {
+      "illustration": "Un filtre de demi-teintes CMJN sur une scène 3D en direct, fait de quatre grilles de points tournées qui imitent la séparation des couleurs en imprimerie : pourquoi les angles des grilles comptent.",
+      "steps": [
+        ["Une grille tournée par encre", "Faire tourner les UV de l'écran selon l'angle de chaque encre (cyan 15°, magenta 75°, jaune 0°, noir 45°), les mettre à l'échelle de la taille des points, et fract() pour des coordonnées par cellule."],
+        ["Échantillonner au centre des cellules", "Lire la couleur source au centre de chaque cellule tournée : tous les pixels d'une cellule partagent une couleur, et les points ne sont pas coupés par les bords de couleur."],
+        ["Convertir RVB en CMJN", "Le noir est le plus petit canal inversé ; cyan, magenta et jaune viennent du reste, bornés entre 0 et 1."],
+        ["Dimensionner les points selon la couverture", "Rayon = taille du point × √couverture, pour que l'aire suive la couverture d'encre ; un smoothstep basé sur fwidth lisse le bord à toute résolution."],
+        ["Multiplier les encres sur du blanc", "Partir du blanc et multiplier par (1 − encre × masque) pour chaque encre : les recouvrements foncent vers le noir comme de l'encre imprimée superposée."]
+      ]
+    },
+    "https://blog.maximeheckel.com/posts/post-processing-as-a-creative-medium/": {
+      "illustration": "Une pixellisation qui suit le curseur : les pixels près du pointeur grossissent et se déforment dans le sens du mouvement, pilotés par une traînée stockée dans des buffers hors écran.",
+      "steps": [
+        ["Rendre la traînée hors écran", "Un composant MouseTrail se rend dans sa propre scène via createPortal : sa sortie devient une texture sans apparaître à l'écran."],
+        ["Stocker la traînée en FBO ping-pong", "Deux framebuffers RGBA flottants alternent à chaque image pour transmettre l'état précédent ; la traînée porte la position et la vitesse du curseur."],
+        ["Ordonner le rendu de chaque image", "Dans useFrame, lier le FBO de la traînée et rendre sa scène, puis remettre la cible à null pour la passe principale de post-traitement."],
+        ["Déduire la taille des pixels de la traînée", "La taille des pixels part de 32 et grandit avec l'intensité de la traînée et une atténuation autour du curseur ; les UV s'alignent sur cette grille."],
+        ["Déformer les UV dans le sens du mouvement", "Décaler les UV de valeur de traînée × atténuation × direction lissée de la souris, puis mélanger une légère teinte tirée du canal rouge de la traînée."]
+      ],
+      "notes": "Les dernières étapes ont été lues dans un résumé de la fin de l'article."
+    },
+    "https://blog.maximeheckel.com/posts/on-crafting-painterly-shaders/": {
+      "illustration": "Une scène 3D rendue comme une peinture au pinceau par un filtre de Kuwahara anisotrope, dont les touches suivent la structure de l'image.",
+      "steps": [
+        ["Choisir le secteur de plus faible variance", "Découper une boîte autour de chaque pixel en quatre secteurs ; renvoyer la moyenne du secteur à la plus faible variance de luminance. Les bords restent nets."],
+        ["Un noyau circulaire à 8 secteurs", "Huit secteurs pondérés en gaussienne (σ = rayon/3) évitent les touches carrées de la version en boîte aux grandes tailles."],
+        ["Une passe de tenseur de structure", "Des dérivées à la Sobel alimentent une première passe qui produit Jxx, Jyy et Jxy pour chaque pixel."],
+        ["L'orientation par les valeurs propres", "Le vecteur propre dominant donne le sens des touches ; l'anisotropie (λ1 − λ2)/(λ1 + λ2) vaut ~0 dans les zones plates et ~1 le long des bords."],
+        ["Étirer le noyau", "L'anisotropie transforme l'échantillonnage en ellipse, tournée selon l'orientation dominante."],
+        ["Quantifier, tone-mapper, ajouter le papier", "Quantifier les gris en 16 niveaux, augmenter la saturation, appliquer une courbe ACES, et mélanger une texture de papier."]
+      ]
+    },
+    "https://blog.maximeheckel.com/posts/moebius-style-post-processing/": {
+      "illustration": "Un vaisseau au-dessus de dunes dessiné dans un style d'encre à la Moebius, avec des contours tremblés et des ombres hachurées, entièrement par post-traitement.",
+      "steps": [
+        ["Capturer profondeur et normales", "Rendre une fois dans une cible avec texture de profondeur, puis une seconde fois avec un matériau de normales via overrideMaterial dans une autre cible."],
+        ["Sobel sur les deux buffers", "Des noyaux de Sobel 3×3 sur la profondeur et la luminance des normales, combinés ; la profondeur est pondérée ×25 pour que les plis intérieurs soient aussi soulignés."],
+        ["Faire trembler le contour", "Décaler les échantillons d'un déplacement haché et modulé en sinus à basse fréquence (~0,08) : les bords droits ont l'air dessinés à la main."],
+        ["Hachures selon la luminance", "Les pixels sombres reçoivent des rayures par mod() sur les coordonnées : d'abord en diagonale, puis verticales, puis horizontales quand l'ombre s'épaissit, sur une période de 8px."],
+        ["Des reflets dessinés à la main", "Le reflet de Phong dans le matériau de normales est forcé au blanc au-dessus d'un seuil : la passe de Sobel souligne aussi les reflets."]
+      ]
+    },
+    "https://blog.maximeheckel.com/posts/the-study-of-shaders-with-react-three-fiber/": {
+      "illustration": "Une sphère en icosaèdre dont les sommets sont poussés par un bruit de Perlin animé, colorée selon le déplacement, et plus agitée au survol.",
+      "steps": [
+        ["Un icosaèdre très détaillé", "Rayon 2, détail 20 : la subdivision cache les facettes et se lit comme une sphère lisse."],
+        ["Déplacement par bruit de Perlin", "Décaler chaque sommet le long de sa normale par un bruit de Perlin animé avec un uniform u_time. Le corps du shader n'est pas montré."],
+        ["Passer le déplacement en varying", "Le fragment shader colore selon le déplacement : creux et bosses prennent des teintes différentes."],
+        ["Adoucir l'intensité au survol", "Un uniform u_intensity met le bruit à l'échelle ; le survol fixe une cible et useFrame s'en rapproche par interpolation."],
+        ["Garder les uniforms stables", "Mémoriser l'objet uniforms ; en recréer un à chaque rendu laisse useFrame mettre à jour une référence périmée."]
+      ]
+    },
+    "https://blog.maximeheckel.com/posts/the-art-of-dithering-and-retro-shading-web/": {
+      "illustration": "Un effet de post-traitement qui transforme une scène 3D en image rétro pixellisée à palette réduite, par tramage ordonné avec une matrice de Bayer.",
+      "steps": [
+        ["Créer un Effect sur mesure", "Étendre Effect avec un fragment shader, l'envelopper avec wrapEffect et le placer dans EffectComposer."],
+        ["Calculer la luminance", "Luminance = 0,2126 R + 0,7152 G + 0,0722 B, qui sert à la comparaison au seuil."],
+        ["Comparer à une matrice de Bayer 4×4", "Indexer la matrice (÷16) par les coordonnées écran modulo 4 ; blanc au-dessus du seuil + biais, noir sinon."],
+        ["Quantifier en n niveaux", "floor(c·(n−1)+0,5)/(n−1) par canal ; une texture de palette peut associer les niveaux à des couleurs choisies."],
+        ["Pixelliser d'abord", "Aligner les UV sur une grille de pixelSize avant le tramage, pour que le motif apparaisse en blocs."]
+      ]
+    },
+    "https://blog.maximeheckel.com/posts/painting-with-math-a-gentle-study-of-raymarching/": {
+      "illustration": "Un paysage martien en raymarching, fait de bruit avec dérivées analytiques, éclairé avec ombres douces, brouillard et halo : tout un monde dans un seul shader.",
+      "steps": [
+        ["Canvas plein écran et boucle de marche", "Un plan plein écran, des UV corrigés en rapport, des rayons depuis une caméra ; jusqu'à 100 pas avec une distance de surface de 0,01."],
+        ["Du bruit avec dérivées", "noised() interpole une texture de bruit aux coins de chaque cellule et renvoie la hauteur avec sa dérivée analytique."],
+        ["Un terrain à huit octaves", "Chaque octave ajoute un terme amorti par la dérivée qui façonne les crêtes, puis réduit l'amplitude et fait tourner et grandir le point d'échantillonnage."],
+        ["Marcher sur le champ de hauteur", "La hauteur du terrain est la distance contre laquelle le rayon avance ; les normales viennent de différences finies."],
+        ["Lumière, ombre, brouillard, halo", "Ambiante 0,5 + 0,5·n.y, diffuse depuis la lumière, ombres douces à la Quilez, brouillard exponentiel vers le ciel, et un halo de diffusion."]
+      ]
+    },
+    "https://blog.maximeheckel.com/posts/refraction-dispersion-and-other-shader-light-effects/": {
+      "illustration": "Un maillage transparent qui courbe et sépare l'arrière-plan en couleurs RVB décalées, par réfraction par canal et échantillonnage multiple.",
+      "steps": [
+        ["Rendre le maillage transparent", "À chaque image : cacher le maillage, rendre la scène dans une cible, passer la texture au shader du maillage, réafficher le maillage."],
+        ["Réfracter la lecture d'écran", "Vecteur de vue et normale monde dans refract() de GLSL avec un rapport de 1/1,31 ; décaler les UV d'écran du résultat."],
+        ["Un indice par canal", "Des indices de réfraction séparés pour R, V et B : chaque canal lit l'arrière-plan en un point légèrement différent."],
+        ["Lisser avec une boucle d'échantillons", "Boucler avec un décalage croissant par canal et moyenner ; une séparation plus douce, plus de travail GPU."],
+        ["Rendre aussi les faces arrière", "La face arrière dans sa propre cible d'abord, puis la face avant la réfracte à nouveau."],
+        ["Ajouter Blinn-Phong et Fresnel", "Reflet par demi-vecteur, diffuse par la normale, et pow(1 − |vue·n|, p) pour un halo sur les bords."]
+      ]
+    },
+    "https://blog.maximeheckel.com/posts/the-magical-world-of-particles-with-react-three-fiber-and-shaders/": {
+      "illustration": "Une sphère de points simulés sur le GPU, déplacés par un bruit de curl dans une cible de rendu flottante et dessinés en points lumineux additifs.",
+      "steps": [
+        ["Semer les positions dans une texture de données", "Une DataTexture RGBA Float32 de taille×taille contient les positions initiales, passées à un matériau de simulation."],
+        ["Simuler avec un bruit de curl", "Le fragment shader d'un quad hors écran lit les positions, applique le bruit de curl et écrit les nouvelles positions en couleurs."],
+        ["Une cible flottante hors écran", "useFBO crée une cible flottante de 128×128 au filtrage nearest ; createPortal garde la simulation dans sa propre scène."],
+        ["Lire les positions au dessin", "La texture de la cible devient uPositions ; chaque point lit son texel pour trouver sa position."],
+        ["Des points lumineux additifs", "gl_PointSize dans le vertex shader, un fondu radial dans le fragment shader, et un mélange additif pour que les recouvrements brillent."]
+      ],
+      "notes": "L'auteur a poussé la démo au-delà d'un million de particules."
+    },
+    "https://blog.maximeheckel.com/posts/the-physics-behind-spring-animations/": {
+      "illustration": "Un bac à sable de ressort où masse, raideur et amortissement remodèlent une courbe de mouvement : une animation de ressort est un oscillateur harmonique amorti.",
+      "steps": [
+        ["La loi de Hooke", "La force du ressort vaut −k·x ; avec F = m·a, l'accélération vaut −k·x/m."],
+        ["Ajouter l'amortissement", "Une force d'amortissement −d·v dissipe l'énergie pour que l'oscillation se pose."],
+        ["Avancer à 60 images/s", "dt = 1/60 : calculer la force nette, mettre à jour la vitesse de a·dt, puis la position avec la nouvelle vitesse."],
+        ["Enregistrer 600 images", "Dix secondes de positions sont stockées et tracées à côté d'un composant animé avec les mêmes paramètres."],
+        ["Faire le lien avec Framer Motion", "Son ressort par défaut vaut raideur 100, amortissement 10, masse 1, passés en options de transition."]
+      ]
+    },
+    "https://blog.maximeheckel.com/posts/beautiful-and-mind-bending-effects-with-webgl-render-targets/": {
+      "illustration": "Une loupe qui révèle une autre version de la scène, obtenue en la rendant de nouveau avec des matériaux échangés dans une cible de rendu.",
+      "steps": [
+        ["Créer la cible et la loupe", "useFBO crée une cible ; le shader de la loupe la lit par un uniform."],
+        ["Échanger visibilité et matériaux", "Dans useFrame, cacher/montrer des maillages et remplacer les matériaux par des fils de fer noirs, en gardant les originaux."],
+        ["Rendre la scène modifiée hors écran", "Fixer la cible, rendre, et passer la texture à l'uniform de la loupe."],
+        ["Restaurer la scène", "Annuler les échanges et remettre la cible à null pour que l'image normale se dessine."],
+        ["Échantillonner en coordonnées écran", "La loupe divise gl_FragCoord par la résolution pour lire la texture : la vue alternative apparaît à sa place."]
+      ]
+    }
+  }
+}

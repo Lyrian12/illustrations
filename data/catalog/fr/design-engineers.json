@@ -1,1 +1,122 @@
-{ "group": "", "description": "", "entries": {} }
+{
+  "group": "Design engineers",
+  "description": "Des écrits sur l'artisanat des interfaces par Emil Kowalski, Rauno Freiberg, Raphael Salaja et Nanda Syahrasyad.",
+  "entries": {
+    "https://emilkowal.ski/ui/building-a-toast-component": {
+      "illustration": "Une pile de toasts qui glisse, rétrécit et se décale selon l'indice, s'étale au survol et se balaie : transitions et calculs d'indice donnent un empilement interruptible.",
+      "steps": [
+        ["Une transition d'entrée au montage", "Un drapeau mounted bascule après le premier rendu : le toast part de translateY(100%) et transitionne vers 0 en 400ms. Une transition peut changer de cible en cours de route, pas une keyframe."],
+        ["Décaler et réduire selon l'indice", "Chaque toast est absolu ; son décalage vertical vaut un pas × le nombre de toasts devant lui, et l'échelle baisse de 0,05 par indice, via des variables CSS."],
+        ["Des hauteurs égales une fois empilés", "Repliés, tous les toasts prennent la hauteur de celui de devant pour que les hauteurs différentes ne dépassent pas derrière."],
+        ["Des décalages dépliés selon les hauteurs", "Au survol, le décalage de chaque toast vaut indice × espacement + la somme des hauteurs précédentes, rangé dans --offset."],
+        ["Balayer avec élan", "Le mouvement du pointeur écrit --swipe-amount ; au relâcher, vitesse = distance/temps, et le toast part au-delà d'un seuil ou au-dessus d'environ 0,11 de vitesse."],
+        ["Peaufiner survol et minuterie", "Des pseudo-éléments comblent les espaces pour ne pas perdre le survol ; la capture du pointeur garde le glisser ; la minuterie se met en pause dans les onglets en arrière-plan."]
+      ]
+    },
+    "https://emilkowal.ski/ui/building-a-drawer-component": {
+      "illustration": "Un tiroir en bas d'écran façon mobile qui suit le doigt, s'aimante ou se ferme d'un geste, et réduit la page derrière lui.",
+      "steps": [
+        ["Radix Dialog comme base", "Vaul s'appuie sur les primitives de Radix Dialog pour la gestion du focus et l'accessibilité, en reprenant son API."],
+        ["Écrire le glisser dans un transform en ligne", "La distance de glisser va directement dans translateY sur l'élément, pas dans une variable CSS héritée, qui forçait des recalculs de style au-delà d'une vingtaine d'éléments."],
+        ["Conditionner le glisser au défilement et ajouter l'élan", "Le glisser ne démarre que si le contenu est en haut (100ms de blocage) ; un geste rapide peut fermer ; tirer au-delà du haut est amorti."],
+        ["Un easing à la iOS", "Une transition de transform de 0,5s avec une cubic-bezier empruntée à Ionic pour imiter les feuilles d'iOS."],
+        ["Réduire le fond et éviter le clavier", "Le conteneur de la page se réduit et s'arrondit selon la progression du glisser ; un écouteur visualViewport garde le tiroir au-dessus du clavier."],
+        ["Des points d'arrêt", "Au relâcher, le point d'arrêt le plus proche est choisi ; un geste rapide peut en sauter ou fermer."]
+      ]
+    },
+    "https://emilkowal.ski/ui/the-magic-of-clip-path": {
+      "illustration": "Une barre d'onglets dont la pastille active est une copie découpée de la même liste : la mise en évidence glisse en changeant un inset de clip-path au lieu d'animer des couleurs.",
+      "steps": [
+        ["Dupliquer la liste d'onglets", "Une seconde copie au style actif (bleu, texte blanc) se pose exactement sur la liste normale ; seule sa fenêtre découpée est visible."],
+        ["Mesurer l'onglet actif", "Lire offsetLeft et offsetWidth du bouton actif pour connaître ses bords en pixels."],
+        ["Convertir en inset de clip", "Transformer les bords en pourcentages et régler clip-path: inset() avec un arrondi de 17px : seule la pastille active reste visible."],
+        ["Mettre à jour au changement", "Un effet lié à l'onglet actif écrit le nouveau clip-path dans le style du conteneur."],
+        ["Animer le découpage", "Une transition sur clip-path fait glisser la fenêtre. Le CSS de la transition n'est pas montré."],
+        ["Cacher la copie aux technologies d'assistance", "La couche est aria-hidden avec tabIndex −1 : la vraie liste reste la commande accessible."]
+      ]
+    },
+    "https://emilkowal.ski/ui/building-a-hold-to-delete-component": {
+      "illustration": "Un bouton dont le libellé rouge se révèle de gauche à droite tant qu'on appuie et revient d'un coup au relâcher : un seul inset de clip-path avec des transitions asymétriques.",
+      "steps": [
+        ["Superposer une couche cachée", "Une couche aria-hidden avec la même icône et le même libellé est posée en absolu sur le bouton."],
+        ["Partir entièrement découpé", "clip-path: inset(0 100% 0 0) cache la couche ; elle se révèle depuis la gauche."],
+        ["Révéler pendant l'appui", "Sur :active, l'inset passe à 0 de tous côtés : la couleur se révèle tant que le bouton est maintenu."],
+        ["Lent et linéaire à l'appui, rapide au relâcher", "Transition par défaut de 200ms ease-out ; :active la remplace par 2s linéaire : le remplissage confirme l'intention et le relâcher revient sèchement."],
+        ["Ajouter un retour à l'appui", "Le bouton passe à l'échelle 0,97 sur :active avec un transform de 160ms ease-out."]
+      ]
+    },
+    "https://emilkowal.ski/ui/great-animations": {
+      "illustration": "Un visualiseur de ressort avec réglages de raideur, d'amortissement et de masse, plus Copier et Rejouer : l'effet de chaque paramètre sur le mouvement.",
+      "steps": [
+        ["Exposer trois réglages de ressort", "Raideur, amortissement et masse, avec des boutons Copier et Rejouer à côté."],
+        ["Intégrer un ressort amorti", "À chaque image, un solveur de ressort amorti fait avancer la position d'après les trois paramètres."],
+        ["Piloter le visuel par le solveur", "La sortie du solveur est appliquée à un élément à chaque image : changer un paramètre relance le mouvement."],
+        ["Rejouer réinitialise l'état", "Rejouer remet position et vitesse à zéro et relance la simulation pour comparer."]
+      ],
+      "notes": "La page indique que les cartes interruptibles utilisent Framer Motion ; la construction du visualiseur de ressort n'est pas décrite."
+    },
+    "https://rauno.me/craft/vercel": {
+      "illustration": "La grille de la page d'accueil de Vercel : des lignes de repère et des croix pour n'importe quel nombre de lignes et de colonnes, la décoration séparée de la mise en page grâce à display: contents.",
+      "steps": [
+        ["L'astuce des bordures pour le cadre", "Le conteneur n'a qu'une bordure en haut et à gauche ; chaque cellule de repère dessine sa bordure droite et basse : ensemble, elles forment un treillis complet."],
+        ["Le nombre de pistes en variables", "React passe --rows et --columns ; les pistes utilisent repeat(var(--columns), 1fr)."],
+        ["Une couche de repères avec display: contents", "Un conteneur en display: contents fait des div de repère générées des enfants directs de la grille, chacune absolue avec inset 0, placée par --x et --y."],
+        ["Des repères pour les cellules vides", "Lignes × colonnes repères sont toujours générés : les cellules vides ont quand même leurs lignes."],
+        ["Cellules et croix", "Les cellules choisissent librement grid-row/column, car les repères n'occupent pas de piste ; les croix se posent aux intersections, y compris aux indices négatifs."]
+      ]
+    },
+    "https://rauno.me/craft/interaction-design": {
+      "illustration": "Un menu radial qui s'ouvre autour du pointeur pour que chaque action soit à la même distance : la loi de Fitts rend la sélection par direction rapide.",
+      "steps": [
+        ["Appuyer longuement pour ouvrir", "Le menu s'ouvre à l'appui long, n'importe où sur l'écran."],
+        ["Centrer sur le pointeur", "Il apparaît centré sur le pointeur : chaque action est à la même distance du départ."],
+        ["Associer l'angle à un secteur", "L'angle du pointeur depuis l'origine choisit l'action active. Le calcul n'est pas décrit."],
+        ["Mettre en évidence l'élément actif", "Le secteur sous le pointeur s'éclaire pendant que l'utilisateur tourne."],
+        ["Valider au relâcher", "Relâcher déclenche l'action mise en évidence."]
+      ]
+    },
+    "https://www.raphaelsalaja.com/library/information-should-be-free": {
+      "illustration": "La figure « Payant et gratuit » : deux couloirs de points qui avancent vers un mur. Derrière le paywall, un sur quatre passe ; sur le couloir gratuit, tous passent.",
+      "steps": [
+        ["Dessiner deux couloirs", "viewBox 0 6 480 122. Chaque couloir est un repère pointillé de x=24 à 456 (432 unités) avec un libellé de 10px 20 unités au-dessus."],
+        ["Placer le mur", "À x=240, le milieu du couloir : une barre pleine de 2px pour le paywall, un repère pointillé pour le couloir gratuit."],
+        ["Huit points, un par seconde", "Chaque point part de cx=24 avec une animation linéaire de 8s et un animation-delay de −i s : le couloir est plein dès le premier affichage."],
+        ["Passer ou être bloqué, à vitesse égale", "flow translate de 432 en 8s ; blocked de 204 en 3,76s (≈54 unités/s dans les deux cas), s'arrête à x=228 et s'efface sur place. 2 points sur 8 passent sur le couloir payant."],
+        ["Une image fixe placée à la main", "Les animations n'existent que sous prefers-reduced-motion: no-preference ; sinon, une image fixe montre cinq points en file devant le mur et un au-delà."],
+        ["Un halo sur les libellés", "Les libellés reçoivent un contour de 8px de la couleur de la page avec paint-order: stroke, ce qui masque les lignes derrière eux."]
+      ],
+      "notes": "Ces étapes viennent de la lecture du SVG et du CSS de la figure dans les DevTools (leçon 06), pas du texte de l'article."
+    },
+    "https://www.raphaelsalaja.com/work/family-wallet": {
+      "illustration": "Une carte de portefeuille qui se déplie en vue de personnalisation, avec une pastille dont la largeur s'anime en douceur pendant que son libellé reste centré.",
+      "steps": [
+        ["Définir un enchaînement d'états simple", "Toucher déplie ; Personnaliser ouvre le sélecteur de couleur ; Modifier le surnom met le nom en focus ; Terminé revient ; Enregistrer referme."],
+        ["Verrouiller la typographie dans la carte", "Tout le texte hérite de la carte : la petite et la grande carte s'affichent avec la même taille et la même graisse."],
+        ["Abandonner l'animation de layout pour la pastille", "L'animation de layout de Motion met à l'échelle et compense l'échelle ; des rendus en pleine animation décentraient le libellé."],
+        ["Animer la vraie largeur", "La pastille anime sa largeur, la cible étant mesurée sur une copie cachée du libellé suivant."],
+        ["Centrer les libellés en flex", "Les deux libellés sont centrés en flex : le texte ne bouge pas pendant que la pastille change de taille autour de lui."]
+      ]
+    },
+    "https://www.nan.fyi/svg-paths": {
+      "illustration": "Un bac à sable de données de tracé où chaque commande de l'attribut d est dessinée tour à tour : comment les commandes et les coordonnées absolues ou relatives construisent une forme.",
+      "steps": [
+        ["Un tracé est une liste de commandes", "d est une suite de commandes d'une lettre avec leurs paramètres ; une forme de curseur est décomposée en M, C, L et Z."],
+        ["Dessiner les commandes dans l'ordre", "Chaque commande dessine une portion ; Lecture les parcourt une par une."],
+        ["Absolu contre relatif", "Les majuscules utilisent des coordonnées depuis l'origine, les minuscules des décalages depuis le dernier point ; des arguments identiques tombent à des endroits différents."],
+        ["Révéler progressivement", "Le dessin séquentiel est probablement une révélation par tirets ; le code n'est pas montré."],
+        ["Le carré qui se plie", "Déplace probablement les points de contrôle cubiques en gardant les extrémités fixes."]
+      ]
+    },
+    "https://www.nan.fyi/magic-motion": {
+      "illustration": "Un interrupteur qui fait glisser des éléments de liste vers leur nouvelle place : comment FLIP inverse un changement de mise en page puis l'anime en retour avec des transforms.",
+      "steps": [
+        ["First : mesurer avant", "getBoundingClientRect dans useLayoutEffect lit la position avant le changement, avant l'affichage."],
+        ["Last : mesurer après", "Après le rendu, mesurer de nouveau et comparer au rectangle précédent rangé dans une ref."],
+        ["Invert : inverser avec un transform", "Appliquer une translation égale à l'écart pour que l'élément semble ne pas avoir bougé ; les transforms ne déclenchent pas de recalcul de mise en page."],
+        ["Play : revenir à zéro", "Animer le transform vers zéro avec Popmotion pour que l'élément glisse à sa place."],
+        ["Gérer taille et origine", "Échelle = largeur finale/initiale, animée vers 1, avec transform-origin en haut à gauche (ou un calcul centré)."],
+        ["Corriger l'échelle des enfants", "Les enfants reçoivent 1/échelle du parent à chaque image pour garder la taille du texte ; Framer les y inclut avec la prop layout."]
+      ]
+    }
+  }
+}

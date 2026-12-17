@@ -1,1 +1,122 @@
-{ "group": "", "description": "", "entries": {} }
+{
+  "group": "Josh W. Comeau",
+  "description": "Des guides interactifs sur le CSS, le SVG et l'animation, construits autour de bacs à sable et de démos en direct.",
+  "entries": {
+    "https://www.joshwcomeau.com/react/animated-sparkles-in-react/": {
+      "illustration": "Des étoiles scintillantes apparaissent au hasard autour d'un texte, grandissent et tournent : comment construire en React de petits effets décoratifs aléatoires qui se nettoient tout seuls.",
+      "steps": [
+        ["Construire l'étoile en SVG", "Dessiner une étoile à quatre branches en tracé SVG, puis la convertir en JSX pour que sa couleur devienne une prop et que chaque étincelle ait la sienne."],
+        ["Générer des étincelles aléatoires", "generateSparkle renvoie un id, une date de création, une couleur, une taille aléatoire entre 10 et 20, et des pourcentages top/left pour tomber quelque part dans la boîte."],
+        ["Séparer échelle et rotation", "Un conteneur joue une keyframe qui grandit puis rétrécit en ease-in-out pendant que le SVG intérieur tourne en linéaire. Les deux animent transform : un seul élément ne peut pas porter les deux."],
+        ["Faire naître au hasard", "Un hook useRandomInterval se déclenche entre 50 et 450 ms. Chaque tic ajoute une étincelle et retire celles créées plus de 750 ms plus tôt, pour que le DOM ne s'encombre pas."],
+        ["Respecter la réduction des animations", "usePrefersReducedMotion démarre avec trois étincelles fixes et passe null à l'intervalle pour l'arrêter. Les animations CSS sont dans une media query prefers-reduced-motion: no-preference."]
+      ],
+      "notes": "Les positions sont en pourcentages car la taille du conteneur est inconnue. La technique ne dépend d'aucune bibliothèque de style."
+    },
+    "https://www.joshwcomeau.com/svg/friendly-introduction-to-svg/": {
+      "illustration": "Le contour d'un polygone semble se dessiner tout seul : un seul tiret démesuré glissé le long d'un tracé révèle une forme.",
+      "steps": [
+        ["Créer une forme SVG simple", "Partir d'un polygone dans un élément svg. Les attributs de contour comme stroke et stroke-width sont des attributs de présentation, et aussi des propriétés CSS animables."],
+        ["Mesurer le contour", "Appeler getTotalLength sur l'élément pour obtenir son périmètre exact en unités utilisateur. Un attribut pathLength peut aussi ramener le tracé à une longueur choisie."],
+        ["Un tiret pour tout le contour", "Régler stroke-dasharray sur la longueur totale suivie d'un très grand vide : un seul tiret couvre toute la forme et le reste du motif est caché."],
+        ["Faire glisser le tiret", "Animer stroke-dashoffset pour amener le tiret en place le long du contour, ce qui produit l'effet de dessin. Aller de la longueur totale à zéro est le couple habituel."],
+        ["Boucler sans à-coup", "Pour des pointillés qui défilent, régler le décalage sur tiret plus vide : la boucle repart sans saut. Ajuster le vide pour qu'il divise le périmètre."]
+      ]
+    },
+    "https://www.joshwcomeau.com/svg/interactive-guide-to-paths/": {
+      "illustration": "Un arc SVG déplaçable entre deux poignées, avec des réglages de rayons et de drapeaux : comment une seule commande A choisit un chemin sur une ellipse cachée.",
+      "steps": [
+        ["Placer l'origine du tracé", "Commencer l'attribut d par une commande M pour poser le crayon. Chaque commande suivante part de là où la précédente s'est arrêtée : l'arc n'a besoin que de son point d'arrivée et de ses rayons."],
+        ["Déclarer l'arc avec A", "La commande A prend rx et ry, une rotation, deux drapeaux et un point d'arrivée. Tous les paramètres sont obligatoires : ceux qui ne servent pas, comme la rotation, valent 0."],
+        ["Déduire l'ellipse cachée", "Le navigateur fait passer une ellipse par les deux points d'après rx et ry. Des rayons plus petits donnent des arcs plus creux ; trop petits pour couvrir l'écart, ils sont agrandis en gardant leur rapport."],
+        ["Choisir le chemin avec les drapeaux", "large-arc-flag à 0 prend le petit chemin, à 1 le grand. sweep-flag à 0 tourne dans le sens antihoraire, à 1 dans le sens horaire, ce qui choisit l'une des deux ellipses possibles."],
+        ["Faire tourner l'ellipse", "La rotation fait pivoter l'ellipse avant qu'elle ne relie les points. Elle n'a aucun effet visible sur un cercle."],
+        ["Brancher les poignées", "Les poignées du bac à sable réécrivent le point d'arrivée et les rayons au mouvement du pointeur et redessinent le tracé. Le branchement des événements n'est pas décrit."]
+      ]
+    },
+    "https://www.joshwcomeau.com/css/interactive-guide-to-flexbox/": {
+      "illustration": "Un formulaire de contact dont les champs nom, e-mail et envoi se répartissent sur plusieurs lignes quand on redimensionne le conteneur : flex-basis, flex-grow et le retour à la ligne font une mise en page sans breakpoints.",
+      "steps": [
+        ["Faire du formulaire un conteneur flex", "display: flex, flex-wrap: wrap et un gap sur le formulaire, plus align-items: flex-end pour aligner le bouton sur les champs quand ils passent à la ligne."],
+        ["Donner une largeur préférée à chaque champ", "flex-basis fixe la taille hypothétique de chaque champ : 160px pour le nom, 200px pour l'e-mail, 80px pour le bouton. Ce sont des suggestions que l'algorithme peut ignorer."],
+        ["Répartir la place restante", "Des flex-grow de 1, 3 et 1 partagent l'espace en trop dans ce rapport : le champ e-mail en prend la plus grande part."],
+        ["Passer à la ligne plutôt que rétrécir", "Quand les champs ne tiennent pas à leur taille de base, wrap les envoie à la ligne. Avec le retour à la ligne possible, les éléments ne rétrécissent pas sous leur taille hypothétique."],
+        ["Régler les nombres et l'espacement", "Le bac à sable final utilise des bases de 120, 170 et 70px, des grow de 1, 3 et 1, et un gap de 8px : les nombres sont réglables, pas figés."]
+      ],
+      "notes": "Aucune media query ni container query n'est utilisée."
+    },
+    "https://www.joshwcomeau.com/css/designing-shadows/": {
+      "illustration": "Une carte dont l'ombre s'approfondit et s'adoucit quand un curseur d'élévation monte : décalage, flou et opacité doivent changer ensemble pour qu'un élément semble se soulever de la page.",
+      "steps": [
+        ["Fixer une seule direction de lumière", "Toutes les ombres partagent le même rapport de décalage, vertical double de l'horizontal, comme si tout était éclairé par une même lumière lointaine en haut à gauche."],
+        ["Faire grandir décalage et flou ensemble", "Plus l'élévation monte, plus décalage et flou grandissent et plus l'opacité baisse. L'exemple intermédiaire utilise un décalage de 4px/8px, un flou de 8px et du noir à 0,38."],
+        ["Empiler plusieurs ombres", "Superposer cinq ombres aux décalages et flous croissants, chacune à faible opacité (environ 0,075). On approche ainsi la décroissance douce des vraies ombres, impossible avec une seule."],
+        ["Teinter l'ombre avec la couleur du fond", "Utiliser une version plus sombre et plus saturée de la teinte du fond au lieu de noir translucide, qui griserait les fonds colorés."],
+        ["Des niveaux d'élévation en tokens", "Ranger les chaînes d'ombres empilées dans des préréglages nommés qui lisent une variable --shadow-color partagée : chaque fond peut changer la teinte de ses ombres."]
+      ]
+    },
+    "https://www.joshwcomeau.com/animation/3d-button/": {
+      "illustration": "Un bouton dont la face supérieure s'enfonce sur une tranche plus sombre et une ombre quand on appuie : des span empilés et translatés donnent un appui en 3D sans animer box-shadow.",
+      "steps": [
+        ["Créer une base bicolore", "Le fond sombre du bouton fait office de tranche. Un span enfant plus clair, remonté avec translateY(-6px), forme la face par-dessus."],
+        ["Enfoncer la face à l'appui", "Sur :active, la face passe à translateY(-2px) et laisse 2px de tranche visible : l'effet 3D tient pendant l'appui. Les transforms sont peu coûteux à animer."],
+        ["Empiler ombre, tranche et face", "Le bouton enveloppe trois span : ombre, tranche, face. La face est en position relative et donne la taille, les autres sont absolus. L'ordre du DOM règle l'empilement, sans z-index."],
+        ["Un easing par état", "Au repos, une courbe ease-out de 600ms. Au survol, 250ms avec une courbe qui dépasse (second point de contrôle au-dessus de 1). À l'appui, 34ms pour un claquement presque instantané."],
+        ["Ombrer la tranche, éclaircir au survol", "Un dégradé linéaire assombrit les bouts de la tranche pour suggérer des coins arrondis. Au survol, brightness(110%) éclaircit toutes les couches, et l'ombre bouge à l'inverse de la face."]
+      ],
+      "notes": "HTML et CSS uniquement, sans JavaScript."
+    },
+    "https://www.joshwcomeau.com/react/rainbow-button/": {
+      "illustration": "Un bouton dont le dégradé radial coule à travers les couleurs de l'arc-en-ciel : animer des propriétés personnalisées enregistrées permet au CSS d'interpoler des dégradés qu'il ne sait pas animer directement.",
+      "steps": [
+        ["Ancrer un dégradé radial à trois arrêts", "Un dégradé radial dans le coin supérieur gauche utilise trois couleurs d'une palette de 10. À chaque tic, les couleurs avancent d'un cran : la couleur se déplace sur un élément fixe."],
+        ["Passer les couleurs par des propriétés personnalisées", "Chaque arrêt du dégradé lit une variable --magic-rainbow-color. Un dégradé ne peut pas être animé, alors ce sont les variables qui le sont."],
+        ["Déclarer le type de chaque variable", "CSS.registerProperty déclare chaque variable avec la syntaxe '<color>', inherits à false et une valeur initiale : le navigateur sait comment l'interpoler."],
+        ["Animer les propriétés personnalisées", "Chaque variable de couleur a une transition de 1000ms linéaire. Le dégradé se repeint pendant que les variables évoluent, sans boucle d'animation JavaScript."],
+        ["Faire avancer la palette avec un hook", "useRainbow tire trois couleurs d'un compteur d'intervalle par arithmétique modulo ; useId donne à chaque instance des noms de propriétés uniques dans le registre global."]
+      ],
+      "notes": "Sans CSS.registerProperty, le bouton retombe sur un dégradé fixe ; la réduction des animations le désactive aussi."
+    },
+    "https://www.joshwcomeau.com/animation/keyframe-animations/": {
+      "illustration": "Une balle qui rebondit à la hauteur que chaque boîte fournit par une variable CSS : un seul jeu de keyframes réutilisable pour plusieurs éléments aux paramètres différents.",
+      "steps": [
+        ["Écrire les keyframes du rebond", "Une règle @keyframes nommée déplace translateY de 0 vers une valeur négative. Une courbe cubic-bezier rend la montée et la descente plus physiques qu'un mouvement linéaire."],
+        ["Exposer la hauteur en propriété personnalisée", "Chaque boîte définit --bounce-height sur son propre sélecteur. Les keyframes la lisent : une seule animation fait rebondir chaque élément à sa hauteur."],
+        ["Cacher le signe dans calc", "La keyframe multiplie la hauteur positive par -1 dans calc : on passe un nombre positif et le sens vers le haut reste un détail interne."],
+        ["Déclarer l'animation", "Nom, durée, fonction de timing et nombre d'itérations vont dans le raccourci animation, le délai à part. La déclaration exacte de la démo n'est pas montrée."],
+        ["Garder les états de début et de fin", "Un fill mode tient la première keyframe avant le départ et la dernière après la fin ; l'article explique les deux sens."]
+      ]
+    },
+    "https://www.joshwcomeau.com/css/interactive-guide-to-grid/": {
+      "illustration": "Une grille de 4×4 où un enfant qu'on fait glisser s'aimante aux cases et s'étend sur plusieurs pistes : les lignes de grille et la syntaxe à barre oblique placent les éléments sans toucher au DOM.",
+      "steps": [
+        ["Définir les pistes", "display: grid avec repeat(4, 1fr) pour les colonnes et les lignes. Les lignes de grille sont invisibles en vrai CSS ; l'article simule ses repères pointillés avec des pseudo-éléments."],
+        ["Associer le glisser aux cases", "Appuyer et glisser sur la grille décide des cases que l'enfant doit occuper ; des commandes au clavier existent aussi. Le branchement des événements n'est pas décrit."],
+        ["Placer l'enfant sur les lignes", "grid-column et grid-row prennent des numéros de ligne de début et de fin séparés par une barre oblique, par exemple 1 / 4. Une grille de quatre colonnes a cinq lignes."],
+        ["S'étendre jusqu'à la dernière ligne", "Les numéros négatifs comptent depuis la fin : un début positif et une fin à -1 couvrent toute la grille, quel que soit le nombre de colonnes."],
+        ["Garder l'ordre source et l'ordre visuel", "L'ordre de tabulation suit le DOM, pas le placement dans la grille : l'article recommande que l'ordre source et l'ordre visuel restent les mêmes."]
+      ]
+    },
+    "https://www.joshwcomeau.com/animation/a-friendly-introduction-to-spring-physics/": {
+      "illustration": "Un poids au bout d'un ressort qu'on tire et qui oscille jusqu'au repos, avec des curseurs de masse, de tension et de friction : trois paramètres façonnent la sensation du mouvement.",
+      "steps": [
+        ["Modéliser un poids sur un ressort", "Tirer stocke de l'énergie potentielle ; lâcher laisse le poids osciller et se poser au repos. L'article présente un modèle simplifié du comportement d'un ressort."],
+        ["Exposer masse, tension et friction", "La masse règle l'inertie, la tension (stiffness ailleurs) la vivacité, et la friction (damping ailleurs) retire de l'énergie pour que l'oscillation s'éteigne."],
+        ["Ranger les paramètres dans une config", "Le bac à sable montre un objet comme masse 1,75, tension 200, friction 12, sur le modèle des configs des bibliothèques de ressorts."],
+        ["Faire avancer les images avec un solveur", "Une bibliothèque de ressorts intègre la physique à chaque image en JavaScript et écrit la position sur l'élément. Le code de rendu n'est pas montré."],
+        ["Déclencher au glisser et au clavier", "Glisser puis lâcher lance le mouvement, le tactile aussi, et donner le focus au poids puis appuyer sur Entrée ou Espace le déclenche au clavier."]
+      ],
+      "notes": "L'article explique que les ressorts demandent du JavaScript plutôt que du CSS."
+    },
+    "https://www.joshwcomeau.com/css/color-formats/": {
+      "illustration": "Des variantes de rouge dont la teinte, la saturation et la luminosité sont rangées dans des variables CSS et recombinées avec calc : HSL permet de tirer toute une famille de tokens d'une seule couleur.",
+      "steps": [
+        ["Choisir les canaux HSL", "Exprimer la couleur de base en teinte (degrés), saturation et luminosité (pourcentages). Chaque canal correspond à un réglage qu'une personne peut se représenter."],
+        ["Ranger les canaux dans des variables", "Déclarer --red-hue, --red-sat et --red-lit sur html : chaque couleur dérivée lit une seule source de vérité."],
+        ["Assembler le token de base", "Construire --red avec hsl() et des var() vers les trois canaux ; les tokens dérivés réutilisent la même teinte et la même saturation."],
+        ["Dériver les variantes avec calc", "Retirer 20 % de luminosité pour plus sombre, retirer 30 % de saturation et ajouter 10 % de luminosité pour plus doux, ajouter une opacité après la barre oblique pour translucide."],
+        ["Appliquer les tokens", "Les éléments référencent les variables. Elles sont vivantes : changer un canal en JavaScript met à jour tous les tokens qui en dérivent."]
+      ]
+    }
+  }
+}

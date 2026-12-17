@@ -1,1 +1,172 @@
-{ "group": "", "description": "", "entries": {} }
+{
+  "group": "Red Blob Games (Amit Patel)",
+  "description": "Des tutoriels interactifs sur les algorithmes de jeu, et de rares pages « making of » qui montrent comment les schémas eux-mêmes sont construits.",
+  "entries": {
+    "https://www.redblobgames.com/making-of/line-drawing/": {
+      "illustration": "Une rangée de cases entre deux extrémités déplaçables, trouvées en avançant régulièrement le long du segment et en ramenant chaque point à une case.",
+      "steps": [
+        ["Dessiner la grille en rects SVG", "Des boucles imbriquées ajoutent 25×10 rects, chacun un carré de 22px à fond blanc et contour gris. Les tailles sont d'abord écrites en dur ; on calcule plus tard, quand c'est utile."],
+        ["Interpoler les cases le long du segment", "N est la plus grande des distances en x et en y. Pour i de 0 à N, t = i/N ; interpoler x et y, arrondir les deux, et colorer cette case."],
+        ["Déplacer les extrémités avec d3-drag", "Chaque extrémité est un cercle rouge de 0,75 case de rayon au centre de sa case. Au glisser, la position du pointeur ÷ la taille de case, arrondie vers le bas, choisit la case."],
+        ["Séparer l'algorithme du dessin", "Une fonction pure renvoie les cases ; une fonction de rendu utilise le motif enter/exit/merge de d3 pour ajouter, réutiliser ou retirer les rects après chaque glisser."],
+        ["Ranger les couches dans une classe Diagram", "Un Diagram construit les couches grille, piste, interpolation et poignées ; chaque add() enregistre une fonction de mise à jour que update() exécute."],
+        ["Peaufiner le visuel et les zones de saisie", "La piste devient plus large et translucide ; les poignées associent un petit cercle visible à un plus grand invisible pour attraper ; couleurs HSL et ombres signalent ce qui est interactif."]
+      ]
+    },
+    "https://www.redblobgames.com/making-of/circle-drawing/": {
+      "illustration": "Des cases colorées selon que leur centre est dans un cercle dont on déplace le centre et le rayon.",
+      "steps": [
+        ["Construire une case, puis la répéter", "Un rect SVG écrit à la main, puis le v-for de Vue en affiche un par position de grille, à colonne et ligne × 22."],
+        ["Porter le test de distance", "La distance de chaque case au centre est comparée au rayon ; le choix de couleur passe du template à une classe CSS."],
+        ["Lier des curseurs aux données Vue", "Centre et rayon vivent dans les données Vue ; des curseurs les lient dans les deux sens, et le schéma se met à jour depuis n'importe quel réglage."],
+        ["Glisser avec les événements de pointeur", "Les coordonnées du pointeur passent en espace SVG puis en grille, arrondies et bornées ; la capture du pointeur garde le glisser actif hors de la poignée."],
+        ["Faire un composant de poignée réutilisable", "Position, couleur et taille deviennent des props ; la poignée émet un événement update, et un getter/setter calculé convertit grille ↔ schéma."],
+        ["Ajouter une flèche de rayon mesurée", "Une ligne avec des pointes de flèche en markers SVG montre le rayon avec un libellé ; le texte de la légende est généré d'après le rayon courant."]
+      ],
+      "notes": "Environ 130 lignes de JS avec poignées déplaçables, contre environ 55 avec seulement des curseurs."
+    },
+    "https://www.redblobgames.com/making-of/diagram-structure/": {
+      "illustration": "Le flux en cinq étapes commandes → entrées → algorithme → sorties → visualisation derrière les schémas interactifs, et pourquoi câbler les dépendances à la main devient fragile.",
+      "steps": [
+        ["Découper chaque schéma en cinq étapes", "Les commandes alimentent les entrées, qui alimentent un algorithme, qui produit une sortie, qui devient la visualisation. On ne voit que les commandes et le visuel."],
+        ["Commencer par tout redessiner", "Tout effacer et tout redessiner après chaque changement. Simple, mais certaines pages devenaient trop lentes."],
+        ["Ne relancer que ce qui est touché", "Sur la page des hexagones, le survol ne fait que recolorer, alors que l'orientation redessine les formes ; suivre ces dépendances à la main causait des bugs."],
+        ["Des observateurs pour l'état partagé", "Sur la page A*, les schémas s'abonnent à la carte et sont prévenus ; c'était encore manuel, donc il redessinait tout quand même."],
+        ["Suivre les dépendances automatiquement", "Un système réactif (ObservableHQ, Vue) enregistre ce qui dépend de quoi et ne met à jour que les parties touchées."]
+      ]
+    },
+    "https://www.redblobgames.com/making-of/little-things/": {
+      "illustration": "Une petite poignée visible posée sur un cercle invisible plus grand : le point est facile à attraper tout en restant discret à l'œil.",
+      "steps": [
+        ["Dessiner la poignée visible", "Un petit cercle à la position du point, stylé comme ce que voit le lecteur, mais qui ne reçoit pas les événements."],
+        ["Ajouter un cercle invisible plus grand", "Un cercle transparent plus grand au même endroit est l'élément qu'on déplace ; le déplacer met à jour la position d'où le cercle visible est dessiné."],
+        ["Laisser passer les événements", "Le CSS donne au cercle invisible les événements de pointeur et un curseur grab, et fait ignorer les événements au cercle visible."],
+        ["Gérer curseur et canvas", "Cacher le curseur ou utiliser une croix pendant le glisser ; sur canvas, chercher l'objet le plus proche ou utiliser un diagramme de Voronoï."]
+      ]
+    },
+    "https://www.redblobgames.com/making-of/diagram-design/": {
+      "illustration": "De nombreuses variantes d'un même schéma largeur/hauteur/rayon d'hexagone, pour apprendre à juger un schéma d'après le but qu'il sert.",
+      "steps": [
+        ["Commencer avec tous les rayons", "La première variante trace chaque rayon depuis le centre pour montrer qu'aucun n'est particulier ; les suivantes retirent des rayons pour alléger."],
+        ["Un rayon par libellé", "Un rayon par mesure avec son libellé à côté ; essais avec des lignes orthogonales, des flèches, et des lignes de cote légères plutôt qu'épaisses."],
+        ["Comparer les diamètres", "Les diamètres côte à côte, plus un triangle équilatéral reliant les deux rayons ; un seul diamètre sert l'objectif largeur/hauteur."],
+        ["Juger d'après le but", "Chaque variante est évaluée selon qu'elle soutient les valeurs de largeur, hauteur et espacement dont la page a besoin, pas selon son allure."],
+        ["Prévoir des groupes de rotation", "Passer de pointe en haut à côté en haut fait tourner ensemble des éléments groupés ; six groupes ont été estimés pour le dessin final."]
+      ]
+    },
+    "https://www.redblobgames.com/pathfinding/a-star/making-of.html": {
+      "illustration": "Une carte avec murs et terrains, un départ et une arrivée déplaçables, et des couches empilées qui redessinent la recherche et le chemin.",
+      "steps": [
+        ["Mettre en place graphe et disposition", "Une grille carrée de 40×20 dans un objet de disposition de taille 15 ; le graphe est tout ce que voit la recherche, la disposition fait le lien cases ↔ coordonnées de dessin."],
+        ["Définir les options de recherche", "Case de départ, arrivée modifiable et fonction de coût avec une heuristique de Manhattan ; l'arrivée modifiable permet à un repère déplacé de mettre la recherche à jour."],
+        ["Composer un Diagram de couches", "Un Diagram reçoit un conteneur, le graphe, les options, la disposition et une liste de couches : fond, carte éditable, chemin et deux repères déplaçables."],
+        ["Tout redessiner au moindre changement", "Modifier la carte, déplacer un repère ou un curseur relance la recherche et redessine toutes les couches ; un test par case évite de redessiner celles qui n'ont pas changé."],
+        ["Câbler les données partagées à la main", "Les schémas côte à côte partagent carte et repères par des liens manuels : abstraire n'en valait pas la peine pour une vingtaine de schémas."]
+      ],
+      "notes": "Décrit la conception de 2014, pas la refonte de 2020."
+    },
+    "https://www.redblobgames.com/grids/hexagons/": {
+      "illustration": "Des schémas interactifs de grilles hexagonales pour les coordonnées, les voisins et les distances, tous pilotés par une même bibliothèque d'algorithmes.",
+      "steps": [
+        ["Les algorithmes de base dans une bibliothèque", "lib.js contient les algorithmes hexagonaux de base, générés à partir du guide d'implémentation de l'auteur."],
+        ["Les algorithmes en plus à part", "hex-algorithms.js contient des algorithmes supplémentaires que les schémas appellent."],
+        ["Brancher les schémas avec Vue", "diagrams.js et index.js contiennent le code interactif ; Vue injecte les schémas dans les templates."],
+        ["Prétraiter les templates", "Le template de la page est du XHTML (index.bxml) passé dans un préprocesseur pour produire la page publiée."]
+      ],
+      "notes": "Les détails de construction viennent d'un résumé du pied de page, pas du texte mot pour mot."
+    },
+    "https://www.redblobgames.com/pathfinding/a-star/introduction.html": {
+      "illustration": "Les recherches de Dijkstra, Greedy Best-First et A* côte à côte sur une même carte : comment l'ordre de la frontière change l'exploration et la qualité du chemin.",
+      "steps": [
+        ["Modéliser la carte en graphe", "Des lieux et des connexions, c'est tout ce que voit la recherche ; les murs bloquent, le terrain fixe les coûts. Départ et arrivée se déplacent."],
+        ["Étendre une frontière", "Retirer un lieu, visiter ses voisins, ajouter ceux qu'on n'a pas atteints ; une table came-from permet de remonter le chemin."],
+        ["Ordonner la frontière", "BFS utilise une file ; Dijkstra trie par coût parcouru, Greedy par estimation, A* par coût plus estimation."],
+        ["S'arrêter tôt à l'arrivée", "S'arrêter quand l'arrivée est retirée de la frontière, pas quand elle y est ajoutée : cela fonctionne encore avec des coûts de déplacement."],
+        ["Comparer sur une même carte", "Plusieurs recherches sur la même carte côte à côte montrent les différentes formes de frontière. La construction des panneaux n'est pas décrite."]
+      ]
+    },
+    "https://www.redblobgames.com/articles/visibility/": {
+      "illustration": "Un point de vue déplaçable dont la zone visible se construit en balayant un rayon autour de lui et en gardant le mur le plus proche.",
+      "steps": [
+        ["Rassembler les segments de murs", "Les murs sont des segments qu'on peut ajouter ou retirer ; chacun apporte deux extrémités au balayage."],
+        ["Trier les extrémités par angle", "Calculer l'angle de chaque extrémité autour du point de vue et trier : le balayage visite chacune une seule fois."],
+        ["Balayer et suivre les murs", "Un curseur déplace le rayon ; une liste ouverte contient les murs qu'il traverse, le plus proche dessiné en blanc."],
+        ["Émettre des triangles aux changements", "Quand le mur le plus proche change, fermer le triangle courant en coupant le mur précédent par le rayon ; leur union est la zone visible."],
+        ["Combiner les résultats", "Intersecter avec un cercle ou un cône pour limiter la vue, ou avec un dégradé pour que la lumière décroisse."]
+      ]
+    },
+    "https://www.redblobgames.com/maps/terrain-from-noise/": {
+      "illustration": "Des grilles d'altitude et d'humidité construites avec du bruit en couches, remodelées par un exposant et converties en biomes par seuils.",
+      "steps": [
+        ["Échantillonner le bruit sur une grille normalisée", "Chaque case reçoit x/largeur − 0,5 et y/hauteur − 0,5 ; le bruit dans −1..1 est ramené à 0..1."],
+        ["Additionner des octaves", "Ajouter du bruit à des fréquences doublées avec des amplitudes 1, 0,5, 0,25…, puis diviser par la somme des amplitudes."],
+        ["Élever à une puissance", "Un exposant supérieur à 1 enfonce les valeurs moyennes en vallées tandis que les sommets restent hauts : les plaines s'aplatissent."],
+        ["Ajouter un second champ de bruit", "L'humidité utilise son propre générateur avec une autre graine ; des graines identiques donneraient deux champs identiques et ternes."],
+        ["Choisir le biome par seuils", "Une cascade de if sur altitude et humidité renvoie océan, plage, forêt, neige, toundra…"],
+        ["Exposer des curseurs", "Un curseur d'exposant et six poids d'octaves par champ relancent la boucle à chaque changement ; le dessin case par case n'est pas montré."]
+      ]
+    },
+    "https://simblob.blogspot.com/2018/02/how-i-implement-my-interactive-diagrams.html": {
+      "illustration": "Deux schémas A* côte à côte qui partagent un éditeur de carte et un curseur : comment des entrées partagées et des observateurs relient les schémas.",
+      "steps": [
+        ["Un éditeur de carte comme entrée partagée", "Peindre le terrain (mur, forêt, désert) définit le graphe utilisé par les deux schémas."],
+        ["Curseur et minuterie comme état partagé", "Un curseur règle l'étape et une minuterie lecture/pause la fait avancer ; les deux schémas la lisent."],
+        ["Une recherche par schéma", "Chaque schéma lance sa propre recherche sur les mêmes entrées et dessine les courbes de niveau du résultat."],
+        ["Des observateurs pour les changements de carte", "Les schémas s'abonnent à la carte et sont prévenus, ce qui remplace un câblage manuel fragile."],
+        ["Tout redessiner", "En pratique, les fonctionnalités s'accumulant, tout se redessine au moindre changement."]
+      ],
+      "notes": "Lu à travers un résumé du billet."
+    },
+    "https://simblob.blogspot.com/2018/03/how-i-implement-my-interactive-diagrams.html": {
+      "illustration": "Un flux de gauche à droite commandes, entrées, algorithme, sorties et visualisation : séparer le calcul du dessin garde les schémas faciles à mettre à jour.",
+      "steps": [
+        ["Séparer les étapes", "Commandes, entrées, algorithme, sorties, visualisation, dessinés en flux avec des flèches entre les étapes."],
+        ["Garder les algorithmes purs", "Les algorithmes lisent leurs entrées et produisent des sorties sans toucher aux commandes ni au dessin : réutilisables et testables."],
+        ["Choisir ce qui se relance", "Tout relancer, relancer à la main par commande, déclarer les dépendances, ou laisser un système les suivre."],
+        ["Laisser le système comparer la sortie", "Décrire la visualisation complète et laisser un système à DOM virtuel trouver ce qui a changé, au lieu de jointures de données manuelles."],
+        ["Suivi automatique dans les notebooks", "ObservableHQ suit les dépendances entre cellules : une commande modifiée ne relance que ce qui en dépend."]
+      ]
+    },
+    "https://www.redblobgames.com/grids/line-drawing/": {
+      "illustration": "Une grille où des extrémités déplaçables définissent une droite et où des points échantillonnés sont arrondis aux cases : N = distance diagonale donne une ligne sans trous.",
+      "steps": [
+        ["Deux extrémités déplaçables", "p0 et p1 sont sur la grille ; déplacer l'une ou l'autre met à jour les cases marquées par la ligne."],
+        ["Calculer N", "N est le plus grand de |dx| et |dy| : le nombre de pas en diagonale entre les extrémités."],
+        ["Interpoler N+1 points", "Pour un pas de 0 à N, t = pas/N ; interpoler x et y. N = 0 est protégé pour que t reste à 0."],
+        ["Arrondir aux cases", "Arrondir chaque point à la case la plus proche ; trop peu d'échantillons laissent des trous, trop en dessinent en double."],
+        ["Laisser le lecteur faire varier N", "Changer N et voir apparaître des trous montre pourquoi la distance diagonale est le bon nombre."]
+      ]
+    },
+    "https://www.redblobgames.com/grids/circle-drawing/": {
+      "illustration": "Le contour d'un cercle sur une grille dessiné avec huit cases symétriques par pas : le calcul d'un seul octant couvre tout le cercle.",
+      "steps": [
+        ["Boucler sur un octant", "r va de 0 à rayon·√0,5, le petit côté, ce qui couvre un huitième du cercle."],
+        ["Calculer le grand côté", "d = floor(√(rayon² − r²)), l'autre côté du triangle dont l'hypoténuse est le rayon."],
+        ["Tracer huit cases symétriques", "Dessiner (±d, ±r) et (±r, ±d) autour du centre, en réutilisant une seule paire pour les huit reflets."],
+        ["Gérer les doublons", "Des cases se répètent à r = 0 et r = d ; ne dédoublonner que si l'application en a besoin."],
+        ["Utiliser un rayon en N,5", "Des rayons demi-entiers comme 2,5 paraissent plus ronds que des rayons entiers."]
+      ]
+    },
+    "https://www.redblobgames.com/x/2223-betterexplained-trigonometry/": {
+      "illustration": "Trois triangles rectangles semblables colorés chacun différemment ; survoler une identité met en évidence son triangle et ses côtés.",
+      "steps": [
+        ["Partir d'un schéma fixe", "Une version avec curseur d'angle a pris environ 2 h 30 et n'en valait pas la peine ; le schéma fixe à trois triangles sert de base."],
+        ["Colorer les triangles, pas les axes", "Chacun des trois triangles a sa couleur, ce qui le relie à une équation de la liste."],
+        ["Annoter les éléments avec des classes", "Chaque élément SVG reçoit des noms de classe pour qu'un seul état de survol cible le triangle et les côtés correspondants."],
+        ["Lister les identités à côté", "cos² + sin² = 1, sin/cos = tan… chaque entrée de la liste est une cible de survol."],
+        ["Basculer la visibilité en CSS", "Le survol ou le toucher montre ou cache les éléments SVG dont les classes correspondent à l'équation, sans redessiner."]
+      ],
+      "notes": "Schéma original crédité à BetterExplained."
+    },
+    "https://www.redblobgames.com/articles/curved-paths/": {
+      "illustration": "Un schéma de biarc où le point de jonction doit se trouver sur un cercle coloré : les jonctions lisses forment un cercle, et la couleur encode la longueur du chemin.",
+      "steps": [
+        ["Extrémités et tangentes", "Un biarc part de deux extrémités et de leurs tangentes ; dans un jeu, la tangente d'une route existante est imposée."],
+        ["Trouver le cercle des jonctions", "Les points où les tangentes des deux arcs coïncident sont tous sur un cercle : le point de contrôle doit s'y trouver."],
+        ["Construire les deux arcs", "À partir d'un point de contrôle sur le cercle, construire un arc par extrémité qui respecte sa tangente. Le code n'est pas montré."],
+        ["Contraindre le point de contrôle", "Hors du cercle, la jonction n'est pas lisse : une interface pour joueurs devrait verrouiller le point sur le cercle."],
+        ["Colorer selon la longueur", "Chaque point du cercle est coloré selon la longueur du biarc obtenu, car plus court est généralement mieux."]
+      ]
+    }
+  }
+}

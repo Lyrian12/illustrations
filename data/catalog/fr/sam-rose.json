@@ -1,1 +1,111 @@
-{ "group": "", "description": "", "entries": {} }
+{
+  "group": "Sam Rose",
+  "description": "Des essais visuels sur des notions d'informatique, construits autour de simulations en direct, de bacs à sable et d'interactions guidées par des objectifs.",
+  "entries": {
+    "https://samwho.dev/load-balancing/": {
+      "illustration": "Une simulation en direct où des requêtes passent d'un répartiteur à des serveurs de puissances différentes, comparant round robin, variantes pondérées, moins de connexions et PEWMA selon les pertes et la latence.",
+      "steps": [
+        ["Modéliser serveurs et requêtes", "Chaque serveur a une puissance montrée en nuance de gris et un temps de traitement par requête. Les requêtes arrivent à un rythme donné avec un coût variable ; une file pleine rejette les nouvelles."],
+        ["Faire tourner une boucle par pas de temps", "Lecture, réinitialisation, mélange et un curseur de vitesse font avancer la simulation ; le mélange retire au hasard la puissance des serveurs en cours de route. Le fonctionnement des tics n'est pas montré."],
+        ["Choisir un serveur selon l'algorithme", "Round robin tourne ; les variantes pondérées utilisent la puissance ou la latence récente ; moins de connexions prend le serveur le moins chargé ; PEWMA prend le plus petit EWMA × (file + 1)."],
+        ["Suivre la latence en EWMA", "La latence de chaque serveur est une moyenne mobile à pondération exponentielle : les mesures récentes comptent davantage."],
+        ["Rendre avec Lit et SVG", "La version actuelle dessine simulations et graphiques en SVG dans un composant Lit ; la première version utilisait PixiJS."],
+        ["Comparer à entrées identiques", "Chaque algorithme a tourné 60 secondes sur les mêmes entrées, mesuré chaque seconde, et le tout est montré en barres de médiane, 95e et 99e centiles, et en histogrammes."]
+      ]
+    },
+    "https://samwho.dev/hashing/": {
+      "illustration": "Une grille de 16 cases qui projette 10 000 sorties de hachage par modulo, opposant la sortie uniforme de murmur3 aux rayures d'un hachage naïf par somme de caractères.",
+      "steps": [
+        ["Définir un hachage faible et un fort", "Un hachage naïf par somme de caractères réduit par modulo est le cas faible ; murmur3, tiré d'une source JavaScript liée, est le cas fort."],
+        ["Générer les jeux de test", "10 000 chaînes aléatoires, les nombres de 1 à 10 000 en chaînes, et les 10 000 mots anglais les plus fréquents d'une liste publique."],
+        ["Projeter les sorties sur une grille", "Chaque hachage modulo 16 choisit une case qui s'éclaircit à chaque passage ; un curseur rejoue le placement pour que le motif de remplissage soit visible."],
+        ["Mesurer l'effet avalanche", "Inverser un bit de l'entrée et compter les bits de sortie qui changent ; un bon hachage en change environ la moitié. Les résultats sont des histogrammes du pourcentage inversé."],
+        ["Construire une table de hachage à compartiments", "Les clés vont dans l'un de trois compartiments selon le hachage modulo leur nombre, puis un parcours linéaire trouve l'entrée ; des compartiments inégaux révèlent une mauvaise répartition."],
+        ["Mesurer les collisions", "Le hachage naïf entrait en collision plus de 89 % du temps sur certains jeux ; murmur3 aucune fois. On voit ensuite qu'une graine rend les sorties aléatoires."]
+      ]
+    },
+    "https://samwho.dev/bloom-filters/": {
+      "illustration": "Un tableau de 32 bits en cercles où chaque valeur ajoutée allume trois bits choisis par sha1, sha256 et sha512 modulo 32 : pourquoi le test d'appartenance donne des faux positifs mais jamais de faux négatifs.",
+      "steps": [
+        ["Disposer un tableau de 32 bits", "32 cercles, un par bit, tous à 0 au départ. Chaque démo du billet utilise cette taille fixe."],
+        ["Hacher chaque valeur de trois façons", "Hacher l'entrée avec sha1, sha256 et sha512, chacun modulo 32, pour obtenir trois indices ; des anneaux montrent à l'avance quels bits seraient allumés."],
+        ["Allumer les bits et montrer les recouvrements", "Les bits choisis passent à 1. Des indices répétés ou déjà allumés font qu'on allume moins de trois nouveaux bits, et le widget le montre."],
+        ["Tracer le taux de faux positifs", "Le taux vaut environ x³, x étant la proportion de bits allumés ; un curseur sur le graphique le met à jour."],
+        ["Appliquer les formules de dimensionnement", "Le nombre de bits optimal vaut −n·ln(p)/(ln 2)², et le nombre de hachages (m/n)·ln 2, arrondi au-dessus."],
+        ["Ajouter une variante à compteurs", "Des compteurs de 4 ou 8 bits remplacent les bits pour permettre de décrémenter ; des boutons ajouter/retirer montrent que retirer un bit partagé peut effacer d'autres éléments."]
+      ]
+    },
+    "https://samwho.dev/memory-allocation/": {
+      "illustration": "Une grille où chaque case est un octet, avec des événements malloc et free parcourus sur une frise : comment apparaissent listes libres, fusion et fragmentation.",
+      "steps": [
+        ["Dessiner la mémoire en cases d'octets", "Une grille de 32 octets où les octets alloués sont plus foncés et les libres plus clairs ; plus loin, chaque octet reçoit une adresse hexadécimale."],
+        ["Modéliser allocations et liste libre", "Une liste d'allocations et une liste libre d'entrées adresse/taille ; malloc parcourt la liste libre pour trouver un bloc assez grand et réduit cette entrée."],
+        ["Rejouer les événements sur une frise", "Des appels malloc/free scénarisés s'enchaînent ; un curseur avance et recule, et la réinitialisation ramène au début."],
+        ["Animer l'état avec GSAP", "L'auteur dit que c'était son premier projet GSAP et qu'il s'est emmêlé. Chaque changement d'état est probablement une interpolation sur l'aspect des cases."],
+        ["Fusionner et stocker la comptabilité", "free fusionne les blocs libres adjacents. La variante en ligne stocke la taille, un drapeau libre, les données et une copie de la taille à la fin pour retrouver le bloc précédent."]
+      ]
+    },
+    "https://samwho.dev/big-o/": {
+      "illustration": "Des boutons qui chronomètrent sum(1e9) à sum(5e9) en barres, plus un tri à bulles pas à pas : une croissance linéaire, et pourquoi la notation O ignore les facteurs constants.",
+      "steps": [
+        ["Écrire une somme en boucle", "Une boucle linéaire qui additionne de 1 à n, appelée avec 1e9 pour que cela prenne un temps sensible."],
+        ["Chronométrer à l'horloge", "Des horodatages autour de chaque appel donnent la durée ; les mesures varient de quelques dizaines de ms, ce que la page juge normal."],
+        ["Proportionner les barres à l'entrée", "Chaque bouton ajoute un milliard à n ; des barres qui grandissent proportionnellement à n, c'est ainsi qu'on lit O(n)."],
+        ["Comparer avec la formule close", "n(n+1)/2 prend à peu près le même temps à 1e9 et à 100e9, ce qui illustre le temps constant."],
+        ["Parcourir le tri à bulles", "Avancer ou reculer d'une ligne, lire une ligne par seconde, recommencer ; des traits gris suivent chaque échange dans le tableau."]
+      ]
+    },
+    "https://samwho.dev/reservoir-sampling/": {
+      "illustration": "Un flux de logs en pics avec un seuil à 5 logs par seconde et un réservoir de cinq places : garder un échantillon aléatoire équitable avec une mémoire bornée quand on ne connaît pas la longueur du flux.",
+      "steps": [
+        ["Générer un flux de logs en pics", "Simuler un débit de logs par seconde avec des pics périodiques ; tracer une ligne de seuil à 5/s et un curseur de vitesse de simulation."],
+        ["Opposer les échantillonnages naïfs", "Un échantillonnage fixe à 10 % jette trop quand c'est calme ; envoyer les cinq premiers logs de chaque seconde n'est pas équitable."],
+        ["Garder k éléments dans un tableau", "Garder k = 5 places. Pour le n-ième élément, tirer un entier dans [0, n) ; ne remplacer cette place que s'il est inférieur à k."],
+        ["Vider chaque lot toutes les secondes", "Chaque seconde, le réservoir est envoyé et vidé : la sortie arrive en paquets à intervalle régulier."],
+        ["Tracer envoyés contre total", "Une ligne noire suit les logs envoyés, une grise le total ; les envoyés ne dépassent jamais le seuil et suivent le total quand c'est calme."],
+        ["Montrer la chance de chaque carte", "Une démo de cartes plus haut trace la chance de chaque carte d'être gardée : remplacer avec une probabilité 1/n rend toutes les cartes également probables."]
+      ],
+      "notes": "La page ne nomme pas de framework ; le SVG est déduit."
+    },
+    "https://encore.dev/blog/queueing": {
+      "illustration": "Une simulation de file de requêtes à cliquer, comparant files FIFO, LIFO, à priorité et à priorité avec RED : les compromis entre attente, pertes et délais dépassés.",
+      "steps": [
+        ["Modéliser un serveur occupé", "Une requête à la fois, montrée par une horloge qui se vide ; tout ce qui arrive pendant ce temps est perdu."],
+        ["Ajouter une file FIFO bornée", "Une file de 3 places (puis 5) sert dans l'ordre d'arrivée ; les requêtes qui attendent plus de 5 secondes deviennent creuses et comptent comme expirées."],
+        ["Passer à LIFO et aux priorités", "LIFO sert la plus récente d'abord ; les requêtes prioritaires passent devant mais sont quand même perdues si la file est pleine."],
+        ["Appliquer un RED pondéré", "Les requêtes peu prioritaires sont rejetées avec une probabilité égale au remplissage de la file ; les prioritaires seulement quand elle est pleine."],
+        ["Débloquer les données par objectifs", "Des listes d'objectifs (par exemple ajouter 15 requêtes par file) récoltent des données ; des barres comparent ensuite centiles d'attente, pertes et expirations."]
+      ]
+    },
+    "https://samwho.dev/turing-machines/": {
+      "illustration": "Une machine de Turing animée qui exécute des programmes écrits en texte sur un ruban avec une tête et une table d'états : des règles simples suffisent pour additionner et simuler des registres.",
+      "steps": [
+        ["Modéliser ruban, tête, état, programme", "Quatre éléments : un ruban de symboles, une tête, un programme et un état courant ; le ruban est dessiné en cases avec une tête qui se déplace."],
+        ["Analyser le programme texte", "Chaque ligne lit un état et un symbole, puis des actions comme écrire, se déplacer ou sauter. Peggy dans la liste des outils suggère un analyseur par grammaire."],
+        ["Faire tourner une boucle lecture-exécution", "Trouver la ligne qui correspond à l'état et au symbole, exécuter ses actions, entrer dans l'état suivant. Pas, retour, lecture et recommencer pilotent la boucle."],
+        ["Animer ruban et tête", "Two.js dessine les cases et Tween.js adoucit probablement les déplacements de la tête et les changements de valeurs entre instructions."],
+        ["Éditer des programmes dans le navigateur", "Un éditeur lié (probablement Monaco) permet d'écrire des programmes qui tournent sur la même visualisation."]
+      ]
+    },
+    "https://ngrok.com/blog/prompt-caching": {
+      "illustration": "Une grille d'attention triangulaire remplie une ligne par token généré : les lignes précédentes ne changent jamais, c'est pourquoi K et V mis en cache évitent un nouveau calcul.",
+      "steps": [
+        ["Calculer les scores d'attention", "Projeter les embeddings en Q et K avec des matrices apprises ; Q × Kᵀ donne une matrice carrée de scores, une ligne par token."],
+        ["Masquer et appliquer softmax", "Les cases du futur passent à −∞ avant softmax et tombent donc à zéro ; chaque ligne somme alors à un."],
+        ["Animer une ligne par token", "Chaque pas ajoute la ligne du nouveau token ; les lignes précédentes gardent exactement leurs valeurs, et c'est tout le propos."],
+        ["Ne mettre en cache que les nouveaux K et V", "Seul le dernier token est encodé, ce qui donne une nouvelle ligne de Q, K et V ; les lignes K/V en cache sont réutilisées et Q n'est jamais mis en cache."],
+        ["Montrer le panneau du cache", "Un panneau montre les K et V stockés pour chaque prompt ; les fournisseurs les gardent environ 5 à 10 minutes."]
+      ]
+    },
+    "https://writethatblog.substack.com/p/sam-rose-on-technical-blogging": {
+      "illustration": "Pas une illustration, mais un entretien sur sa façon de construire des visuels interactifs : choix de rendu, interactions par objectifs, accents SVG et outils.",
+      "steps": [
+        ["Partir d'un angle personnel", "Il associe des sujets qu'il connaît à des visuels, de l'interactivité et des couleurs vives ; son style s'inspire du travail de Ciechanowski."],
+        ["Passer de PixiJS à Lit et SVG", "La première version de load balancing utilisait PixiJS ; l'actuelle est un composant Lit qui dessine en SVG."],
+        ["Essayer GSAP pour la mémoire", "Memory Allocation était sa première utilisation de GSAP ; il dit que le résultat est devenu emmêlé."],
+        ["Construire une interaction par objectifs", "Le billet sur les files utilise un système d'objectifs (inspiré par Julian Harris) et un tas de requêtes perdues (inspiré par Colin Howe)."],
+        ["Accentuer le texte avec des symboles SVG", "De petits symboles SVG à côté de mots colorés, une idée tirée d'un cours d'animation SVG suivi pendant l'écriture."]
+      ]
+    }
+  }
+}
