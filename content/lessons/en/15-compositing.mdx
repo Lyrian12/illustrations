@@ -122,8 +122,13 @@ const token = (el, name) => getComputedStyle(el).getPropertyValue(name).trim();
 ctx.fillStyle = token(canvas, "--blue");
 
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+new MutationObserver(redraw).observe(document.documentElement, { attributeFilter: ["data-theme"] });
 window.addEventListener("resize", redraw);   // also catches zoom, which changes devicePixelRatio
 ```
+
+Two things can change the theme: the system setting (`prefers-color-scheme`) and the reader's choice in
+the switch at the top of the page, stored in `<html data-theme>`. A `MutationObserver` on that attribute
+triggers the redraw.
 
 Finally, the canvas gets `role="img"` and an `aria-label`. Unlike SVG it has no shapes for assistive
 technology to find, so the label is the only description it has.
