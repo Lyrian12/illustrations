@@ -273,3 +273,14 @@
 
 /* dragging across a figure should never select its labels */
 .svg, .walletSvg { -webkit-user-select: none; user-select: none; }
+
+/* a value that just changed: re-keyed in React so this replays */
+@media (prefers-reduced-motion: no-preference) {
+  .popIn { animation: pop-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1); transform-box: fill-box; transform-origin: 50% 50%; }
+}
+@keyframes pop-in { from { transform: scale(0.4); opacity: 0; } }
+
+/* agents (lesson 14): hollow = unhappy */
+.unhappy { fill: var(--figure-surface); stroke: currentColor; stroke-width: 1.2px; }
+path.unhappy { color: var(--ink); }
+rect.unhappy { color: var(--blue); }

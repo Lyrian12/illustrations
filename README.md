@@ -25,8 +25,14 @@ bun run dev        # http://localhost:3000
 | 10 | Line on a Grid — dragging in SVG, hit areas, keyboard (after Amit Patel) | `app/lessons/10-line-on-a-grid/page.mdx` |
 | 11 | Gears — polar coordinates, meshing, rotation in ratio (after Bartosz Ciechanowski) | `app/lessons/11-gears/page.mdx` |
 | 12 | Shuffle Bias — matrices, seeded randomness, diverging colour (after Mike Bostock) | `app/lessons/12-shuffle-bias/page.mdx` |
+| 13 | Reservoir Sampling — step-through simulation, 10,000-run histogram (after Sam Rose) | `app/lessons/13-reservoir-sampling/page.mdx` |
+| 14 | Segregation — agent-based simulation, metric over time (after Vi Hart & Nicky Case) | `app/lessons/14-segregation/page.mdx` |
+| 15 | Compositing — canvas, devicePixelRatio, offscreen canvases (after Bartosz Ciechanowski) | `app/lessons/15-compositing/page.mdx` |
+| 16 | Image Kernels — convolution, linked hover views (after Victor Powell) | `app/lessons/16-image-kernels/page.mdx` |
+| 17 | Epicycles — requestAnimationFrame, computed traces, pause off-screen (after Ciechanowski & Jack Schaedler) | `app/lessons/17-epicycles/page.mdx` |
+| 18 | 2D Visibility — ray casting, polygons from sorted angles, moving gradients (after Amit Patel) | `app/lessons/18-visibility/page.mdx` |
 
-Lessons 7–12 build each figure from an empty viewBox to the finished illustration, one `step`
+Lessons 7–18 build each figure from an empty viewBox to the finished illustration, one `step`
 at a time. Each figure is our own drawing of the technique, credited to the work that inspired it.
 
 ## Catalog: how 112 illustrations were built

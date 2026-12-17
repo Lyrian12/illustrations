@@ -12,6 +12,12 @@ export const LESSONS = [
   { slug: "10-line-on-a-grid", title: "Line on a Grid, step by step", blurb: "Draggable handles, screen-to-SVG coordinates, rasterising. After Amit Patel." },
   { slug: "11-gears", title: "Gears, step by step", blurb: "Teeth from polar coordinates, meshing, rotation in ratio. After Bartosz Ciechanowski." },
   { slug: "12-shuffle-bias", title: "Shuffle Bias, step by step", blurb: "A matrix, 20,000 shuffles and a diverging colour scale. After Mike Bostock." },
+  { slug: "13-reservoir-sampling", title: "Reservoir Sampling, step by step", blurb: "A step-through simulation and a 10,000-run histogram. After Sam Rose." },
+  { slug: "14-segregation", title: "Segregation, step by step", blurb: "Agents, one rule, and a metric over time. After Vi Hart & Nicky Case." },
+  { slug: "15-compositing", title: "Compositing, step by step", blurb: "The first canvas figure: device pixels, offscreen canvases, hit-testing. After Bartosz Ciechanowski." },
+  { slug: "16-image-kernels", title: "Image Kernels, step by step", blurb: "Convolution as a weighted sum, with linked hover views. After Victor Powell." },
+  { slug: "17-epicycles", title: "Epicycles, step by step", blurb: "A requestAnimationFrame loop builds a square wave from circles. After Ciechanowski & Jack Schaedler." },
+  { slug: "18-visibility", title: "2D Visibility, step by step", blurb: "Ray casting, intersections and a polygon of light. After Amit Patel." },
 ] as const;
 
 export function neighbours(slug: string) {

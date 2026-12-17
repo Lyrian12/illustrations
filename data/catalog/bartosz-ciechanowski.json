@@ -347,6 +347,10 @@
         {
           "label": "Article",
           "url": "https://ciechanow.ski/sound/"
+        },
+        {
+          "label": "Full step-by-step lesson (this course)",
+          "url": "/lessons/17-epicycles"
         }
       ]
     },
@@ -592,6 +596,10 @@
         {
           "label": "Article",
           "url": "https://ciechanow.ski/alpha-compositing/"
+        },
+        {
+          "label": "Full step-by-step lesson (this course)",
+          "url": "/lessons/15-compositing"
         }
       ]
     }

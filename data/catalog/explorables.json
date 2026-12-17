@@ -57,6 +57,10 @@
           "url": "https://ncase.me/polygons/"
         },
         {
+          "label": "Full step-by-step lesson (this course)",
+          "url": "/lessons/14-segregation"
+        },
+        {
           "label": "Schelling (1971)",
           "url": "http://www.stat.berkeley.edu/~aldous/157/Papers/Schelling_Seg_Models.pdf"
         }
@@ -218,6 +222,10 @@
           "url": "https://jackschaedler.github.io/circles-sines-signals/"
         },
         {
+          "label": "Full step-by-step lesson (this course)",
+          "url": "/lessons/17-epicycles"
+        },
+        {
           "label": "Source code",
           "url": "https://github.com/jackschaedler/circles-sines-signals"
         }
@@ -270,6 +278,10 @@
         {
           "label": "Article",
           "url": "https://setosa.io/ev/image-kernels/"
+        },
+        {
+          "label": "Full step-by-step lesson (this course)",
+          "url": "/lessons/16-image-kernels"
         }
       ]
     },

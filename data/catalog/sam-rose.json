@@ -369,6 +369,10 @@
         {
           "label": "Article",
           "url": "https://samwho.dev/reservoir-sampling/"
+        },
+        {
+          "label": "Full step-by-step lesson (this course)",
+          "url": "/lessons/13-reservoir-sampling"
         }
       ],
       "notes": "Framework isn't named on the page; SVG is inferred."

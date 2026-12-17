@@ -1,0 +1,135 @@
+import { LessonHeader, LessonFooter } from "@/components/lesson/LessonNav";
+import SegregationFigure from "@/components/figures/SegregationFigure";
+
+export const metadata = { title: "Segregation, step by step" };
+
+<LessonHeader slug="14-segregation" />
+
+# Segregation, step by step
+
+**The idea to show:** if everyone is happy as long as at least a third of their neighbours are like
+them (a mild preference), a mixed neighbourhood still ends up strongly segregated. Nobody wants that
+outcome; it **emerges** from the rule. You can't draw emergence. You have to run it.
+
+**Inspired by** Vi Hart and Nicky Case's [Parable of the Polygons](https://ncase.me/polygons/)
+([catalog](/catalog/vi-parable-of-the-polygons)), itself built on Thomas Schelling's 1971 model. Our
+figure is a compact version of that idea. The new technique is an **agent-based simulation**: many small
+actors, one rule, and a chart that measures what happens. Code: `components/figures/SegregationFigure.tsx`.
+
+## Step 1: Two kinds of agents
+
+A 20 × 12 board of 13-unit cells: 45% triangles, 45% squares, 10% empty.
+
+```ts
+const cells = [...Array(108).fill(TRI), ...Array(108).fill(SQR), ...Array(24).fill(EMPTY)];
+shuffle(cells, mulberry32(seed));   // seeded Fisher–Yates (lesson 12): same board every visit
+```
+
+- **The board is a flat array** of 240 numbers (0 empty, 1 triangle, 2 square). Index `i` is cell
+  `(i % 20, ⌊i / 20⌋)`, the same row-major trick as the hash buckets.
+- **Kind is shown by shape, not only colour.** Triangles are ink and squares are blue, but someone who can't
+  tell the colours apart can still tell a triangle from a square.
+- **The empty cells matter**: without them nobody could move. 10% is enough room to move without diluting the neighbourhoods.
+
+<SegregationFigure step={1} />
+
+## Step 2: Eight neighbours
+
+An agent's neighbourhood is the 3 × 3 block around it, minus itself: up to 8 cells, fewer at the edges.
+We precompute every cell's neighbour list once:
+
+```ts
+for (let dy = -1; dy <= 1; dy++)
+  for (let dx = -1; dx <= 1; dx++)
+    if ((dx || dy) && inside(x + dx, y + dy)) out.push((y + dy) * W + (x + dx));
+```
+
+Then "how alike" only counts **occupied** neighbours. An empty cell isn't a vote:
+
+```ts
+frac = occupied ? same / occupied : 1;   // nobody around → nothing to be unhappy about
+```
+
+The highlighted square has 6 occupied neighbours, 3 of them squares: **50% alike**. Two rings (the
+block and the agent) show exactly which cells the number is about.
+
+<SegregationFigure step={2} />
+
+## Step 3: The rule
+
+An agent is **unhappy if fewer than ⅓ of its neighbours are alike**. Unhappy agents are drawn
+**hollow**: same shape and colour, no fill.
+
+```css
+.unhappy { fill: var(--figure-surface); stroke: currentColor; stroke-width: 1.2px; }
+path.unhappy { color: var(--ink); }   /* triangles */
+rect.unhappy { color: var(--blue); }  /* squares   */
+```
+
+Filled versus hollow reads instantly and keeps the kind visible. On this starting board **48** of 216
+agents are unhappy. The caption states the rule in words, so the figure can be understood without the text around it.
+
+<SegregationFigure step={3} />
+
+## Step 4: Unhappy agents move
+
+One **round**: every unhappy agent, in random order, moves to a random empty cell.
+
+```ts
+function tick(cells, threshold, rand) {
+  const next = cells.slice();                                  // never mutate React state
+  const unhappy = shuffle(indicesOf(next, isUnhappy), rand);   // random order: no agent goes first by position
+  const empties = indicesOf(next, isEmpty);
+  for (const i of unhappy) {
+    const k = randInt(rand, empties.length);
+    const j = empties[k];
+    next[j] = next[i]; next[i] = EMPTY;
+    empties[k] = i;                                            // the cell just left is now free
+  }
+  return next;
+}
+```
+
+- **Updating `empties` in place** (`empties[k] = i`) keeps the list correct without rebuilding it.
+- **Play** schedules the next round 350 ms after each render, and **stops by itself when nobody is
+  unhappy**. A simulation that settles should look settled, not keep ticking.
+- One React detail: `tick` uses the random generator, which is a side effect, so it runs in the event
+  handler, **not inside a `setState` updater**. Updaters must be pure; React runs them twice in development.
+
+<SegregationFigure step={4} />
+
+## Step 5: Measure it
+
+The board shows *what* happens; a number shows *how much*. The metric is the average "alike" fraction
+over all agents, recorded after every round and drawn as a line:
+
+```tsx
+<path d={history.map((v, k) => `${k ? "L" : "M"}${chartX(k)} ${chartY(v)}`).join("")} />
+```
+
+- **`M` for the first point, `L` for the rest**: a polyline from an array in one expression.
+- **Guide lines at 25 / 50 / 75%**, labelled on the right, give the line something to be read against.
+- An **accent dot** marks the latest value.
+
+With this board the line climbs from **46%** to **75%** in five rounds, then stops. Each agent only
+asked for 33%, yet neighbourhoods end up three-quarters alike.
+
+<SegregationFigure step={5} />
+
+## Step 6: A threshold slider
+
+Hand the reader the rule's one parameter. At 50% the board settles near **87%** alike; very high
+thresholds never settle, because agents keep moving and never find a place they're happy with. That's
+the "sandbox" Nicky Case ends every explorable with: once you understand the mechanism, you explore
+it yourself.
+
+<SegregationFigure />
+
+## What you learned
+
+1. **Agents in a flat array** with precomputed neighbour lists: simple and fast.
+2. **Encode kind by shape and state by fill**, so colour is never the only signal.
+3. **Simulations step in pure functions**; side effects (randomness) belong in handlers, not updaters.
+4. **Pair the picture with a metric** over time, and **stop when settled**.
+
+<LessonFooter slug="14-segregation" />

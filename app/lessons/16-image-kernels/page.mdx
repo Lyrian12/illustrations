@@ -1,0 +1,125 @@
+import { LessonHeader, LessonFooter } from "@/components/lesson/LessonNav";
+import KernelFigure from "@/components/figures/KernelFigure";
+
+export const metadata = { title: "Image Kernels, step by step" };
+
+<LessonHeader slug="16-image-kernels" />
+
+# Image Kernels, step by step
+
+**The idea to show:** blur, sharpen and edge detection are the same operation with different numbers.
+Each output pixel is a **weighted sum** of the nine input pixels around it, and the 3 × 3 grid of
+weights is the *kernel*. The figure has to make that sum visible for any pixel you point at.
+
+**Inspired by** Victor Powell's [Image Kernels explained visually](https://setosa.io/ev/image-kernels/)
+([catalog](/catalog/victor-image-kernels-explained-visually)). Ours is a small, self-contained version.
+The new technique is **linked views**: pointing at one view highlights the matching parts of another.
+Code: `components/figures/KernelFigure.tsx`.
+
+## Step 1: An image is a grid of numbers
+
+A 16 × 16 grayscale image is 256 numbers from 0 (black) to 255 (white). We generate one in code, so
+the lesson needs no image file and every value is known:
+
+```ts
+const IMAGE = rows(16, (y) => cols(16, (x) => {
+  if (Math.hypot(x - 5.5, y - 7) < 4.2) return 230;          // a bright disc
+  if (x >= 11 && x <= 12 && y >= 2 && y <= 13) return 150;    // a mid-grey bar
+  return 30 + x * 5 + y * 3;                                  // a soft gradient behind
+}));
+```
+
+Each pixel is a 9-unit `<rect>` filled with `rgb(v v v)`. These colours are **data**, not theme
+colours, so they stay the same in light and dark mode. An image that changed with the theme would be
+a different image.
+
+The three parts give the kernels something to work on: **hard edges** (the disc and bar) and **smooth
+regions** (the gradient).
+
+<KernelFigure step={1} />
+
+## Step 2: A kernel
+
+The kernel is nine weights in a 3 × 3 grid, drawn as small cells with their numbers. **Sharpen**:
+
+```
+ 0  −1   0
+−1   5  −1
+ 0  −1   0
+```
+
+It sits between input and output, with `∗` (convolution) on its left and `=` on its right, so the
+layout reads as an equation: *input ∗ kernel = output*.
+
+<KernelFigure step={2} />
+
+## Step 3: One output pixel
+
+Place the kernel over a pixel and its eight neighbours, multiply each pair, and add everything up:
+
+```ts
+for (let j = 0; j < 3; j++)
+  for (let i = 0; i < 3; i++)
+    sum += px(x + i - 1, y + j - 1) * kernel[j * 3 + i];
+```
+
+For pixel **(5, 3)**, on the top edge of the disc:
+
+> 56×0 + 61×−1 + 66×0 + 59×−1 + **230×5** + 230×−1 + 230×0 + 230×−1 + 230×0 = **570** → clamped to 255
+
+- **The ring on the input** marks the 3 × 3 block being read; **the ring on the output** marks the pixel
+  being written. Same accent colour, so the eye connects them.
+- **Clamping.** 570 isn't a valid grey, so it becomes 255. Its dark neighbour (4, 3) works out to −275 and
+  becomes 0. A brighter-than-bright pixel beside a darker-than-dark one is exactly what *sharpening*
+  looks like: extra contrast at edges.
+- **Edges of the image.** Pixels outside the image don't exist, so `px()` clamps coordinates to the
+  nearest edge pixel ("extend"). Setosa's original paints them black instead. Either is fine, but
+  you have to choose one and say which.
+- The sum is printed **in HTML under the figure**, not in the SVG: nine terms are too long for one line
+  of SVG text, and HTML wraps.
+
+<KernelFigure step={3} />
+
+## Step 4: The whole image
+
+Do that for all 256 pixels and draw the output grid. With sharpen, the disc gets a bright rim and a
+dark halo, the bar's sides harden, and the smooth gradient is **unchanged**: in flat areas the
+weights sum to 5 − 4 = 1, so the pixel keeps its own value.
+
+That last point is worth knowing: **a kernel whose weights sum to 1 preserves brightness** (sharpen,
+blur, identity). **A kernel whose weights sum to 0 shows only change** (outline, Sobel), so flat areas go black.
+
+<KernelFigure step={4} />
+
+## Step 5: Hover to see the sum
+
+Now any output pixel can be inspected. Each output `<rect>` gets two handlers that set the focus:
+
+```tsx
+<rect … onPointerEnter={() => setFocus({ x, y })} onPointerDown={() => setFocus({ x, y })} />
+```
+
+- **`onPointerEnter`** for mouse users: hovering is enough.
+- **`onPointerDown`** for touch, where there's no hover: tapping does it.
+
+Both rings and the printed sum follow the focus. That's what *linked views* means: one piece of
+state (`focus`) drives highlights in three places.
+
+<KernelFigure step={5} />
+
+## Step 6: Presets
+
+Six kernels as buttons: sharpen, blur (weights 1-2-1 / 2-4-2 / 1-2-1, divided by 16), outline, emboss,
+top Sobel, identity. The active one has `aria-pressed` and an accent border. Blur's weights are
+fractions, so the cells show them as `2/16` rather than `0.125`: the pattern of the kernel stays readable.
+
+<KernelFigure />
+
+## What you learned
+
+1. **Images are number grids**: draw pixels as rects filled with their data value, not theme colours.
+2. **Convolution = weighted sum of a neighbourhood.** Weights summing to 1 keep brightness; summing to 0 find edges.
+3. **Clamp and handle edges explicitly**, and say which choice you made.
+4. **Linked views**: one focus state, highlighted in every view that shares it; hover and tap both set it.
+
+<LessonFooter slug="16-image-kernels" />

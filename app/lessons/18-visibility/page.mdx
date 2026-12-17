@@ -1,0 +1,145 @@
+import { LessonHeader, LessonFooter } from "@/components/lesson/LessonNav";
+import VisibilityFigure from "@/components/figures/VisibilityFigure";
+
+export const metadata = { title: "2D Visibility, step by step" };
+
+<LessonHeader slug="18-visibility" />
+
+# 2D Visibility, step by step
+
+**The idea to show:** what can a light (or a player, or a guard) see in a room full of walls? The
+answer is one polygon, and you can find it by **looking only at the corners**. Drag the light and the
+polygon reshapes itself.
+
+**Inspired by** Amit Patel's [2D Visibility](https://www.redblobgames.com/articles/visibility/)
+([catalog](/catalog/amit-2d-visibility)), which uses an angular sweep. We use a simpler variant of
+the same idea (cast rays at the corners) in our own figure. The new techniques are **ray–segment
+intersection** and **building a polygon from sorted angles**. Code: `components/figures/VisibilityFigure.tsx`.
+
+## Step 1: Walls are segments
+
+Everything solid is a list of **line segments**, pairs of points. A box is four segments:
+
+```ts
+const box = (x, y, w, h) => {
+  const a = { x, y }, b = { x: x + w, y }, c = { x: x + w, y: y + h }, d = { x, y: y + h };
+  return [[a, b], [b, c], [c, d], [d, a]];
+};
+const WALLS  = [...box(96, 60, 56, 36), ...box(304, 140, 52, 44), ...box(380, 56, 32, 32), lineA, lineB];
+const BORDER = box(24, 24, 432, 192);   // the room itself — rays must stop somewhere
+```
+
+That's 18 segments with **20 distinct corners** (deduplicated with a `Map` keyed by `"x,y"`, since
+neighbouring segments share endpoints). Walls are 2px ink and the room border is a thin leader line:
+the room frames the scene, the walls are the subject.
+
+<VisibilityFigure step={1} />
+
+## Step 2: A light to drag
+
+The light reuses lesson 10's technique, now packaged as a hook (`useSvgDrag`): pointer capture plus
+the inverse screen matrix, wrapped in three handlers you spread onto the element.
+
+```tsx
+const drag = useSvgDrag(svgRef, (p) => setLight(clampToRoom(p)));
+<circle className={s.hit} r={16} {...drag} />                       {/* big, invisible: grab here */}
+<circle className={s.handle} r={6} style={{ pointerEvents: "none" }} />  {/* small, visible */}
+```
+
+Unlike the grid endpoints, the light moves **continuously**, not tile by tile. It's clamped 4 units
+inside the room so a ray never starts exactly on the border.
+
+<VisibilityFigure step={2} />
+
+## Step 3: Look at every corner
+
+Here's the key insight. Between two corners, the nearest wall in any direction doesn't change, so
+the visible area can only change shape **at a corner**. So we only need to look in 20 directions,
+one per corner:
+
+```ts
+const angle = Math.atan2(corner.y - light.y, corner.x - light.x);
+```
+
+`Math.atan2(dy, dx)` gives the direction from the light to a point, from −π to π, correct in every
+quadrant (plain `atan(dy/dx)` loses the sign). Some of these dashed rays pass straight through walls.
+That's what the next step fixes.
+
+<VisibilityFigure step={3} />
+
+## Step 4: Stop at the first wall
+
+A ray starts at the light `o` and goes in direction `d`. A segment runs from `a` to `b`. They meet
+where `o + t·d = a + u·(b − a)`. Two unknowns, two equations (x and y), solved with 2D cross products:
+
+```ts
+const cross = (p, q) => p.x * q.y - p.y * q.x;
+
+function hit(o, d, [a, b]) {
+  const e = { x: b.x - a.x, y: b.y - a.y };
+  const den = cross(d, e);
+  if (Math.abs(den) < 1e-9) return null;         // parallel: never meet
+  const ao = { x: a.x - o.x, y: a.y - o.y };
+  const t = cross(ao, e) / den;                   // distance along the ray
+  const u = cross(ao, d) / den;                   // position along the segment, 0 … 1
+  return t > 0 && u >= 0 && u <= 1 ? t : null;    // in front of the light, and within the segment
+}
+```
+
+Test the ray against **all 18 segments** and keep the **smallest `t`**: the first wall it meets. Each
+ray now ends at a dot where it actually stops. Some stop at their corner; others are blocked earlier.
+
+<VisibilityFigure step={4} />
+
+## Step 5: Sweep, sort, fill
+
+One ray per corner isn't quite enough. A ray that grazes a corner doesn't tell you what's *behind*
+it. So for every corner we cast **three** rays: exactly at it, and a hair (0.0001 radians) either side.
+One of them slips past the corner and finds the wall behind it.
+
+```ts
+for (const c of CORNERS) {
+  const a = Math.atan2(c.y - o.y, c.x - o.x);
+  for (const da of [-1e-4, 0, 1e-4]) rays.push({ angle: a + da, p: cast(o, a + da) });
+}
+rays.sort((r1, r2) => r1.angle - r2.angle);     // go round the light in order
+const polygon = rays.map((r, i) => `${i ? "L" : "M"}${r.p.x} ${r.p.y}`).join("") + "Z";
+```
+
+**Sorting by angle** turns 60 scattered points into the outline of one shape, visited in order around
+the light. Filled with a light accent tint, that's the visible area. With 60 rays, it updates every
+time the pointer moves, with no visible lag.
+
+<VisibilityFigure step={5} />
+
+## Step 6: Light, not geometry
+
+Two final touches turn the diagram into a light:
+
+**A radial gradient** that follows the light. `gradientUnits="userSpaceOnUse"` means `cx`, `cy` and `r`
+are in viewBox units, so the gradient can be centred on the light's current position:
+
+```tsx
+<radialGradient id={gradId} gradientUnits="userSpaceOnUse" cx={light.x} cy={light.y} r={300}>
+  <stop offset="0" stopColor="var(--figure-accent)" stopOpacity={0.5} />
+  <stop offset="1" stopColor="var(--figure-accent)" stopOpacity={0.04} />
+</radialGradient>
+<path d={polygon} fill={`url(#${gradId})`} />
+```
+
+The gradient's `id` comes from React's `useId()`, cleaned of characters that aren't safe in `url(#…)`,
+because two figures on one page with the same `id` would steal each other's gradient.
+
+**The keyboard**: the light is focusable and the arrow keys move it 8 units at a time. Rays and hit dots
+are scaffolding, so they go, leaving only walls, light and the lit area.
+
+<VisibilityFigure />
+
+## What you learned
+
+1. **Represent the world as segments**; the interesting points are their corners.
+2. **Ray–segment intersection** with cross products; nearest `t` wins.
+3. **Cast at, and either side of, each corner; sort by `atan2`** to get a polygon.
+4. **`userSpaceOnUse` gradients** can follow a moving point; **`useId`** keeps SVG ids unique.
+
+<LessonFooter slug="18-visibility" />

@@ -511,6 +511,10 @@
           "url": "https://www.redblobgames.com/articles/visibility/"
         },
         {
+          "label": "Full step-by-step lesson (this course)",
+          "url": "/lessons/18-visibility"
+        },
+        {
           "label": "Source code (Haxe)",
           "url": "https://www.redblobgames.com/articles/visibility/Visibility.hx"
         }
