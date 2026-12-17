@@ -1,13 +1,14 @@
-export const metadata = { title: "Extracting from a live site" };
+export const metadata = { title: "Extraire depuis un site en ligne" };
 
 
-# Extracting from a live site
+# Extraire depuis un site en ligne
 
-When you see a figure you like on a website, don't trace a screenshot. If it's an inline
-SVG, the exact coordinates, classes and keyframes are already in the page. This is how the
-three figures in this course were studied. Paste each snippet into the DevTools console.
+Quand une figure vous plaît sur un site, ne décalquez pas une capture d'écran. Si c'est un SVG en
+ligne, les coordonnées exactes, les classes et les keyframes sont déjà dans la page. C'est ainsi que
+les trois premières figures de ce cours ont été étudiées. Collez chaque extrait dans la console des
+DevTools.
 
-## 1. Find the figures
+## 1. Trouver les figures
 
 ```js
 [...document.querySelectorAll("main figure, main svg, main video, main canvas")]
@@ -20,27 +21,27 @@ three figures in this course were studied. Paste each snippet into the DevTools 
   }));
 ```
 
-This tells you what kind of thing each figure is (`svg`, `video`, `canvas`, `img`) and gives
-you its class names. Hashed prefixes like `_5IXara_svg` mean **CSS modules**: one module per
-component, which hints at how the original code is organised.
+Vous apprenez ainsi de quel type est chaque figure (`svg`, `video`, `canvas`, `img`) et quels sont
+ses noms de classe. Des préfixes hachés comme `_5IXara_svg` signalent des **CSS modules** : un module
+par composant, ce qui donne une idée de l'organisation du code d'origine.
 
-## 2. Copy the markup
+## 2. Copier le balisage
 
 ```js
 copy(document.querySelectorAll("figure")[1].outerHTML);
 ```
 
-`copy()` is a DevTools helper that puts the result on your clipboard. You now have the
-viewBox, every coordinate, and inline details like `style="animation-delay:-3s"`.
+`copy()` est une fonction des DevTools qui place le résultat dans le presse-papiers. Vous avez
+maintenant la viewBox, chaque coordonnée et les détails en ligne comme `style="animation-delay:-3s"`.
 
-## 3. Copy the CSS rules, not the computed styles
+## 3. Copier les règles CSS, pas les styles calculés
 
-The Styles panel and `getComputedStyle` show **resolved** values: `rgb(109, 109, 109)` instead
-of `var(--gray-9)`, with no media queries and no keyframes. Walk the stylesheets to get the
-source rules:
+Le panneau Styles et `getComputedStyle` montrent des valeurs **résolues** : `rgb(109, 109, 109)` au
+lieu de `var(--gray-9)`, sans media queries ni keyframes. Parcourez les feuilles de style pour
+obtenir les règles d'origine :
 
 ```js
-const re = /(_5IXara_|b_SPhq_)/;   // the class prefixes you found in step 1
+const re = /(_5IXara_|b_SPhq_)/;   // les préfixes de classe trouvés à l'étape 1
 const out = [];
 (function walk(rules, ctx = "") {
   for (const r of rules) {
@@ -52,10 +53,10 @@ const out = [];
 copy(out.join("\n"));
 ```
 
-The `ctx` prefix keeps track of which `@media` block a rule came from, so you can see that
-the animations only exist under `(prefers-reduced-motion: no-preference)`.
+Le préfixe `ctx` retient de quel bloc `@media` vient chaque règle : vous voyez ainsi que les
+animations n'existent que sous `(prefers-reduced-motion: no-preference)`.
 
-## 4. Copy the tokens
+## 4. Copier les tokens
 
 ```js
 [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } })
@@ -63,18 +64,18 @@ the animations only exist under `(prefers-reduced-motion: no-preference)`.
   .map((r) => r.cssText).join("\n");
 ```
 
-## 5. Rebuild it, don't paste it
+## 5. Reconstruire, pas coller
 
-The point isn't a copy. It's understanding why each number is what it is. So:
+Le but n'est pas une copie, mais de comprendre pourquoi chaque nombre vaut ce qu'il vaut. Donc :
 
-1. Turn repeated coordinates into **named constants** (`START`, `END`, `WALL`).
-2. Replace hand-typed positions with **the rule that generates them** (`top + i * gap`).
-3. Re-derive the motion maths. If two speeds match, that's a decision, not a coincidence.
-4. Map the colours onto **your own** tokens.
+1. Transformez les coordonnées répétées en **constantes nommées** (`START`, `END`, `WALL`).
+2. Remplacez les positions tapées à la main par **la règle qui les génère** (`top + i * gap`).
+3. Refaites les calculs du mouvement. Si deux vitesses sont égales, c'est un choix, pas une coïncidence.
+4. Branchez les couleurs sur **vos propres** tokens.
 
-## 6. Check it against the original
+## 6. Comparer avec l'original
 
-Print the geometry of your SVG and the original's, then diff them:
+Affichez la géométrie de votre SVG et celle de l'original, puis comparez :
 
 ```js
 [...svg.querySelectorAll("path,circle,rect,text")].map((e) => e.tagName + " " +
@@ -82,11 +83,11 @@ Print the geometry of your SVG and the original's, then diff them:
     .filter((k) => e.hasAttribute(k)).map((k) => `${k}=${e.getAttribute(k)}`).join(" "));
 ```
 
-If every line matches, the drawings match. When something looks a little off, this finds
-the cause in seconds.
+Si chaque ligne correspond, les dessins correspondent. Quand quelque chose semble légèrement faux,
+c'est ainsi qu'on en trouve la cause en quelques secondes.
 
-<Note title="Be a good citizen">
-Studying how something is built is how most of us learned. Use what you extract to learn and
-to make your own figures, and credit the work you learned from.
+<Note title="Soyez bon joueur">
+Étudier comment une chose est construite, c'est ainsi que la plupart d'entre nous ont appris. Servez-vous
+de ce que vous extrayez pour apprendre et créer vos propres figures, et citez le travail dont vous vous
+êtes inspiré.
 </Note>
-

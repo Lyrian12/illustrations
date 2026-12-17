@@ -1,71 +1,71 @@
-export const metadata = { title: "Round Robin, step by step" };
+export const metadata = { title: "Round robin, étape par étape" };
 
 
-# Round Robin, step by step
+# Round robin, étape par étape
 
-**The idea to show:** a load balancer hands requests to servers *in turn*: A, B, C, A, B, C.
-It's the same kind of figure as Paywall and Free: dots travelling along lanes. This time the
-lanes curve, so we can't move dots with a plain `translate()` any more.
+**L'idée à montrer :** un répartiteur de charge confie les requêtes aux serveurs *à tour de rôle* :
+A, B, C, A, B, C. C'est le même genre de figure que Payant et gratuit, des points qui avancent dans
+des couloirs. Mais cette fois les couloirs sont courbes, et un simple `translate()` ne suffit plus.
 
-**Inspired by** Sam Rose's [Load Balancing](https://samwho.dev/load-balancing/), a far richer
-interactive essay ([catalog entry](/catalog/sam-load-balancing)). This figure is our own drawing,
-made to isolate one technique: **moving things along curved paths at a constant speed.**
-Code: `components/figures/RoundRobinFigure.tsx`.
+**Inspiré de** [Load Balancing](https://samwho.dev/load-balancing/) de Sam Rose, un essai interactif
+bien plus riche ([fiche du catalogue](/catalog/sam-load-balancing)). Cette figure est notre propre
+dessin, pensé pour isoler une technique : **déplacer des éléments le long de trajets courbes à vitesse
+constante.** Code : `components/figures/RoundRobinFigure.tsx`.
 
-<Note title="New tool in this lesson">
-`<animateMotion>` is SVG's built-in animation element (SMIL). It moves an element along any
-path, curves included, with no JavaScript running in the browser. We also compute a few numbers
-with JavaScript *at render time*, so the browser gets plain markup.
+<Note title="Nouvel outil dans cette leçon">
+`<animateMotion>` est l'élément d'animation intégré au SVG (SMIL). Il déplace un élément le long de
+n'importe quel tracé, courbes comprises, sans JavaScript dans le navigateur. Nous calculons aussi
+quelques nombres en JavaScript *au moment du rendu* : le navigateur reçoit un balisage tout simple.
 </Note>
 
-## Step 1: Lane, balancer, servers
+## Étape 1 : couloir, répartiteur, serveurs
 
-Same canvas habits as lesson 3: a 480-wide viewBox cropped to `0 6 480 148`, content starting
-at x = 24, positions on a grid of 4.
+Mêmes habitudes qu'à la leçon 3 : une viewBox de 480 de large recadrée en `0 6 480 148`, un contenu
+qui commence à x = 24, des positions sur une grille de 4.
 
 ```tsx
-const IN     = { x: 24, y: 80 };                // where requests enter
-const BAL    = { x: 96, y: 68, w: 48, h: 24 };  // the balancer box, centred on y = 80
-const SERVER = { x: 360, w: 96, h: 24 };        // all servers share x and size
+const IN     = { x: 24, y: 80 };                // là où entrent les requêtes
+const BAL    = { x: 96, y: 68, w: 48, h: 24 };  // le répartiteur, centré sur y = 80
+const SERVER = { x: 360, w: 96, h: 24 };        // tous les serveurs partagent x et la taille
 const SERVERS = [{ name: "server A", y: 40 }, { name: "server B", y: 80 }, { name: "server C", y: 120 }];
 ```
 
-- The **balancer** and the **middle server** sit on the same line, y = 80. The incoming lane runs
-  along it, so the eye reads left to right without a jump.
-- The servers are **40 units apart** (40, 80, 120), symmetric around 80. The figure is balanced
-  before anything moves.
-- Boxes use the `plate` style from Wallet States (a 0.75px outline, `rx={6}` corners) plus an
-  `opaque` class that fills them with the page colour. Opaque matters in step 3: anything drawn
-  *before* a box disappears behind it.
+- Le **répartiteur** et le **serveur du milieu** sont sur la même ligne, y = 80. Le couloir d'entrée
+  la suit : l'œil lit de gauche à droite sans à-coup.
+- Les serveurs sont **espacés de 40** (40, 80, 120), symétriques autour de 80. La figure est
+  équilibrée avant même que quoi que ce soit bouge.
+- Les boîtes reprennent le style `plate` des États du portefeuille (contour de 0,75 px, coins
+  `rx={6}`) plus une classe `opaque` qui les remplit de la couleur de la page. L'opacité compte à
+  l'étape 3 : tout ce qui est dessiné *avant* une boîte disparaît derrière elle.
 
 <RoundRobinFigure step={1} />
 
-## Step 2: Routes
+## Étape 2 : les trajets
 
-Each server gets a route out of the balancer's right edge (144, 80). We reuse the S-curve from
-Copies Spreading: a cubic Bézier with **both control points at the horizontal midpoint**,
-one at the start's height and one at the end's.
+Chaque serveur reçoit un trajet qui part du bord droit du répartiteur (144, 80). On reprend la
+courbe en S des Copies qui se propagent : une Bézier cubique dont **les deux points de contrôle sont
+au milieu horizontal**, l'un à la hauteur du départ, l'autre à celle de l'arrivée.
 
 ```tsx
 const mid = (EXIT.x + SERVER.x) / 2;     // (144 + 360) / 2 = 252
 const curve = `M144 80 C${mid} 80 ${mid} ${y} 360 ${y}`;
 ```
 
-The curve leaves the balancer horizontally and arrives at the server horizontally, like a cable.
-The blue dots are the control points. Notice that the middle route is a straight line: when
-start and end share a height, both control points sit on that line.
+La courbe quitte le répartiteur à l'horizontale et arrive au serveur à l'horizontale, comme un câble.
+Les points bleus sont les points de contrôle. Remarquez que le trajet du milieu est une droite :
+quand départ et arrivée sont à la même hauteur, les deux points de contrôle sont sur cette ligne.
 
 <RoundRobinFigure step={2} />
 
-## Step 3: One request
+## Étape 3 : une requête
 
-`<animateMotion>` goes *inside* the element it moves. The dot is drawn at the origin (`cx` and
-`cy` default to 0), and the animation translates it onto the path:
+`<animateMotion>` se place *à l'intérieur* de l'élément qu'il déplace. Le point est dessiné à
+l'origine (`cx` et `cy` valent 0 par défaut), et l'animation le translate sur le tracé :
 
 ```tsx
 <circle className={s.dot} r={3} opacity={0}>
   <animateMotion
-    path="M24 80H144C252 80 252 40 360 40"   {/* lane + curve as one path */}
+    path="M24 80H144C252 80 252 40 360 40"   {/* couloir + courbe en un seul tracé */}
     dur="4.264s"
     repeatCount="indefinite"
   />
@@ -74,57 +74,57 @@ start and end share a height, both control points sit on that line.
 </circle>
 ```
 
-- **One path for the whole trip.** The request goes along the lane, *under* the balancer (the dot
-  is drawn before the box, so the box covers it), then along the curve. That reads as
-  "the balancer took it and sent it on".
-- **`opacity={0}` on the circle** hides the dot at its resting place (0, 0) before the animation starts.
-- **The fade** uses `<animate>` on `opacity`: `values` lists the states and `keyTimes` says when, as
-  fractions of `dur`. 0.4s of fade each way ÷ 4.264s ≈ 0.094.
+- **Un seul tracé pour tout le trajet.** La requête suit le couloir, passe *sous* le répartiteur (le
+  point est dessiné avant la boîte, qui le recouvre), puis suit la courbe. On lit : « le répartiteur
+  l'a prise et l'a envoyée plus loin ».
+- **`opacity={0}` sur le cercle** cache le point à sa position de repos (0, 0) avant le début de l'animation.
+- **Le fondu** utilise `<animate>` sur `opacity` : `values` liste les états et `keyTimes` dit quand,
+  en fractions de `dur`. 0,4 s de fondu de chaque côté ÷ 4,264 s ≈ 0,094.
 
 <RoundRobinFigure step={3} />
 
-## Step 4: Same speed everywhere
+## Étape 4 : même vitesse partout
 
-The rule from lesson 3 still applies: **everything that travels moves at one speed**, or the
-figure looks wrong. Routes have different lengths, so we measure them, at render time, by
-sampling each curve 64 times (`lib/geometry.ts`):
+La règle de la leçon 3 tient toujours : **tout ce qui se déplace avance à la même vitesse**, sinon la
+figure sonne faux. Les trajets n'ont pas la même longueur, alors on les mesure au moment du rendu, en
+échantillonnant chaque courbe 64 fois (`lib/geometry.ts`) :
 
 ```ts
 const { length } = measure(IN, [
   { type: "L", to: { x: 144, y: 80 } },
   { type: "C", c1: { x: 252, y: 80 }, c2: { x: 252, y }, to: { x: 360, y } },
 ]);
-const travel = length / SPEED;   // SPEED = 80 units per second
+const travel = length / SPEED;   // SPEED = 80 unités par seconde
 ```
 
-| Route | Length | Travel time |
+| Trajet | Longueur | Durée |
 |---|---|---|
-| to A (y = 40) | 341.2 | 4.264 s |
-| to B (y = 80) | 336.0 | 4.200 s |
-| to C (y = 120) | 341.2 | 4.264 s |
+| vers A (y = 40) | 341,2 | 4,264 s |
+| vers B (y = 80) | 336,0 | 4,200 s |
+| vers C (y = 120) | 341,2 | 4,264 s |
 
-Now make every loop the **same length, T = 6 s**, so requests can be scheduled on a shared
-clock. Each dot travels for `travel` seconds, then stays hidden for the rest of the loop:
+Donnez maintenant à chaque boucle **la même durée, T = 6 s**, pour planifier les requêtes sur une
+horloge commune. Chaque point voyage pendant `travel` secondes, puis reste caché jusqu'à la fin de la boucle :
 
 ```tsx
 <animateMotion path={d} dur="6s" repeatCount="indefinite"
   calcMode="linear" keyPoints="0;1;1" keyTimes={`0;${travel / 6};1`} />
 ```
 
-`keyPoints` are **fractions of the path's length** and `keyTimes` are **fractions of `dur`**. So
-"0;1;1" at "0; 0.711; 1" means: go from the start to the end in the first 71.1% of the loop
-(linear, so constant speed), then stay at the end. `calcMode="linear"` is required here, because
-the default `paced` mode ignores `keyTimes`.
+Les `keyPoints` sont des **fractions de la longueur du tracé** et les `keyTimes` des **fractions de
+`dur`**. Donc « 0;1;1 » à « 0; 0,711; 1 » signifie : aller du début à la fin pendant les premiers
+71,1 % de la boucle (en linéaire, donc à vitesse constante), puis rester au bout. `calcMode="linear"`
+est obligatoire ici, car le mode par défaut `paced` ignore les `keyTimes`.
 
-All three dots below leave at the same moment. The middle one arrives 0.064 s earlier: same
-speed, shorter road.
+Les trois points ci-dessous partent au même instant. Celui du milieu arrive 0,064 s plus tôt : même
+vitesse, route plus courte.
 
 <RoundRobinFigure step={4} />
 
-## Step 5: Round robin
+## Étape 5 : round robin
 
-Six requests, one per second, on the 6 s loop. Request `i` goes to server `i % 3`, which is the
-whole algorithm:
+Six requêtes, une par seconde, sur la boucle de 6 s. La requête `i` va au serveur `i % 3` : c'est
+tout l'algorithme.
 
 ```tsx
 {Array.from({ length: 6 }, (_, i) => (
@@ -132,22 +132,22 @@ whole algorithm:
 ))}
 ```
 
-`begin="-3s"` is the SMIL version of `animation-delay: -3s` from lesson 3. The animation starts
-**as if it had already been running for 3 seconds**, so on first paint the lanes are already
-busy instead of empty. Because every request shares the same 6 s loop, the six negative offsets
-space them exactly one second apart, forever.
+`begin="-3s"` est la version SMIL de `animation-delay: -3s` vue à la leçon 3. L'animation démarre
+**comme si elle tournait déjà depuis 3 secondes** : dès le premier affichage, les couloirs sont
+animés au lieu d'être vides. Comme toutes les requêtes partagent la même boucle de 6 s, les six
+décalages négatifs les espacent d'exactement une seconde, pour toujours.
 
 <RoundRobinFigure step={5} />
 
-## Step 6: Arrivals
+## Étape 6 : les arrivées
 
-A server should **pulse** when a request lands. You don't need events for this, only arithmetic
-on the shared clock:
+Un serveur doit **clignoter** quand une requête arrive. Pas besoin d'événements, juste de calcul sur
+l'horloge commune :
 
-- Request `i` started `i` seconds ago, so at page time `t` it has been travelling `t + i` seconds.
-- It lands when `t + i = travel`, i.e. at `t = travel − i` (mod 6).
-- Server `s` receives requests `s` and `s + 3`, three seconds apart. So the pulse repeats every **3 s**,
-  and it begins at `(travel − s) mod 3`.
+- La requête `i` est partie il y a `i` secondes : au temps `t` de la page, elle voyage depuis `t + i` secondes.
+- Elle arrive quand `t + i = travel`, soit à `t = travel − i` (modulo 6).
+- Le serveur `s` reçoit les requêtes `s` et `s + 3`, à trois secondes d'écart. Le clignotement se
+  répète donc toutes les **3 s**, et commence à `(travel − s) mod 3`.
 
 ```tsx
 <rect className={s.pulse} … opacity={0}>
@@ -156,38 +156,37 @@ on the shared clock:
 </rect>
 ```
 
-`values="1;0;0"` flashes to full immediately and fades over the first 30% (0.9 s). Subtracting 3
-makes the `begin` negative, so the pulse is in phase from the first frame, like the dots.
+`values="1;0;0"` s'allume d'un coup et s'éteint pendant les premiers 30 % (0,9 s). Soustraire 3 rend
+le `begin` négatif : le clignotement est en phase dès la première image, comme les points.
 
 <RoundRobinFigure step={6} />
 
-## Step 7: Still frame and polish
+## Étape 7 : image fixe et finitions
 
-For reduced motion we need a still frame that tells the same story. Here's a trick: **the still
-frame is the animation sampled at t = 0.** Request `i` has been travelling for `i` seconds, so
-it's `i × 80` units along its route:
+Pour la réduction des animations, il faut une image fixe qui raconte la même histoire. Une astuce :
+**l'image fixe, c'est l'animation échantillonnée à t = 0.** La requête `i` voyage depuis `i` secondes,
+elle est donc à `i × 80` unités sur son trajet :
 
 ```tsx
 {Array.from({ length: 6 }, (_, i) => {
   const r = ROUTES[i % 3];
-  if (i === 0 || i >= r.travel) return null;   // just leaving, or already arrived
-  const p = r.at(i * SPEED);                   // point at that distance along the path
+  if (i === 0 || i >= r.travel) return null;   // vient de partir, ou déjà arrivée
+  const p = r.at(i * SPEED);                   // le point à cette distance sur le tracé
   return <circle cx={p.x} cy={p.y} r={3} />;
 })}
 ```
 
-As in lesson 3, the animated group is `.moving` and the still group is `.still`, switched by
-`prefers-reduced-motion`. A hidden `<g>` also hides the SMIL animations inside it. Then the grid
-goes, and labels get their halos.
+Comme à la leçon 3, le groupe animé est `.moving` et le groupe fixe `.still`, basculés par
+`prefers-reduced-motion`. Un `<g>` masqué masque aussi les animations SMIL qu'il contient. Puis la
+grille disparaît, et les libellés retrouvent leur halo.
 
 <RoundRobinFigure />
 
-## What you learned
+## Ce que vous avez appris
 
-1. **`<animateMotion>`** moves anything along any path, with `keyPoints`/`keyTimes` controlling *where*
-   it is *when*.
-2. **Measure paths at render time** so every mover shares one speed.
-3. **One shared loop (T)** plus negative `begin` offsets lets you schedule many movers and reason about
-   arrivals with plain arithmetic.
-4. **The still frame is the animation at t = 0**: compute it, don't hand-place it.
-
+1. **`<animateMotion>`** déplace n'importe quoi le long de n'importe quel tracé, `keyPoints`/`keyTimes`
+   décidant *où* il est *quand*.
+2. **Mesurez les tracés au moment du rendu** pour que tout ce qui bouge partage une vitesse.
+3. **Une boucle commune (T)** et des `begin` négatifs permettent de planifier de nombreux éléments et de
+   raisonner sur les arrivées avec de l'arithmétique simple.
+4. **L'image fixe est l'animation à t = 0** : calculez-la, ne la placez pas à la main.

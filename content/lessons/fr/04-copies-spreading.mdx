@@ -1,18 +1,18 @@
-export const metadata = { title: "Copies Spreading, step by step" };
+export const metadata = { title: "Copies qui se propagent, étape par étape" };
 
 
-# Copies Spreading, step by step
+# Copies qui se propagent, étape par étape
 
-The idea to show: **one person shares what they know, and it doubles with every
-generation: 1 → 2 → 4 → 8 → 16.** The original never disappears. The code is in
+L'idée à montrer : **une personne partage ce qu'elle sait, et cela double à chaque génération :
+1 → 2 → 4 → 8 → 16.** L'original ne disparaît jamais. Le code est dans
 `components/figures/CopiesFigure.tsx`.
 
-## Step 1: Root and first copies
+## Étape 1 : la racine et les premières copies
 
-The root sits at (40, 88), the vertical middle of the drawing. Generations are columns
-**100 units apart**: x = 140, 240, 340, 440.
+La racine est en (40, 88), au milieu vertical du dessin. Les générations sont des colonnes
+**espacées de 100 unités** : x = 140, 240, 340, 440.
 
-Generation 1 has two nodes, spread evenly within a vertical **band** from 56 to 120:
+La génération 1 compte deux nœuds, répartis régulièrement dans une **bande** verticale de 56 à 120 :
 
 ```tsx
 const ROOT = { x: 40, y: 88 };
@@ -26,15 +26,15 @@ function generation(g) {
 }
 ```
 
-Joined with straight lines it works, but it looks stiff:
+Reliés par des droites, ça fonctionne, mais c'est raide :
 
 <CopiesFigure step={1} />
 
-## Step 2: Curves, not lines
+## Étape 2 : des courbes, pas des lignes
 
-Swap each line for a cubic Bézier where **both control points sit at the horizontal
-midpoint**: one at the parent's height, one at the child's. The curve leaves the parent
-horizontally and arrives at the child horizontally, like a cable.
+Remplacez chaque ligne par une courbe de Bézier cubique dont **les deux points de contrôle sont au
+milieu horizontal** : l'un à la hauteur du parent, l'autre à celle de l'enfant. La courbe quitte le
+parent à l'horizontale et arrive à l'enfant à l'horizontale, comme un câble.
 
 ```tsx
 const curve = (a, b) => {
@@ -43,14 +43,14 @@ const curve = (a, b) => {
 };
 ```
 
-The blue dots below are the control points:
+Les points bleus ci-dessous sont les points de contrôle :
 
 <CopiesFigure step={2} />
 
-## Step 3: Sixteen copies
+## Étape 3 : seize copies
 
-Each child `i` hangs off parent `i >> 1` (integer division by 2). That one rule builds the
-whole binary tree:
+Chaque enfant `i` est rattaché au parent `i >> 1` (division entière par 2). Cette seule règle
+construit tout l'arbre binaire :
 
 ```tsx
 const EDGES = GENS.flatMap((nodes, g) => {
@@ -59,24 +59,24 @@ const EDGES = GENS.flatMap((nodes, g) => {
 });
 ```
 
-Look at the bands: 64 → 112 → 140 → 152 tall. They grow quickly, then barely grow at all,
-so the fan *feels* like it keeps spreading while staying inside the frame. The last
-generation's dots shrink from r = 2.5 to r = 2 so sixteen of them still fit.
+Regardez les bandes : 64 → 112 → 140 → 152 de haut. Elles s'élargissent vite, puis presque plus :
+l'éventail *donne l'impression* de continuer à s'ouvrir tout en restant dans le cadre. Les points
+de la dernière génération passent de r = 2,5 à r = 2 pour que seize d'entre eux tiennent.
 
 <CopiesFigure step={3} />
 
-## Step 4: Drawing the lines in waves
+## Étape 4 : dessiner par vagues
 
-To make a path draw itself, set `pathLength="1"` on it. Now the browser treats **every curve
-as 1 unit long**, whatever its real length. Then use a single dash the length of the whole
-path, and slide it in:
+Pour qu'un tracé se dessine tout seul, ajoutez `pathLength="1"`. Le navigateur considère alors
+**chaque courbe comme longue de 1**, quelle que soit sa longueur réelle. Utilisez ensuite un seul
+tiret de la longueur du tracé, et faites-le glisser :
 
 ```tsx
 <path d={curve(from, to)} pathLength={1} className={`${s.line} ${s.edge} ${s.a}`} />
 ```
 
 ```css
-.edge { stroke-dasharray: 1; }                     /* one dash, one gap, each the full length */
+.edge { stroke-dasharray: 1; }                     /* un tiret, un vide, chacun de toute la longueur */
 
 @keyframes draw-a {
   0%       { opacity: 0; stroke-dashoffset: 1; animation-timing-function: step-end; }
@@ -85,21 +85,21 @@ path, and slide it in:
 }
 ```
 
-- `stroke-dashoffset: 1` hides the path behind its gap, and `0` shows the whole dash.
-- `step-end` on the first segment keeps the path invisible until its turn. That avoids
-  a 1px dot showing at the start.
-- Each generation gets its own keyframes, `draw-a` to `draw-d`, with slots **11% apart**:
-  4–14%, 15–25%, 26–36%, 37–47% of a 6s loop. The timing lives entirely in CSS, and the
-  markup only says which wave an edge belongs to.
+- `stroke-dashoffset: 1` cache le tracé derrière son vide, et `0` montre le tiret en entier.
+- `step-end` sur le premier segment garde le tracé invisible jusqu'à son tour, ce qui évite
+  qu'un point de 1 px apparaisse au départ.
+- Chaque génération a ses propres keyframes, de `draw-a` à `draw-d`, avec des créneaux **espacés
+  de 11 %** : 4–14 %, 15–25 %, 26–36 %, 37–47 % d'une boucle de 6 s. Tout le minutage vit dans le
+  CSS ; le balisage dit seulement à quelle vague appartient chaque arête.
 
 <CopiesFigure step={4} />
 
-## Step 5: Nodes pop, the tree resets, the root stays
+## Étape 5 : les nœuds apparaissent, l'arbre se réinitialise, la racine reste
 
-- **Nodes** scale from 0 to 1 when their edge is about 85% drawn, using an overshoot curve,
-  `cubic-bezier(0.34, 1.56, 0.64, 1)`, so they land with a small bounce.
-  `transform-box: fill-box; transform-origin: 50% 50%` makes each circle scale from its own
-  centre instead of the SVG's origin.
+- **Les nœuds** passent d'une échelle de 0 à 1 quand leur arête est tracée à environ 85 %, avec une
+  courbe qui dépasse, `cubic-bezier(0.34, 1.56, 0.64, 1)`, pour un petit rebond à l'arrivée.
+  `transform-box: fill-box; transform-origin: 50% 50%` fait grandir chaque cercle depuis son propre
+  centre plutôt que depuis l'origine du SVG.
 
 ```css
 @keyframes pop-a {
@@ -108,16 +108,15 @@ path, and slide it in:
 }
 ```
 
-- **Reset.** The whole tree is in one `<g class="tree">` that fades out between 84% and 94%,
-  then the loop starts again.
-- **The root is outside that group.** It's drawn after the `<g>`, so it never fades. That's
-  the point of the figure: *the first dot is still there after sixteen copies.* The
-  structure of the SVG carries the meaning.
-- Captions are HTML under the SVG, not SVG text, so they reflow and use the page font
-  at a fixed 12px.
+- **Réinitialisation.** Tout l'arbre est dans un seul `<g class="tree">` qui s'efface entre 84 % et
+  94 %, puis la boucle recommence.
+- **La racine est en dehors de ce groupe.** Elle est dessinée après le `<g>`, donc elle ne s'efface
+  jamais. C'est tout le propos de la figure : *le premier point est toujours là après seize copies.*
+  La structure du SVG porte le sens.
+- Les légendes sont en HTML sous le SVG, pas en texte SVG : elles s'adaptent à la largeur et
+  utilisent la police de la page à 12 px fixes.
 
 <CopiesFigure />
 
-With reduced motion, none of the `.edge`/`.node` rules apply (they're inside the media
-query), so you get the full static tree from step 3.
-
+Avec la réduction des animations, aucune des règles `.edge`/`.node` ne s'applique (elles sont dans la
+media query) : vous voyez l'arbre complet et fixe de l'étape 3.

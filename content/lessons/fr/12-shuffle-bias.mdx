@@ -1,58 +1,59 @@
-export const metadata = { title: "Shuffle Bias, step by step" };
+export const metadata = { title: "Biais de mélange, étape par étape" };
 
 
-# Shuffle Bias, step by step
+# Biais de mélange, étape par étape
 
-**The idea to show:** a shuffle can *look* random every time you run it and still be unfair.
-You can't see that in one result, only in thousands of them, laid out so the pattern jumps out.
+**L'idée à montrer :** un mélange peut *sembler* aléatoire à chaque exécution et pourtant être
+biaisé. On ne le voit pas sur un résultat, seulement sur des milliers, disposés pour que le motif saute aux yeux.
 
-**Inspired by** Mike Bostock's [Visualizing Algorithms](https://bost.ocks.org/mike/algorithms/)
-([catalog](/catalog/mike-visualizing-algorithms)), whose shuffle-bias matrix is a classic. This is our own
-version: it runs **20,000 real shuffles in your browser** and draws the result. Code:
-`components/figures/ShuffleBiasFigure.tsx`.
+**Inspiré de** [Visualizing Algorithms](https://bost.ocks.org/mike/algorithms/) de Mike Bostock
+([catalogue](/catalog/mike-visualizing-algorithms)), dont la matrice du biais de mélange est un
+classique. Voici notre version : elle exécute **20 000 vrais mélanges dans votre navigateur** et
+dessine le résultat. Code : `components/figures/ShuffleBiasFigure.tsx`.
 
-## Step 1: Before → after
+## Étape 1 : avant → après
 
-A shuffle moves each element from a position *before* to a position *after*. With 12 elements
-that's a 12 × 12 grid of possible moves:
+Un mélange déplace chaque élément d'une position *avant* vers une position *après*. Avec 12 éléments,
+cela fait une grille de 12 × 12 déplacements possibles :
 
 ```tsx
-const N = 12, C = 14;            // 12 cells of 14 units = a 168 × 168 matrix
-const x = ox + before * C;       // column: where the element started
-const y = OY + after * C;        // row:    where it ended up
+const N = 12, C = 14;            // 12 cases de 14 unités = une matrice de 168 × 168
+const x = ox + before * C;       // colonne : là où l'élément commençait
+const y = OY + after * C;        // ligne :   là où il a fini
 ```
 
-- **Axes as plain text.** "position before →" along the bottom and "← after" rotated up the side
-  with `transform="rotate(-90 x y)"`, where x, y is the text's own anchor point, so it rotates in place.
-- **Cells with no gap.** Unlike the hash buckets, a matrix should read as one continuous surface:
-  we're looking for diagonals and bands across it, not counting individual cells.
+- **Des axes en texte simple.** « position avant → » en bas et « ← après » tourné le long du côté avec
+  `transform="rotate(-90 x y)"`, où x, y est le point d'ancrage du texte : il tourne sur place.
+- **Des cases sans espace.** Contrairement aux compartiments de hachage, une matrice doit se lire comme
+  une surface continue : on y cherche des diagonales et des bandes, pas des cases à compter.
 
 <ShuffleBiasFigure step={1} />
 
-## Step 2: One shuffle
+## Étape 2 : un mélange
 
-Fisher–Yates walks backwards and swaps each slot with a random slot at or before it:
+Fisher–Yates parcourt le tableau à l'envers et échange chaque case avec une case au hasard, elle-même
+ou une précédente :
 
 ```ts
 for (let i = a.length - 1; i > 0; i--) {
-  const j = Math.floor(rand() * (i + 1));   // 0 … i, inclusive
+  const j = Math.floor(rand() * (i + 1));   // 0 … i, inclus
   [a[i], a[j]] = [a[j], a[i]];
 }
 ```
 
-One shuffle is one ring per **column**: every element ends up somewhere, exactly once. The rings
-are inset 1.5 units (`x + 1.5`, `width − 3`) so neighbouring rings don't merge into a blob. One
-shuffle tells you nothing about fairness. That's the point of this step.
+Un mélange, c'est un anneau par **colonne** : chaque élément finit quelque part, une seule fois. Les
+anneaux sont rentrés de 1,5 unité (`x + 1.5`, `width − 3`) pour que deux anneaux voisins ne fusionnent
+pas en une tache. Un seul mélange ne dit rien de l'équité. C'est tout l'intérêt de cette étape.
 
 <ShuffleBiasFigure step={2} />
 
-## Step 3: 20,000 shuffles
+## Étape 3 : 20 000 mélanges
 
-Count every move over many shuffles:
+Comptez chaque déplacement sur de nombreux mélanges :
 
 ```ts
 function tally(shuffle, trials, seed) {
-  const rand = mulberry32(seed);                  // seeded: same numbers every run
+  const rand = mulberry32(seed);                  // à graine : les mêmes nombres à chaque fois
   const counts = Array.from({ length: N }, () => new Array(N).fill(0));
   for (let t = 0; t < trials; t++) {
     const a = shuffle([0, 1, …, 11], rand);
@@ -62,72 +63,77 @@ function tally(shuffle, trials, seed) {
 }
 ```
 
-- **A seeded random generator** (`mulberry32`, 8 lines) instead of `Math.random()`. The figure is
-  the same on every visit, and you can reproduce any number in this lesson.
-- **Run after mount** (`useEffect`), not during render. 40,000 shuffles take a few dozen
-  milliseconds; doing it in an effect keeps the page interactive, and lets step 5 run in *your* browser.
-- Shaded by **raw count** (`opacity = count / max`), the matrix looks almost flat. Every cell is
-  near 20,000 / 12 ≈ 1,667. Raw counts hide small differences. We need a better scale.
+- **Un générateur aléatoire à graine** (`mulberry32`, 8 lignes) au lieu de `Math.random()`. La figure
+  est identique à chaque visite, et vous pouvez reproduire chaque nombre de cette leçon.
+- **Exécuté après le montage** (`useEffect`), pas pendant le rendu. 40 000 mélanges prennent quelques
+  dizaines de millisecondes ; le faire dans un effet garde la page réactive, et permet à l'étape 5 de
+  tourner dans *votre* navigateur.
+- Teintée selon le **compte brut** (`opacity = count / max`), la matrice paraît presque uniforme.
+  Chaque case est proche de 20 000 / 12 ≈ 1 667. Les comptes bruts cachent les petites différences.
+  Il faut une meilleure échelle.
 
 <ShuffleBiasFigure step={3} />
 
-## Step 4: Above or below expected
+## Étape 4 : au-dessus ou en dessous de l'attendu
 
-What we care about is how far each count is **from fair**. Compute the bias:
+Ce qui nous intéresse, c'est à quelle distance chaque compte est **de l'équité**. Calculez le biais :
 
 ```ts
-const expected = TRIALS / N;          // 1,666.7
-const bias = count / expected - 1;    // 0 = fair, +0.1 = 10% too often, −0.1 = 10% too rarely
+const expected = TRIALS / N;          // 1 666,7
+const bias = count / expected - 1;    // 0 = équitable, +0,1 = 10 % trop souvent, −0,1 = 10 % trop rarement
 ```
 
-Then use a **diverging colour scale**: two hues for the two directions, and no colour at all for "fair":
+Puis utilisez une **échelle de couleurs divergente** : deux teintes pour les deux sens, et aucune
+couleur pour « équitable » :
 
 ```tsx
 <rect className={bias > 0 ? s.pos : s.neg}
       fillOpacity={Math.min(Math.abs(bias) / 0.25, 1) * 0.9} />
 ```
 
-- **Blue for too often, red for too rarely.** Both are tokens (`--blue`, `--red`) with light and dark values.
-- **Saturate at ±25%.** Anything beyond is full colour, so a few extreme cells don't wash out the rest.
-- **Capped at 0.9 opacity** so the cell outlines stay visible.
+- **Bleu pour trop souvent, rouge pour trop rarement.** Ce sont deux tokens (`--blue`, `--red`) avec
+  des valeurs claires et sombres.
+- **Saturation à ±25 %.** Au-delà, couleur pleine : quelques cases extrêmes ne délavent pas le reste.
+- **Opacité plafonnée à 0,9** pour que les contours des cases restent visibles.
 
-Fisher–Yates shows only faint, scattered speckles (within about ±7%). That's **noise**: with
-~1,667 expected per cell, random variation is about √1,667 ≈ 41, or ±2.5%. No pattern means fair.
+Fisher–Yates ne montre que des mouchetures légères et éparses (dans les ±7 % environ). C'est du
+**bruit** : avec environ 1 667 attendus par case, la variation aléatoire est d'environ √1 667 ≈ 41,
+soit ±2,5 %. Pas de motif, donc équitable.
 
 <ShuffleBiasFigure step={4} />
 
-## Step 5: A broken shuffle
+## Étape 5 : un mélange défectueux
 
-Now the shuffle people often write, sorting with a random comparator:
+Voici maintenant le mélange qu'on écrit souvent, un tri avec un comparateur aléatoire :
 
 ```ts
 a.sort(() => Math.random() - 0.5);
 ```
 
-It looks reasonable, but a sort algorithm assumes its comparator is *consistent*, and this one
-isn't. The result depends on **how your browser's sort is implemented**, so the bias pattern differs
-between engines. Same data, same scale, side by side: the right-hand matrix lights up with strong
-bands. Some moves happen more than twice as often as they should, and some far too rarely.
+Il a l'air raisonnable, mais un algorithme de tri suppose un comparateur *cohérent*, et celui-ci ne
+l'est pas. Le résultat dépend de **la manière dont votre navigateur implémente le tri** : le motif du
+biais change d'un moteur à l'autre. Mêmes données, même échelle, côte à côte : la matrice de droite
+s'illumine de bandes franches. Certains déplacements arrivent plus de deux fois plus souvent qu'ils ne
+devraient, d'autres beaucoup trop rarement.
 
-Two things keep the comparison honest:
+Deux choses gardent la comparaison honnête :
 
-1. **Same seed, same trials, same scale** (±25%) for both matrices.
-2. **Computed in your browser**, because that's whose sort we're testing. The text says so.
+1. **Même graine, même nombre d'essais, même échelle** (±25 %) pour les deux matrices.
+2. **Calculé dans votre navigateur**, parce que c'est son tri qu'on teste. Le texte le dit.
 
 <ShuffleBiasFigure step={5} />
 
-## Step 6: Legend
+## Étape 6 : la légende
 
-A diverging scale needs a legend, because colour alone doesn't say which way is "more". Three swatches:
-red at full strength ("25% less often"), an empty cell ("as expected"), blue ("25% more often").
-A note states what ran and where.
+Une échelle divergente a besoin d'une légende, car la couleur seule ne dit pas quel sens signifie
+« plus ». Trois pastilles : rouge à pleine intensité (« 25 % moins souvent »), une case vide
+(« comme attendu »), bleu (« 25 % plus souvent »). Une note indique ce qui a tourné, et où.
 
 <ShuffleBiasFigure />
 
-## What you learned
+## Ce que vous avez appris
 
-1. **Matrices show relationships between two positions.** Axes are the encoding; label them.
-2. **Seeded randomness** makes data figures reproducible.
-3. **Compare to the expected value, not the raw count**, with a diverging scale that's neutral at "fair".
-4. **Know your noise** (√n) so you don't read patterns into speckles.
-
+1. **Les matrices montrent les relations entre deux positions.** Les axes sont l'encodage : étiquetez-les.
+2. **L'aléatoire à graine** rend les figures de données reproductibles.
+3. **Comparez à la valeur attendue, pas au compte brut**, avec une échelle divergente neutre à « équitable ».
+4. **Connaissez votre bruit** (√n) pour ne pas lire de motifs dans des mouchetures.

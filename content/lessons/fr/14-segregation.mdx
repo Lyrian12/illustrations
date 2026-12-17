@@ -1,38 +1,40 @@
-export const metadata = { title: "Segregation, step by step" };
+export const metadata = { title: "Ségrégation, étape par étape" };
 
 
-# Segregation, step by step
+# Ségrégation, étape par étape
 
-**The idea to show:** if everyone is happy as long as at least a third of their neighbours are like
-them (a mild preference), a mixed neighbourhood still ends up strongly segregated. Nobody wants that
-outcome; it **emerges** from the rule. You can't draw emergence. You have to run it.
+**L'idée à montrer :** si chacun est content dès qu'au moins un tiers de ses voisins lui ressemblent
+(une préférence légère), un quartier mélangé finit quand même fortement ségrégué. Personne ne veut ce
+résultat ; il **émerge** de la règle. L'émergence ne se dessine pas, il faut la faire tourner.
 
-**Inspired by** Vi Hart and Nicky Case's [Parable of the Polygons](https://ncase.me/polygons/)
-([catalog](/catalog/vi-parable-of-the-polygons)), itself built on Thomas Schelling's 1971 model. Our
-figure is a compact version of that idea. The new technique is an **agent-based simulation**: many small
-actors, one rule, and a chart that measures what happens. Code: `components/figures/SegregationFigure.tsx`.
+**Inspiré de** [Parable of the Polygons](https://ncase.me/polygons/) de Vi Hart et Nicky Case
+([catalogue](/catalog/vi-parable-of-the-polygons)), lui-même fondé sur le modèle de Thomas Schelling
+de 1971. Notre figure en est une version compacte. La nouvelle technique est une **simulation à base
+d'agents** : beaucoup de petits acteurs, une règle, et un graphique qui mesure ce qui se passe.
+Code : `components/figures/SegregationFigure.tsx`.
 
-## Step 1: Two kinds of agents
+## Étape 1 : deux sortes d'agents
 
-A 20 × 12 board of 13-unit cells: 45% triangles, 45% squares, 10% empty.
+Un plateau de 20 × 12 cases de 13 unités : 45 % de triangles, 45 % de carrés, 10 % de cases vides.
 
 ```ts
 const cells = [...Array(108).fill(TRI), ...Array(108).fill(SQR), ...Array(24).fill(EMPTY)];
-shuffle(cells, mulberry32(seed));   // seeded Fisher–Yates (lesson 12): same board every visit
+shuffle(cells, mulberry32(seed));   // Fisher–Yates à graine (leçon 12) : le même plateau à chaque visite
 ```
 
-- **The board is a flat array** of 240 numbers (0 empty, 1 triangle, 2 square). Index `i` is cell
-  `(i % 20, ⌊i / 20⌋)`, the same row-major trick as the hash buckets.
-- **Kind is shown by shape, not only colour.** Triangles are ink and squares are blue, but someone who can't
-  tell the colours apart can still tell a triangle from a square.
-- **The empty cells matter**: without them nobody could move. 10% is enough room to move without diluting the neighbourhoods.
+- **Le plateau est un tableau plat** de 240 nombres (0 vide, 1 triangle, 2 carré). L'indice `i` est la
+  case `(i % 20, ⌊i / 20⌋)`, le même principe ligne par ligne que pour les compartiments de hachage.
+- **La sorte est montrée par la forme, pas seulement par la couleur.** Les triangles sont à l'encre et
+  les carrés en bleu, mais quelqu'un qui ne distingue pas les couleurs distingue un triangle d'un carré.
+- **Les cases vides comptent** : sans elles, personne ne pourrait bouger. 10 % suffit pour se déplacer
+  sans diluer les quartiers.
 
 <SegregationFigure step={1} />
 
-## Step 2: Eight neighbours
+## Étape 2 : huit voisins
 
-An agent's neighbourhood is the 3 × 3 block around it, minus itself: up to 8 cells, fewer at the edges.
-We precompute every cell's neighbour list once:
+Le voisinage d'un agent est le bloc de 3 × 3 qui l'entoure, sans lui-même : jusqu'à 8 cases, moins sur
+les bords. On précalcule une fois la liste des voisins de chaque case :
 
 ```ts
 for (let dy = -1; dy <= 1; dy++)
@@ -40,91 +42,94 @@ for (let dy = -1; dy <= 1; dy++)
     if ((dx || dy) && inside(x + dx, y + dy)) out.push((y + dy) * W + (x + dx));
 ```
 
-Then "how alike" only counts **occupied** neighbours. An empty cell isn't a vote:
+Ensuite, « à quel point les voisins se ressemblent » ne compte que les voisins **occupés**. Une case
+vide ne vote pas :
 
 ```ts
-frac = occupied ? same / occupied : 1;   // nobody around → nothing to be unhappy about
+frac = occupied ? same / occupied : 1;   // personne autour → aucune raison d'être mécontent
 ```
 
-The highlighted square has 6 occupied neighbours, 3 of them squares: **50% alike**. Two rings (the
-block and the agent) show exactly which cells the number is about.
+Le carré mis en évidence a 6 voisins occupés, dont 3 carrés : **50 % de semblables**. Deux anneaux
+(le bloc et l'agent) montrent exactement à quelles cases se rapporte ce nombre.
 
 <SegregationFigure step={2} />
 
-## Step 3: The rule
+## Étape 3 : la règle
 
-An agent is **unhappy if fewer than ⅓ of its neighbours are alike**. Unhappy agents are drawn
-**hollow**: same shape and colour, no fill.
+Un agent est **mécontent si moins d'⅓ de ses voisins lui ressemblent**. Les mécontents sont dessinés
+**évidés** : même forme, même couleur, sans remplissage.
 
 ```css
 .unhappy { fill: var(--figure-surface); stroke: currentColor; stroke-width: 1.2px; }
 path.unhappy { color: var(--ink); }   /* triangles */
-rect.unhappy { color: var(--blue); }  /* squares   */
+rect.unhappy { color: var(--blue); }  /* carrés    */
 ```
 
-Filled versus hollow reads instantly and keeps the kind visible. On this starting board **48** of 216
-agents are unhappy. The caption states the rule in words, so the figure can be understood without the text around it.
+Plein ou évidé se lit instantanément et garde la sorte visible. Sur ce plateau de départ, **48** des
+216 agents sont mécontents. La légende énonce la règle en mots : la figure se comprend sans le texte
+qui l'entoure.
 
 <SegregationFigure step={3} />
 
-## Step 4: Unhappy agents move
+## Étape 4 : les mécontents déménagent
 
-One **round**: every unhappy agent, in random order, moves to a random empty cell.
+Un **tour** : chaque agent mécontent, dans un ordre aléatoire, déménage vers une case vide au hasard.
 
 ```ts
 function tick(cells, threshold, rand) {
-  const next = cells.slice();                                  // never mutate React state
-  const unhappy = shuffle(indicesOf(next, isUnhappy), rand);   // random order: no agent goes first by position
+  const next = cells.slice();                                  // ne jamais muter l'état React
+  const unhappy = shuffle(indicesOf(next, isUnhappy), rand);   // ordre aléatoire : aucun agent n'est avantagé par sa position
   const empties = indicesOf(next, isEmpty);
   for (const i of unhappy) {
     const k = randInt(rand, empties.length);
     const j = empties[k];
     next[j] = next[i]; next[i] = EMPTY;
-    empties[k] = i;                                            // the cell just left is now free
+    empties[k] = i;                                            // la case quittée est maintenant libre
   }
   return next;
 }
 ```
 
-- **Updating `empties` in place** (`empties[k] = i`) keeps the list correct without rebuilding it.
-- **Play** schedules the next round 350 ms after each render, and **stops by itself when nobody is
-  unhappy**. A simulation that settles should look settled, not keep ticking.
-- One React detail: `tick` uses the random generator, which is a side effect, so it runs in the event
-  handler, **not inside a `setState` updater**. Updaters must be pure; React runs them twice in development.
+- **Mettre à jour `empties` sur place** (`empties[k] = i`) garde la liste juste sans la reconstruire.
+- **Lecture** programme le tour suivant 350 ms après chaque rendu, et **s'arrête d'elle-même quand plus
+  personne n'est mécontent**. Une simulation qui se stabilise doit avoir l'air stable, pas continuer à tourner.
+- Un détail React : `tick` utilise le générateur aléatoire, ce qui est un effet de bord. Il s'exécute
+  donc dans le gestionnaire d'événement, **pas dans une fonction de mise à jour de `setState`**. Ces
+  fonctions doivent être pures ; React les exécute deux fois en développement.
 
 <SegregationFigure step={4} />
 
-## Step 5: Measure it
+## Étape 5 : mesurer
 
-The board shows *what* happens; a number shows *how much*. The metric is the average "alike" fraction
-over all agents, recorded after every round and drawn as a line:
+Le plateau montre *ce qui* se passe ; un nombre montre *combien*. La mesure est la moyenne de la part
+de voisins semblables sur tous les agents, enregistrée après chaque tour et dessinée en ligne :
 
 ```tsx
 <path d={history.map((v, k) => `${k ? "L" : "M"}${chartX(k)} ${chartY(v)}`).join("")} />
 ```
 
-- **`M` for the first point, `L` for the rest**: a polyline from an array in one expression.
-- **Guide lines at 25 / 50 / 75%**, labelled on the right, give the line something to be read against.
-- An **accent dot** marks the latest value.
+- **`M` pour le premier point, `L` pour les autres** : une polyligne à partir d'un tableau, en une expression.
+- **Des lignes de repère à 25 / 50 / 75 %**, étiquetées à droite, donnent à la courbe de quoi être lue.
+- Un **point d'accent** marque la dernière valeur.
 
-With this board the line climbs from **46%** to **75%** in five rounds, then stops. Each agent only
-asked for 33%, yet neighbourhoods end up three-quarters alike.
+Sur ce plateau, la courbe monte de **46 %** à **75 %** en cinq tours, puis s'arrête. Chaque agent ne
+demandait que 33 %, et pourtant les quartiers finissent semblables aux trois quarts.
 
 <SegregationFigure step={5} />
 
-## Step 6: A threshold slider
+## Étape 6 : un curseur pour le seuil
 
-Hand the reader the rule's one parameter. At 50% the board settles near **87%** alike; very high
-thresholds never settle, because agents keep moving and never find a place they're happy with. That's
-the "sandbox" Nicky Case ends every explorable with: once you understand the mechanism, you explore
-it yourself.
+Confiez au lecteur l'unique paramètre de la règle. À 50 %, le plateau se stabilise vers **87 %** de
+semblables ; avec des seuils très élevés, il ne se stabilise jamais, parce que les agents continuent de
+déménager sans trouver d'endroit qui leur convienne. C'est le « bac à sable » par lequel Nicky Case
+termine chaque explication interactive : une fois le mécanisme compris, on l'explore soi-même.
 
 <SegregationFigure />
 
-## What you learned
+## Ce que vous avez appris
 
-1. **Agents in a flat array** with precomputed neighbour lists: simple and fast.
-2. **Encode kind by shape and state by fill**, so colour is never the only signal.
-3. **Simulations step in pure functions**; side effects (randomness) belong in handlers, not updaters.
-4. **Pair the picture with a metric** over time, and **stop when settled**.
-
+1. **Des agents dans un tableau plat** avec des listes de voisins précalculées : simple et rapide.
+2. **Encodez la sorte par la forme et l'état par le remplissage**, pour que la couleur ne soit jamais le seul signal.
+3. **Les simulations avancent avec des fonctions pures** ; les effets de bord (l'aléatoire) vont dans les
+   gestionnaires, pas dans les fonctions de mise à jour.
+4. **Associez l'image à une mesure** dans le temps, et **arrêtez-vous quand c'est stable**.

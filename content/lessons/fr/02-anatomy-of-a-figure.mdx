@@ -1,23 +1,23 @@
-export const metadata = { title: "Anatomy of a figure" };
+export const metadata = { title: "Anatomie d'une figure" };
 
 
-# Anatomy of a figure
+# Anatomie d'une figure
 
-Before drawing anything, build the frame every figure sits in. It's deliberately plain:
-no card, no background, no radius. Just two hairlines and a title.
+Avant de dessiner quoi que ce soit, construisez le cadre qui accueille chaque figure. Il est
+volontairement sobre : pas de carte, pas de fond, pas d'arrondi. Juste deux filets et un titre.
 
 ```text
 ┌ figure.chart ────────────────────────────────────────────┐  margin 32 0 · border-bottom 1px
-│ .head   "Figure 2  Paywall and Free"                     │  min-height 40 · border-bottom 1px
+│ .head   "Figure 2  Payant et gratuit"                    │  min-height 40 · border-bottom 1px
 ├──────────────────────────────────────────────────────────┤
 │ .panel  (margin-inline −8, padding 24 8 20, overflow-x)  │
 │   .canvas (padding 16 4 12, flex column, gap 4)          │
 │     <svg viewBox="…" width="100%">                       │
-│     .labels  (optional HTML captions)                    │
+│     .labels  (légendes HTML facultatives)                │
 └──────────────────────────────────────────────────────────┘
 ```
 
-The component is `components/figures/Figure.tsx`. Its styles are in
+Le composant est `components/figures/Figure.tsx`. Ses styles sont dans
 `components/figures/figure.module.css`.
 
 ```tsx
@@ -27,10 +27,11 @@ The component is `components/figures/Figure.tsx`. Its styles are in
 </figure>
 ```
 
-## 1. Automatic numbering
+## 1. Numérotation automatique
 
-Each figure increments a CSS counter, and the title prints it with `::before`. You never
-type "Figure 3". The lesson layout resets the counter, so numbering starts at 1 on every page.
+Chaque figure incrémente un compteur CSS, et le titre l'affiche avec `::before`. Vous n'écrivez
+jamais « Figure 3 ». La mise en page des leçons remet le compteur à zéro, donc la numérotation
+recommence à 1 sur chaque page.
 
 ```css
 .prose { counter-reset: figure; }
@@ -38,79 +39,80 @@ type "Figure 3". The lesson layout resets the counter, so numbering starts at 1 
 .title::before { content: "Figure " counter(figure); margin-right: 8px; color: var(--text-tertiary); }
 ```
 
-## 2. The viewBox is your drawing grid
+## 2. La viewBox est votre grille de dessin
 
-The SVG has `width: 100%` and `height: auto`. Coordinates live in the **viewBox**, not in
-pixels. A viewBox of `0 6 480 122` means: the visible area starts at (0, 6) and is 480
-units wide and 122 tall. The drawing scales with the column, and every number you write
-stays a simple, readable integer.
+Le SVG a `width: 100%` et `height: auto`. Les coordonnées vivent dans la **viewBox**, pas en
+pixels. Une viewBox de `0 6 480 122` signifie : la zone visible commence en (0, 6) et mesure
+480 unités de large sur 122 de haut. Le dessin suit la largeur de la colonne, et chaque nombre
+que vous écrivez reste un entier simple et lisible.
 
-Here's the paywall figure's viewBox with the grid shown. The blue dashed rectangle is the
-edge of the viewBox, and grid lines are every 24 units:
+Voici la viewBox de la figure du paywall avec la grille affichée. Le rectangle pointillé bleu
+est le bord de la viewBox, et les lignes de la grille sont espacées de 24 unités :
 
 <PaywallFigure step={1} />
 
-Two habits that keep figures clean:
+Deux habitudes qui gardent les figures propres :
 
-- **Work on a coarse grid.** Positions are multiples of 4 or 8. Content starts at
-  x = 24 and ends 24 before the edge (456).
-- **Crop the viewBox to the content.** The `6` in `0 6 480 122` trims empty space above the
-  first label. The parts of the drawing still line up because only the visible window moved.
+- **Travaillez sur une grille grossière.** Les positions sont des multiples de 4 ou de 8. Le
+  contenu commence à x = 24 et s'arrête 24 avant le bord (456).
+- **Recadrez la viewBox sur le contenu.** Le `6` de `0 6 480 122` coupe l'espace vide au-dessus
+  du premier libellé. Les éléments du dessin restent alignés, puisque seule la fenêtre visible a bougé.
 
-## 3. Never smaller than readable
+## 3. Jamais plus petit que lisible
 
-A drawing that scales down also scales its text down. The fix is a minimum width
-calculated from the viewBox:
+Un dessin qui rétrécit rétrécit aussi son texte. La solution : une largeur minimale calculée à
+partir de la viewBox.
 
 ```css
 .svg {
-  --canvas: 480;      /* viewBox width            */
-  --label-size: 10;   /* font-size inside the SVG */
+  --canvas: 480;      /* largeur de la viewBox   */
+  --label-size: 10;   /* taille du texte dans le SVG */
   min-width: calc(var(--canvas) * 11px / var(--label-size));   /* = 528px */
 }
 .panel { overflow: auto hidden; margin-inline: -8px; padding-inline: 8px; }
 ```
 
-At 528px wide, one viewBox unit is 1.1px, so a 10-unit label renders at 11px. Below that
-width, the `.panel` **scrolls sideways** instead of shrinking the text. Narrow the window to
-see it. The negative margin gives dots and text halos 8px to spill past the column without
-being clipped.
+À 528 px de large, une unité de la viewBox vaut 1,1 px, donc un libellé de 10 unités s'affiche
+à 11 px. En dessous de cette largeur, le `.panel` **défile horizontalement** au lieu de réduire
+le texte. Rétrécissez la fenêtre pour le voir. La marge négative laisse 8 px aux points et aux
+halos de texte pour déborder de la colonne sans être coupés.
 
-## 4. Text halos
+## 4. Les halos de texte
 
-Labels often sit on top of guide lines. Instead of masks or a background rectangle, every
-label gets a thick stroke in the **page background colour**, painted *under* the fill:
+Les libellés se posent souvent sur des lignes de repère. Plutôt qu'un masque ou un rectangle de
+fond, chaque libellé reçoit un contour épais de la **couleur du fond de la page**, peint *sous*
+le remplissage :
 
 ```css
 .text {
   fill: var(--text-tertiary);
-  stroke: var(--figure-surface);   /* = page background */
+  stroke: var(--figure-surface);   /* = fond de la page */
   stroke-width: 8px;
   stroke-linejoin: round;
-  paint-order: stroke;             /* stroke first, fill on top */
+  paint-order: stroke;             /* le contour d'abord, le remplissage par-dessus */
 }
 ```
 
 <HaloDemo />
 
-## 5. Tokens, not colours
+## 5. Des tokens, pas des couleurs
 
-The figures never use a hex value. Everything comes from a 12-step gray ramp that flips in
-dark mode (see `app/globals.css`):
+Les figures n'utilisent jamais de valeur hexadécimale. Tout vient d'une gamme de 12 gris qui
+s'inverse en mode sombre (voir `app/globals.css`) :
 
-| Role | Token | Used for |
+| Rôle | Token | Utilisé pour |
 |---|---|---|
-| ink | `color-mix(in oklab, var(--gray-12) 35%, var(--gray-11))` | dots, solid lines |
-| support | `var(--gray-9)` | dashed guides, outlines, leaders |
-| tertiary | `var(--text-tertiary)` | labels |
-| surface | `var(--background-primary)` | text halos |
-| accent | `var(--blue)` | one highlighted thing, at most |
+| encre | `color-mix(in oklab, var(--gray-12) 35%, var(--gray-11))` | points, lignes pleines |
+| support | `var(--gray-9)` | repères pointillés, contours, lignes de rappel |
+| tertiaire | `var(--text-tertiary)` | libellés |
+| surface | `var(--background-primary)` | halos de texte |
+| accent | `var(--blue)` | un seul élément mis en avant, au maximum |
 
-Switch your system to dark mode and every figure follows.
+Utilisez le sélecteur de thème en haut de la page (ou le réglage de votre système) et toutes les
+figures suivent.
 
-## 6. Accessibility
+## 6. Accessibilité
 
-The SVG is decoration for sighted readers. The idea itself goes in one sentence on the
-figure: `aria-label="Behind the wall, one in four gets through."`. The `<svg>` and the
-caption row get `aria-hidden="true"`.
-
+Le SVG est une décoration pour les lecteurs voyants. L'idée elle-même tient en une phrase posée
+sur la figure : `aria-label="Derrière le mur, un sur quatre passe."`. Le `<svg>` et la ligne de
+légendes reçoivent `aria-hidden="true"`.

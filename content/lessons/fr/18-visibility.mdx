@@ -1,20 +1,21 @@
-export const metadata = { title: "2D Visibility, step by step" };
+export const metadata = { title: "Visibilité 2D, étape par étape" };
 
 
-# 2D Visibility, step by step
+# Visibilité 2D, étape par étape
 
-**The idea to show:** what can a light (or a player, or a guard) see in a room full of walls? The
-answer is one polygon, and you can find it by **looking only at the corners**. Drag the light and the
-polygon reshapes itself.
+**L'idée à montrer :** que peut voir une lumière (ou un joueur, ou un garde) dans une pièce pleine de
+murs ? La réponse est un seul polygone, et on peut le trouver en **ne regardant que les coins**.
+Déplacez la lumière et le polygone se redessine.
 
-**Inspired by** Amit Patel's [2D Visibility](https://www.redblobgames.com/articles/visibility/)
-([catalog](/catalog/amit-2d-visibility)), which uses an angular sweep. We use a simpler variant of
-the same idea (cast rays at the corners) in our own figure. The new techniques are **ray–segment
-intersection** and **building a polygon from sorted angles**. Code: `components/figures/VisibilityFigure.tsx`.
+**Inspiré de** [2D Visibility](https://www.redblobgames.com/articles/visibility/) d'Amit Patel
+([catalogue](/catalog/amit-2d-visibility)), qui utilise un balayage angulaire. Nous utilisons une
+variante plus simple de la même idée (lancer des rayons vers les coins) dans notre propre figure. Les
+nouvelles techniques sont **l'intersection rayon–segment** et **la construction d'un polygone à partir
+d'angles triés**. Code : `components/figures/VisibilityFigure.tsx`.
 
-## Step 1: Walls are segments
+## Étape 1 : les murs sont des segments
 
-Everything solid is a list of **line segments**, pairs of points. A box is four segments:
+Tout ce qui est solide est une liste de **segments**, des paires de points. Une boîte, ce sont quatre segments :
 
 ```ts
 const box = (x, y, w, h) => {
@@ -22,51 +23,52 @@ const box = (x, y, w, h) => {
   return [[a, b], [b, c], [c, d], [d, a]];
 };
 const WALLS  = [...box(96, 60, 56, 36), ...box(304, 140, 52, 44), ...box(380, 56, 32, 32), lineA, lineB];
-const BORDER = box(24, 24, 432, 192);   // the room itself — rays must stop somewhere
+const BORDER = box(24, 24, 432, 192);   // la pièce elle-même — les rayons doivent bien s'arrêter quelque part
 ```
 
-That's 18 segments with **20 distinct corners** (deduplicated with a `Map` keyed by `"x,y"`, since
-neighbouring segments share endpoints). Walls are 2px ink and the room border is a thin leader line:
-the room frames the scene, the walls are the subject.
+Cela fait 18 segments et **20 coins distincts** (dédoublonnés avec une `Map` dont la clé est `"x,y"`,
+car des segments voisins partagent leurs extrémités). Les murs sont à l'encre, en 2 px, et le bord de
+la pièce est une fine ligne de rappel : la pièce encadre la scène, les murs en sont le sujet.
 
 <VisibilityFigure step={1} />
 
-## Step 2: A light to drag
+## Étape 2 : une lumière à déplacer
 
-The light reuses lesson 10's technique, now packaged as a hook (`useSvgDrag`): pointer capture plus
-the inverse screen matrix, wrapped in three handlers you spread onto the element.
+La lumière reprend la technique de la leçon 10, désormais rangée dans un hook (`useSvgDrag`) : capture
+du pointeur plus inverse de la matrice d'écran, emballés dans trois gestionnaires à étaler sur l'élément.
 
 ```tsx
 const drag = useSvgDrag(svgRef, (p) => setLight(clampToRoom(p)));
-<circle className={s.hit} r={16} {...drag} />                       {/* big, invisible: grab here */}
-<circle className={s.handle} r={6} style={{ pointerEvents: "none" }} />  {/* small, visible */}
+<circle className={s.hit} r={16} {...drag} />                       {/* grand, invisible : on attrape ici */}
+<circle className={s.handle} r={6} style={{ pointerEvents: "none" }} />  {/* petit, visible */}
 ```
 
-Unlike the grid endpoints, the light moves **continuously**, not tile by tile. It's clamped 4 units
-inside the room so a ray never starts exactly on the border.
+Contrairement aux extrémités de la grille, la lumière se déplace **en continu**, pas case par case.
+Elle est retenue à 4 unités à l'intérieur de la pièce, pour qu'un rayon ne parte jamais pile sur le bord.
 
 <VisibilityFigure step={2} />
 
-## Step 3: Look at every corner
+## Étape 3 : viser chaque coin
 
-Here's the key insight. Between two corners, the nearest wall in any direction doesn't change, so
-the visible area can only change shape **at a corner**. So we only need to look in 20 directions,
-one per corner:
+Voici l'idée clé. Entre deux coins, le mur le plus proche dans une direction donnée ne change pas : la
+zone visible ne peut donc changer de forme **qu'à un coin**. Il suffit de regarder dans 20 directions,
+une par coin :
 
 ```ts
 const angle = Math.atan2(corner.y - light.y, corner.x - light.x);
 ```
 
-`Math.atan2(dy, dx)` gives the direction from the light to a point, from −π to π, correct in every
-quadrant (plain `atan(dy/dx)` loses the sign). Some of these dashed rays pass straight through walls.
-That's what the next step fixes.
+`Math.atan2(dy, dx)` donne la direction de la lumière vers un point, de −π à π, juste dans tous les
+quadrants (un simple `atan(dy/dx)` perd le signe). Certains de ces rayons pointillés traversent des
+murs. C'est ce que corrige l'étape suivante.
 
 <VisibilityFigure step={3} />
 
-## Step 4: Stop at the first wall
+## Étape 4 : s'arrêter au premier mur
 
-A ray starts at the light `o` and goes in direction `d`. A segment runs from `a` to `b`. They meet
-where `o + t·d = a + u·(b − a)`. Two unknowns, two equations (x and y), solved with 2D cross products:
+Un rayon part de la lumière `o` dans la direction `d`. Un segment va de `a` à `b`. Ils se rencontrent
+là où `o + t·d = a + u·(b − a)`. Deux inconnues, deux équations (x et y), résolues avec des produits
+vectoriels en 2D :
 
 ```ts
 const cross = (p, q) => p.x * q.y - p.y * q.x;
@@ -74,46 +76,47 @@ const cross = (p, q) => p.x * q.y - p.y * q.x;
 function hit(o, d, [a, b]) {
   const e = { x: b.x - a.x, y: b.y - a.y };
   const den = cross(d, e);
-  if (Math.abs(den) < 1e-9) return null;         // parallel: never meet
+  if (Math.abs(den) < 1e-9) return null;         // parallèles : ne se rencontrent jamais
   const ao = { x: a.x - o.x, y: a.y - o.y };
-  const t = cross(ao, e) / den;                   // distance along the ray
-  const u = cross(ao, d) / den;                   // position along the segment, 0 … 1
-  return t > 0 && u >= 0 && u <= 1 ? t : null;    // in front of the light, and within the segment
+  const t = cross(ao, e) / den;                   // distance le long du rayon
+  const u = cross(ao, d) / den;                   // position sur le segment, 0 … 1
+  return t > 0 && u >= 0 && u <= 1 ? t : null;    // devant la lumière, et dans le segment
 }
 ```
 
-Test the ray against **all 18 segments** and keep the **smallest `t`**: the first wall it meets. Each
-ray now ends at a dot where it actually stops. Some stop at their corner; others are blocked earlier.
+Testez le rayon contre **les 18 segments** et gardez le **plus petit `t`** : le premier mur rencontré.
+Chaque rayon s'arrête maintenant sur un point, là où il bute vraiment. Certains s'arrêtent à leur coin ;
+d'autres sont bloqués avant.
 
 <VisibilityFigure step={4} />
 
-## Step 5: Sweep, sort, fill
+## Étape 5 : balayer, trier, remplir
 
-One ray per corner isn't quite enough. A ray that grazes a corner doesn't tell you what's *behind*
-it. So for every corner we cast **three** rays: exactly at it, and a hair (0.0001 radians) either side.
-One of them slips past the corner and finds the wall behind it.
+Un rayon par coin ne suffit pas tout à fait. Un rayon qui frôle un coin ne dit pas ce qu'il y a
+*derrière*. Pour chaque coin, on lance donc **trois** rayons : pile dessus, et un cheveu (0,0001 radian)
+de chaque côté. L'un d'eux passe à côté du coin et trouve le mur qui est derrière.
 
 ```ts
 for (const c of CORNERS) {
   const a = Math.atan2(c.y - o.y, c.x - o.x);
   for (const da of [-1e-4, 0, 1e-4]) rays.push({ angle: a + da, p: cast(o, a + da) });
 }
-rays.sort((r1, r2) => r1.angle - r2.angle);     // go round the light in order
+rays.sort((r1, r2) => r1.angle - r2.angle);     // faire le tour de la lumière dans l'ordre
 const polygon = rays.map((r, i) => `${i ? "L" : "M"}${r.p.x} ${r.p.y}`).join("") + "Z";
 ```
 
-**Sorting by angle** turns 60 scattered points into the outline of one shape, visited in order around
-the light. Filled with a light accent tint, that's the visible area. With 60 rays, it updates every
-time the pointer moves, with no visible lag.
+**Trier par angle** transforme 60 points épars en contour d'une seule forme, parcouru dans l'ordre
+autour de la lumière. Rempli d'une légère teinte d'accent, c'est la zone visible. Avec 60 rayons, elle
+se met à jour à chaque mouvement du pointeur, sans latence visible.
 
 <VisibilityFigure step={5} />
 
-## Step 6: Light, not geometry
+## Étape 6 : de la lumière, pas de la géométrie
 
-Two final touches turn the diagram into a light:
+Deux dernières touches transforment le schéma en lumière :
 
-**A radial gradient** that follows the light. `gradientUnits="userSpaceOnUse"` means `cx`, `cy` and `r`
-are in viewBox units, so the gradient can be centred on the light's current position:
+**Un dégradé radial** qui suit la lumière. `gradientUnits="userSpaceOnUse"` signifie que `cx`, `cy` et
+`r` sont en unités de la viewBox : le dégradé peut se centrer sur la position actuelle de la lumière.
 
 ```tsx
 <radialGradient id={gradId} gradientUnits="userSpaceOnUse" cx={light.x} cy={light.y} r={300}>
@@ -123,18 +126,18 @@ are in viewBox units, so the gradient can be centred on the light's current posi
 <path d={polygon} fill={`url(#${gradId})`} />
 ```
 
-The gradient's `id` comes from React's `useId()`, cleaned of characters that aren't safe in `url(#…)`,
-because two figures on one page with the same `id` would steal each other's gradient.
+L'`id` du dégradé vient du `useId()` de React, débarrassé des caractères non sûrs dans `url(#…)` :
+deux figures sur une même page avec le même `id` se voleraient leur dégradé.
 
-**The keyboard**: the light is focusable and the arrow keys move it 8 units at a time. Rays and hit dots
-are scaffolding, so they go, leaving only walls, light and the lit area.
+**Le clavier** : la lumière peut recevoir le focus et les flèches la déplacent de 8 unités à la fois.
+Les rayons et les points d'impact sont des échafaudages : ils disparaissent, et il ne reste que les
+murs, la lumière et la zone éclairée.
 
 <VisibilityFigure />
 
-## What you learned
+## Ce que vous avez appris
 
-1. **Represent the world as segments**; the interesting points are their corners.
-2. **Ray–segment intersection** with cross products; nearest `t` wins.
-3. **Cast at, and either side of, each corner; sort by `atan2`** to get a polygon.
-4. **`userSpaceOnUse` gradients** can follow a moving point; **`useId`** keeps SVG ids unique.
-
+1. **Représentez le monde par des segments** ; les points intéressants sont leurs coins.
+2. **Intersection rayon–segment** par produits vectoriels ; le plus petit `t` l'emporte.
+3. **Lancez des rayons sur chaque coin et juste à côté ; triez par `atan2`** pour obtenir un polygone.
+4. **Les dégradés `userSpaceOnUse`** peuvent suivre un point mobile ; **`useId`** garde des id SVG uniques.

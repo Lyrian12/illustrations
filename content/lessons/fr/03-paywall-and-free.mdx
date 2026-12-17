@@ -1,21 +1,22 @@
-export const metadata = { title: "Paywall and Free, step by step" };
+export const metadata = { title: "Payant et gratuit, étape par étape" };
 
 
-# Paywall and Free, step by step
+# Payant et gratuit, étape par étape
 
-The idea to show: **behind a paywall, only one in four gets through; when it's free,
-everyone does.** Everything below is in `components/figures/PaywallFigure.tsx`. The
-`step` prop renders the figure at each stage, so every picture here is the real component.
+L'idée à montrer : **derrière un paywall, un seul sur quatre passe ; quand c'est gratuit,
+tout le monde passe.** Tout ce qui suit se trouve dans `components/figures/PaywallFigure.tsx`.
+La prop `step` affiche la figure à chaque étape de sa construction : chaque image de cette page
+est le vrai composant.
 
-<Note title="Motion">
-Steps 5–8 animate. If your system has "reduce motion" turned on, you'll see the still frame
-instead. That's step 8, working as intended.
+<Note title="Mouvement">
+Les étapes 5 à 8 sont animées. Si votre système a l'option « réduire les animations » activée,
+vous verrez l'image fixe à la place. C'est l'étape 8, qui fonctionne comme prévu.
 </Note>
 
-## Step 1: Pick the canvas
+## Étape 1 : choisir le canevas
 
-Decide the coordinate system before drawing anything. The figure has two rows, each needing
-a label and a lane, so: 480 wide, 122 tall, starting at y = 6.
+Décidez du système de coordonnées avant de dessiner quoi que ce soit. La figure a deux rangées,
+chacune avec un libellé et un couloir, donc : 480 de large, 122 de haut, à partir de y = 6.
 
 ```tsx
 <svg viewBox="0 6 480 122" fill="none" aria-hidden="true">
@@ -23,10 +24,11 @@ a label and a lane, so: 480 wide, 122 tall, starting at y = 6.
 
 <PaywallFigure step={1} />
 
-## Step 2: A lane and its label
+## Étape 2 : un couloir et son libellé
 
-A **lane** is a dashed guide line that dots will travel along. It runs from x = 24 to
-x = 456, so it's **432 units** long. Remember that number. The label sits 20 units above it.
+Un **couloir** est une ligne de repère pointillée le long de laquelle les points vont avancer.
+Il va de x = 24 à x = 456 : il mesure donc **432 unités**. Retenez ce nombre. Le libellé se place
+20 unités au-dessus.
 
 ```tsx
 const START = 24, END = 456;
@@ -39,15 +41,15 @@ const START = 24, END = 456;
 .guide { stroke: var(--gray-9); stroke-width: 1px; stroke-dasharray: 2 4; }
 ```
 
-`M24 40H456` reads as "move to (24, 40), then a horizontal line to x = 456". The `H`
-command saves you repeating the y value.
+`M24 40H456` se lit « aller en (24, 40), puis tracer une ligne horizontale jusqu'à x = 456 ».
+La commande `H` évite de répéter la valeur de y.
 
 <PaywallFigure step={2} />
 
-## Step 3: The wall
+## Étape 3 : le mur
 
-Put the wall at the exact middle of the lane, `(24 + 456) / 2 = 240`. Draw it as a
-2px solid bar, 28 tall, centred on the lane.
+Placez le mur exactement au milieu du couloir, `(24 + 456) / 2 = 240`. Dessinez-le comme une
+barre pleine de 2 px, haute de 28, centrée sur le couloir.
 
 ```tsx
 const WALL = (START + END) / 2;   // 240
@@ -56,11 +58,11 @@ const WALL = (START + END) / 2;   // 240
 
 <PaywallFigure step={3} />
 
-## Step 4: Draw a still frame first
+## Étape 4 : dessiner d'abord une image fixe
 
-Before animating anything, place dots by hand so the picture **already tells the story when
-nothing moves**. Five dots queue up at the wall, and the gaps tighten as they approach it
-(48, 48, 48, 40). One dot got through and is far ahead.
+Avant d'animer quoi que ce soit, placez les points à la main pour que l'image **raconte déjà
+l'histoire quand rien ne bouge**. Cinq points font la queue devant le mur, et les écarts se
+resserrent à son approche (48, 48, 48, 40). Un point est passé et file loin devant.
 
 ```tsx
 const PAYWALL_STILL = [40, 88, 136, 184, 224, 352];
@@ -68,34 +70,34 @@ const PAYWALL_STILL = [40, 88, 136, 184, 224, 352];
 
 <PaywallFigure step={4} />
 
-This frame is the one shown to people who prefer reduced motion (step 8). It's not a
-fallback added at the end. It's the design.
+C'est cette image qui s'affiche pour les personnes qui préfèrent réduire les animations
+(étape 8). Ce n'est pas une solution de repli ajoutée à la fin : c'est le design.
 
-## Step 5: One dot moving
+## Étape 5 : un point en mouvement
 
-Every dot is drawn at the **start** of the lane (`cx={24}`) and moved only with
-`transform`. That's cheap to animate and keeps the SVG coordinates simple.
+Chaque point est dessiné au **début** du couloir (`cx={24}`) et déplacé uniquement avec
+`transform`. C'est peu coûteux à animer et cela garde des coordonnées SVG simples.
 
 ```css
 @keyframes flow {
   0%       { opacity: 0; transform: translate(0); }
   6%, 94%  { opacity: 1; }
-  100%     { opacity: 0; transform: translate(432px); }   /* the lane length */
+  100%     { opacity: 0; transform: translate(432px); }   /* la longueur du couloir */
 }
 .flow { animation: flow 8s linear infinite; }
 ```
 
-- **`linear`**: things on a conveyor move at a constant speed. Easing would make them look
-  like they're thinking.
-- **Fade at both ends** (0 → 6% and 94 → 100%) hides the moment the loop restarts.
-- Inside an SVG, `translate(432px)` means 432 **viewBox units**, so it scales with the drawing.
+- **`linear`** : ce qui avance sur un tapis roulant va à vitesse constante. Un easing donnerait
+  l'impression que les points réfléchissent.
+- **Un fondu aux deux bouts** (0 → 6 % et 94 → 100 %) masque le moment où la boucle recommence.
+- Dans un SVG, `translate(432px)` signifie 432 **unités de la viewBox** : l'animation suit l'échelle du dessin.
 
 <PaywallFigure step={5} />
 
-## Step 6: Eight dots, one per second
+## Étape 6 : huit points, un par seconde
 
-Eight dots share the same 8-second animation. Give each one an `animation-delay` of
-**−i seconds**:
+Huit points partagent la même animation de 8 secondes. Donnez à chacun un `animation-delay` de
+**−i secondes** :
 
 ```tsx
 {passes.map((ok, i) => (
@@ -104,50 +106,50 @@ Eight dots share the same 8-second animation. Give each one an `animation-delay`
 ))}
 ```
 
-A *negative* delay starts the animation as if it had already been running for that long.
-So on first paint the lane is already full, with one dot every 54 units, and a new one
-enters every second. Positive delays would leave the lane empty for 7 seconds.
+Un délai *négatif* lance l'animation comme si elle tournait déjà depuis ce temps-là. Dès le
+premier affichage, le couloir est donc plein, avec un point toutes les 54 unités, et un nouveau
+point entre chaque seconde. Des délais positifs laisseraient le couloir vide pendant 7 secondes.
 
 <PaywallFigure step={6} />
 
-## Step 7: The paywall
+## Étape 7 : le paywall
 
-Now some dots get a second animation, `blocked`. They travel at the **same speed** and stop
-just before the wall:
+Certains points reçoivent maintenant une seconde animation, `blocked`. Ils avancent à la
+**même vitesse** et s'arrêtent juste avant le mur :
 
 ```css
 @keyframes blocked {
   0%        { opacity: 0; transform: translate(0); }
   6%        { opacity: 1; }
   47%       { opacity: 1; transform: translate(204px); }   /* x = 24 + 204 = 228 */
-  62%, 100% { opacity: 0; transform: translate(204px); }   /* fade in place */
+  62%, 100% { opacity: 0; transform: translate(204px); }   /* fondu sur place */
 }
 ```
 
-Check the speed. `flow` moves 432 units in 8s, which is **54 units/s**. `blocked` moves 204
-units in 47% of 8s = 3.76s, which is **54.3 units/s**. That's the same speed, so before the
-wall you can't tell which dots will make it, and none overtakes another. Getting this wrong
-is the most common reason a figure like this looks off.
+Vérifiez la vitesse. `flow` parcourt 432 unités en 8 s, soit **54 unités/s**. `blocked` parcourt
+204 unités en 47 % de 8 s = 3,76 s, soit **54,3 unités/s**. C'est la même vitesse : avant le mur,
+impossible de savoir quels points passeront, et aucun n'en double un autre. Se tromper ici est la
+raison la plus fréquente pour laquelle une telle figure sonne faux.
 
-Which dots get through:
+Quels points passent :
 
 ```tsx
-const PAYWALL_PASSES = [false, false, true, false, false, false, true, false]; // 2 of 8
+const PAYWALL_PASSES = [false, false, true, false, false, false, true, false]; // 2 sur 8
 ```
 
-Two of eight is **one in four**. The data *is* the message, so put it in an array you can
-read, not scattered through the markup.
+Deux sur huit, c'est **un sur quatre**. Les données *sont* le message : mettez-les dans un tableau
+lisible, pas éparpillées dans le balisage.
 
 <PaywallFigure step={7} />
 
-## Step 8: Second lane, reduced motion, halos
+## Étape 8 : second couloir, réduction des animations, halos
 
-The finished figure:
+La figure terminée :
 
-- A second lane, **"Free to read"**, 64 units below the first. All eight dots use `flow`.
-  Its wall is drawn with the **dashed guide** style: the wall is still marked, but open.
-- Two groups per lane. `.moving` holds the animated dots, and `.still` holds the hand-placed
-  frame from step 4. Animations only exist inside `prefers-reduced-motion: no-preference`:
+- Un second couloir, **« Libre d'accès »**, 64 unités sous le premier. Les huit points utilisent
+  `flow`. Son mur est dessiné avec le style **repère pointillé** : le mur est toujours indiqué, mais ouvert.
+- Deux groupes par couloir. `.moving` contient les points animés, `.still` l'image placée à la main
+  à l'étape 4. Les animations n'existent que dans `prefers-reduced-motion: no-preference` :
 
 ```css
 .moving { display: none; }
@@ -161,16 +163,15 @@ The finished figure:
 }
 ```
 
-- The grid is gone, and labels get their halo back.
+- La grille disparaît, et les libellés retrouvent leur halo.
 
 <PaywallFigure />
 
-## Recap
+## Récapitulatif
 
-1. Choose the viewBox and draw on a coarse grid.
-2. Draw the static structure: guides, labels, the wall.
-3. Design the still frame first. It has to tell the story with nothing moving.
-4. Animate with `transform` only, `linear`, one shared duration, and negative delays.
-5. Keep every moving thing at the same speed. Encode the idea (2 of 8) as data.
-6. Put motion behind `prefers-reduced-motion: no-preference`.
-
+1. Choisissez la viewBox et dessinez sur une grille grossière.
+2. Dessinez la structure fixe : repères, libellés, le mur.
+3. Concevez d'abord l'image fixe. Elle doit raconter l'histoire sans que rien ne bouge.
+4. Animez uniquement avec `transform`, en `linear`, avec une durée commune et des délais négatifs.
+5. Faites avancer tout ce qui bouge à la même vitesse. Encodez l'idée (2 sur 8) sous forme de données.
+6. Placez le mouvement derrière `prefers-reduced-motion: no-preference`.

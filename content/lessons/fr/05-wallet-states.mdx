@@ -1,67 +1,68 @@
-export const metadata = { title: "Wallet States, step by step" };
+export const metadata = { title: "États du portefeuille, étape par étape" };
 
 
-# Wallet States, step by step
+# États du portefeuille, étape par étape
 
-The idea to show: **a wallet card moves between four states, and here's how you get
-from one to the next.** It's a wireframe, not a screenshot. Real UI would bring its colours,
-fonts and content into the drawing, and the diagram would stop being about states. The code
-is in `components/figures/WalletStatesFigure.tsx`.
+L'idée à montrer : **une carte de portefeuille passe par quatre états, et voici comment aller de
+l'un à l'autre.** C'est un schéma filaire, pas une capture d'écran. Une vraie interface apporterait
+ses couleurs, ses polices et son contenu, et le schéma cesserait de parler des états. Le code est
+dans `components/figures/WalletStatesFigure.tsx`.
 
-## Step 1: One card, five primitives
+## Étape 1 : une carte, cinq primitives
 
-Every shape in this figure is one of five classes:
+Chaque forme de cette figure relève de l'une de cinq classes :
 
-| Primitive | Looks like | Used for |
+| Primitive | Aspect | Utilisée pour |
 |---|---|---|
-| `plate` | page bg at 82%, 0.75px outline, rx 9 | the card body |
-| `chip` | 14% ink + 0.5px outline | icons, buttons, swatches |
-| `ink` | solid 18% ink bars with full radius | text placeholders |
-| `focus` | 22% blue + blue outline | what the state is acting on |
-| `sheet` | page bg at 40%, dashed outline | something floating above the card |
+| `plate` | fond de page à 82 %, contour de 0,75 px, rx 9 | le corps de la carte |
+| `chip` | encre à 14 % + contour fin | icônes, boutons, pastilles de couleur |
+| `ink` | barres pleines d'encre à 18 %, arrondi complet | texte simulé |
+| `focus` | bleu à 22 % + contour bleu | ce sur quoi l'état agit |
+| `sheet` | fond de page à 40 %, contour pointillé | un élément qui flotte au-dessus de la carte |
 
-An expanded card is 88 × 56. Its parts are placed as offsets from the card's x, so the same
-component works anywhere in the row:
+Une carte dépliée mesure 88 × 56. Ses éléments sont placés en décalage par rapport au x de la carte,
+pour que le même composant fonctionne n'importe où dans la rangée :
 
 ```tsx
 <rect className={s.plate} x={x}      y={56}  width={88} height={56} rx={9} />
-<rect className={s.chip}  x={x + 7}  y={63}  width={8}  height={8}  rx={2} />   {/* icon   */}
-<rect className={s.chip}  x={x + 51} y={63}  width={30} height={9}  rx={4.5} /> {/* menu   */}
-<rect className={s.ink}   x={x + 8}  y={93}  width={28} height={4}  rx={2} />   {/* name   */}
-<rect className={s.ink}   x={x + 8}  y={101} width={20} height={3}  rx={1.5} /> {/* amount */}
-<rect className={s.chip}  x={x + 51} y={95}  width={30} height={10} rx={5} />   {/* button */}
+<rect className={s.chip}  x={x + 7}  y={63}  width={8}  height={8}  rx={2} />   {/* icône   */}
+<rect className={s.chip}  x={x + 51} y={63}  width={30} height={9}  rx={4.5} /> {/* menu    */}
+<rect className={s.ink}   x={x + 8}  y={93}  width={28} height={4}  rx={2} />   {/* nom     */}
+<rect className={s.ink}   x={x + 8}  y={101} width={20} height={3}  rx={1.5} /> {/* montant */}
+<rect className={s.chip}  x={x + 51} y={95}  width={30} height={10} rx={5} />   {/* bouton  */}
 ```
 
-The radius always equals half the height (`rx = height / 2`) on bars and pills. That's
-what makes them read as text and buttons rather than boxes.
+Le rayon vaut toujours la moitié de la hauteur (`rx = height / 2`) pour les barres et les pilules.
+C'est ce qui les fait lire comme du texte et des boutons plutôt que comme des boîtes.
 
 <WalletStatesFigure step={1} />
 
-## Step 2: Four states in a row
+## Étape 2 : quatre états à la suite
 
-- **collapsed** is a smaller 64 × 40 card at y = 64. Both card sizes are centred on
-  **y = 84**, which becomes the line the arrows run along.
-- **customize** adds a `sheet` floating above the card (y = 34, 16 tall) holding eight
-  colour swatches, 9 units apart.
-- Names are 11px, weight 500, centred under each card at y = 130.
+- **replié** est une carte plus petite de 64 × 40 à y = 64. Les deux tailles de carte sont centrées
+  sur **y = 84**, qui devient la ligne le long de laquelle courent les flèches.
+- **personnaliser** ajoute une `sheet` flottant au-dessus de la carte (y = 34, haute de 16) avec huit
+  pastilles de couleur espacées de 9 unités.
+- Les noms font 11 px, graisse 500, centrés sous chaque carte à y = 130.
 
 <WalletStatesFigure step={2} />
 
-## Step 3: Focus
+## Étape 3 : le focus
 
-Only one colour is allowed, and it means **"this is what changed"**. In *customize* that's
-the selected swatch. In *edit nickname* it's a focus ring behind the name bar
-(`x + 5, 91, 34 × 8`) and the button, now active.
+Une seule couleur est autorisée, et elle signifie **« voici ce qui a changé »**. Dans *personnaliser*,
+c'est la pastille sélectionnée. Dans *modifier le surnom*, c'est un anneau de focus derrière la barre
+du nom (`x + 5, 91, 34 × 8`) et le bouton, désormais actif.
 
 <WalletStatesFigure step={3} />
 
-## Step 4: Arrows and labels
+## Étape 4 : flèches et libellés
 
-Arrows are a 1px leader plus a 5 × 3 chevron, with the action label 7 units above:
+Une flèche est une ligne de rappel de 1 px plus un chevron de 5 × 3, avec le libellé de l'action
+7 unités au-dessus :
 
 ```tsx
 function Arrow({ from, to, y, label, below }) {
-  const dir = Math.sign(to - from);   // works for both directions
+  const dir = Math.sign(to - from);   // fonctionne dans les deux sens
   return (<g>
     <path className={s.leader} d={`M${from} ${y}H${to}`} />
     <path className={s.leader} d={`M${to - 5*dir} ${y - 3}L${to} ${y}L${to - 5*dir} ${y + 3}`} />
@@ -70,12 +71,12 @@ function Arrow({ from, to, y, label, below }) {
 }
 ```
 
-- A **two-way pair** (edit / done) is split ±8 from the centre line, at y = 76 and 92, with
-  the return label underneath.
-- The **"save"** path goes *around* everything: down from customize, along the bottom, and up
-  into collapsed (`M328 138V160H56V138`). Right angles keep it from looking like another
-  step in the row.
-- Labels use the same 8px halo as the other figures, so "save" sits cleanly on its line.
+- Une **paire aller-retour** (modifier / terminé) est écartée de ±8 de la ligne centrale, à y = 76 et
+  92, avec le libellé du retour en dessous.
+- Le chemin **« enregistrer »** fait le tour de tout : il descend de personnaliser, longe le bas et
+  remonte dans replié (`M328 138V160H56V138`). Les angles droits évitent qu'il passe pour une étape
+  de plus dans la rangée.
+- Les libellés ont le même halo de 8 px que dans les autres figures : « enregistrer » se pose
+  proprement sur sa ligne.
 
 <WalletStatesFigure />
-

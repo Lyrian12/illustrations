@@ -1,42 +1,44 @@
-export const metadata = { title: "Image Kernels, step by step" };
+export const metadata = { title: "Noyaux d'image, étape par étape" };
 
 
-# Image Kernels, step by step
+# Noyaux d'image, étape par étape
 
-**The idea to show:** blur, sharpen and edge detection are the same operation with different numbers.
-Each output pixel is a **weighted sum** of the nine input pixels around it, and the 3 × 3 grid of
-weights is the *kernel*. The figure has to make that sum visible for any pixel you point at.
+**L'idée à montrer :** le flou, la netteté et la détection de contours sont la même opération avec
+des nombres différents. Chaque pixel de sortie est une **somme pondérée** des neuf pixels d'entrée qui
+l'entourent, et la grille de 3 × 3 poids est le *noyau*. La figure doit rendre cette somme visible
+pour n'importe quel pixel désigné.
 
-**Inspired by** Victor Powell's [Image Kernels explained visually](https://setosa.io/ev/image-kernels/)
-([catalog](/catalog/victor-image-kernels-explained-visually)). Ours is a small, self-contained version.
-The new technique is **linked views**: pointing at one view highlights the matching parts of another.
-Code: `components/figures/KernelFigure.tsx`.
+**Inspiré de** [Image Kernels explained visually](https://setosa.io/ev/image-kernels/) de Victor Powell
+([catalogue](/catalog/victor-image-kernels-explained-visually)). La nôtre en est une petite version
+autonome. La nouvelle technique, ce sont les **vues liées** : désigner un élément dans une vue met en
+évidence les parties correspondantes d'une autre. Code : `components/figures/KernelFigure.tsx`.
 
-## Step 1: An image is a grid of numbers
+## Étape 1 : une image est une grille de nombres
 
-A 16 × 16 grayscale image is 256 numbers from 0 (black) to 255 (white). We generate one in code, so
-the lesson needs no image file and every value is known:
+Une image de 16 × 16 en niveaux de gris, c'est 256 nombres de 0 (noir) à 255 (blanc). On la génère
+par le code : la leçon n'a besoin d'aucun fichier image, et chaque valeur est connue :
 
 ```ts
 const IMAGE = rows(16, (y) => cols(16, (x) => {
-  if (Math.hypot(x - 5.5, y - 7) < 4.2) return 230;          // a bright disc
-  if (x >= 11 && x <= 12 && y >= 2 && y <= 13) return 150;    // a mid-grey bar
-  return 30 + x * 5 + y * 3;                                  // a soft gradient behind
+  if (Math.hypot(x - 5.5, y - 7) < 4.2) return 230;          // un disque clair
+  if (x >= 11 && x <= 12 && y >= 2 && y <= 13) return 150;    // une barre gris moyen
+  return 30 + x * 5 + y * 3;                                  // un dégradé doux derrière
 }));
 ```
 
-Each pixel is a 9-unit `<rect>` filled with `rgb(v v v)`. These colours are **data**, not theme
-colours, so they stay the same in light and dark mode. An image that changed with the theme would be
-a different image.
+Chaque pixel est un `<rect>` de 9 unités rempli avec `rgb(v v v)`. Ces couleurs sont des **données**,
+pas des couleurs de thème : elles restent les mêmes en mode clair et en mode sombre. Une image qui
+changerait avec le thème serait une autre image.
 
-The three parts give the kernels something to work on: **hard edges** (the disc and bar) and **smooth
-regions** (the gradient).
+Les trois éléments donnent aux noyaux de quoi travailler : des **bords francs** (le disque et la barre)
+et des **zones douces** (le dégradé).
 
 <KernelFigure step={1} />
 
-## Step 2: A kernel
+## Étape 2 : un noyau
 
-The kernel is nine weights in a 3 × 3 grid, drawn as small cells with their numbers. **Sharpen**:
+Le noyau, ce sont neuf poids dans une grille de 3 × 3, dessinés en petites cases avec leurs nombres.
+**Netteté** :
 
 ```
  0  −1   0
@@ -44,14 +46,14 @@ The kernel is nine weights in a 3 × 3 grid, drawn as small cells with their num
  0  −1   0
 ```
 
-It sits between input and output, with `∗` (convolution) on its left and `=` on its right, so the
-layout reads as an equation: *input ∗ kernel = output*.
+Il se place entre l'entrée et la sortie, avec `∗` (la convolution) à sa gauche et `=` à sa droite :
+la mise en page se lit comme une équation, *entrée ∗ noyau = sortie*.
 
 <KernelFigure step={2} />
 
-## Step 3: One output pixel
+## Étape 3 : un pixel de sortie
 
-Place the kernel over a pixel and its eight neighbours, multiply each pair, and add everything up:
+Posez le noyau sur un pixel et ses huit voisins, multipliez chaque paire, et additionnez tout :
 
 ```ts
 for (let j = 0; j < 3; j++)
@@ -59,62 +61,64 @@ for (let j = 0; j < 3; j++)
     sum += px(x + i - 1, y + j - 1) * kernel[j * 3 + i];
 ```
 
-For pixel **(5, 3)**, on the top edge of the disc:
+Pour le pixel **(5, 3)**, sur le bord supérieur du disque :
 
-> 56×0 + 61×−1 + 66×0 + 59×−1 + **230×5** + 230×−1 + 230×0 + 230×−1 + 230×0 = **570** → clamped to 255
+> 56×0 + 61×−1 + 66×0 + 59×−1 + **230×5** + 230×−1 + 230×0 + 230×−1 + 230×0 = **570** → borné à 255
 
-- **The ring on the input** marks the 3 × 3 block being read; **the ring on the output** marks the pixel
-  being written. Same accent colour, so the eye connects them.
-- **Clamping.** 570 isn't a valid grey, so it becomes 255. Its dark neighbour (4, 3) works out to −275 and
-  becomes 0. A brighter-than-bright pixel beside a darker-than-dark one is exactly what *sharpening*
-  looks like: extra contrast at edges.
-- **Edges of the image.** Pixels outside the image don't exist, so `px()` clamps coordinates to the
-  nearest edge pixel ("extend"). Setosa's original paints them black instead. Either is fine, but
-  you have to choose one and say which.
-- The sum is printed **in HTML under the figure**, not in the SVG: nine terms are too long for one line
-  of SVG text, and HTML wraps.
+- **L'anneau sur l'entrée** marque le bloc de 3 × 3 lu ; **l'anneau sur la sortie** marque le pixel
+  écrit. Même couleur d'accent : l'œil les relie.
+- **Le bornage.** 570 n'est pas un gris valide, il devient donc 255. Son voisin sombre (4, 3) donne
+  −275 et devient 0. Un pixel plus clair que clair à côté d'un plus sombre que sombre, c'est exactement
+  à ça que ressemble la *netteté* : un contraste renforcé sur les bords.
+- **Les bords de l'image.** Les pixels hors de l'image n'existent pas, donc `px()` ramène les
+  coordonnées au pixel de bord le plus proche (« étendre »). L'original de Setosa les peint en noir.
+  Les deux se valent, mais il faut choisir, et dire lequel.
+- La somme est écrite **en HTML sous la figure**, pas dans le SVG : neuf termes, c'est trop long pour
+  une ligne de texte SVG, alors que le HTML revient à la ligne.
 
 <KernelFigure step={3} />
 
-## Step 4: The whole image
+## Étape 4 : l'image entière
 
-Do that for all 256 pixels and draw the output grid. With sharpen, the disc gets a bright rim and a
-dark halo, the bar's sides harden, and the smooth gradient is **unchanged**: in flat areas the
-weights sum to 5 − 4 = 1, so the pixel keeps its own value.
+Faites-le pour les 256 pixels et dessinez la grille de sortie. Avec la netteté, le disque prend un
+liseré clair et un halo sombre, les côtés de la barre se durcissent, et le dégradé doux reste
+**inchangé** : dans les zones plates, les poids s'additionnent à 5 − 4 = 1, donc le pixel garde sa valeur.
 
-That last point is worth knowing: **a kernel whose weights sum to 1 preserves brightness** (sharpen,
-blur, identity). **A kernel whose weights sum to 0 shows only change** (outline, Sobel), so flat areas go black.
+Ce dernier point mérite d'être retenu : **un noyau dont les poids font 1 au total conserve la
+luminosité** (netteté, flou, identité). **Un noyau dont les poids font 0 ne montre que les
+changements** (contour, Sobel), donc les zones plates deviennent noires.
 
 <KernelFigure step={4} />
 
-## Step 5: Hover to see the sum
+## Étape 5 : survoler pour voir la somme
 
-Now any output pixel can be inspected. Each output `<rect>` gets two handlers that set the focus:
+Désormais, on peut inspecter n'importe quel pixel de sortie. Chaque `<rect>` de sortie reçoit deux
+gestionnaires qui règlent le focus :
 
 ```tsx
 <rect … onPointerEnter={() => setFocus({ x, y })} onPointerDown={() => setFocus({ x, y })} />
 ```
 
-- **`onPointerEnter`** for mouse users: hovering is enough.
-- **`onPointerDown`** for touch, where there's no hover: tapping does it.
+- **`onPointerEnter`** pour la souris : le survol suffit.
+- **`onPointerDown`** pour le tactile, où le survol n'existe pas : un toucher suffit.
 
-Both rings and the printed sum follow the focus. That's what *linked views* means: one piece of
-state (`focus`) drives highlights in three places.
+Les deux anneaux et la somme affichée suivent le focus. C'est cela, des *vues liées* : un seul état
+(`focus`) pilote les mises en évidence à trois endroits.
 
 <KernelFigure step={5} />
 
-## Step 6: Presets
+## Étape 6 : les préréglages
 
-Six kernels as buttons: sharpen, blur (weights 1-2-1 / 2-4-2 / 1-2-1, divided by 16), outline, emboss,
-top Sobel, identity. The active one has `aria-pressed` and an accent border. Blur's weights are
-fractions, so the cells show them as `2/16` rather than `0.125`: the pattern of the kernel stays readable.
+Six noyaux en boutons : netteté, flou (poids 1-2-1 / 2-4-2 / 1-2-1, divisés par 16), contour, relief,
+Sobel haut, identité. Le bouton actif porte `aria-pressed` et une bordure d'accent. Les poids du flou
+sont des fractions : les cases les affichent sous la forme `2/16` plutôt que `0.125`, pour que le motif
+du noyau reste lisible.
 
 <KernelFigure />
 
-## What you learned
+## Ce que vous avez appris
 
-1. **Images are number grids**: draw pixels as rects filled with their data value, not theme colours.
-2. **Convolution = weighted sum of a neighbourhood.** Weights summing to 1 keep brightness; summing to 0 find edges.
-3. **Clamp and handle edges explicitly**, and say which choice you made.
-4. **Linked views**: one focus state, highlighted in every view that shares it; hover and tap both set it.
-
+1. **Une image est une grille de nombres** : dessinez les pixels comme des rects remplis avec leur valeur, pas avec des couleurs de thème.
+2. **Convolution = somme pondérée d'un voisinage.** Des poids qui font 1 gardent la luminosité ; des poids qui font 0 trouvent les bords.
+3. **Bornez et traitez les bords explicitement**, et dites quel choix vous avez fait.
+4. **Vues liées** : un seul état de focus, mis en évidence dans chaque vue qui le partage ; survol et toucher le règlent tous deux.
