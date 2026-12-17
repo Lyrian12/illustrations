@@ -61,7 +61,8 @@ type RawEntry = {
 };
 type Group = { group: string; description: string; entries: RawEntry[] };
 
-type FrEntry = { illustration?: string; steps?: { title: string; detail: string }[]; notes?: string; refLabels?: string[] };
+/** French: steps are [title, detail] pairs, in the same order as the English steps. */
+type FrEntry = { illustration?: string; steps?: [string, string][]; notes?: string };
 type FrGroup = { group: string; description: string; entries: Record<string, FrEntry> };
 
 export type Entry = Omit<RawEntry, "category"> & { slug: string; group: string; category: Category; translated: boolean };
@@ -73,6 +74,27 @@ const FR = [frJoshComeau, frCiechanowski, frSamRose, frRedBlobGames, frMaximeHec
 
 const slugify = (s: string) =>
   s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 72);
+
+/** Reference labels are a small vocabulary: translate the part before any "(…)", keep the rest. */
+const LABELS_FR: Record<string, string> = {
+  Article: "Article", "Source code": "Code source", Source: "Source", Demo: "Démo", Demos: "Démos",
+  Related: "Voir aussi", Library: "Bibliothèque", Paper: "Publication", Interview: "Entretien", Tool: "Outil",
+  "Making of": "Coulisses", "Implementation guide": "Guide d'implémentation", "Author site": "Site de l'auteur",
+  Prerequisite: "Prérequis", Data: "Données", "Upstream model": "Modèle d'origine", Chapter: "Chapitre",
+  "Part one": "Première partie", Download: "Téléchargement", "Live page": "Page en ligne", "Live example": "Exemple en ligne",
+  Prototype: "Prototype", Notebook: "Notebook", Video: "Vidéo", Site: "Site", Guide: "Guide", Sonner: "Sonner",
+  "Full step-by-step lesson": "Leçon complète, étape par étape", "Step-by-step recreation": "Reconstruction étape par étape",
+  "Wallet States recreation": "Reconstruction des États du portefeuille", "The tutorial being built": "Le tutoriel construit",
+  "Schelling (1971)": "Schelling (1971)", "Shuffle comparison": "Comparaison des mélanges", "Framer Motion projection source": "Source de la projection Framer Motion",
+  "Radix Dialog": "Radix Dialog", "Radix Tabs": "Radix Tabs", "Fitts's Law": "Loi de Fitts", "Sonner docs": "Documentation de Sonner",
+};
+function labelFr(label: string) {
+  const m = label.match(/^(.*?)\s*(\(.*\))?$/);
+  const head = m?.[1] ?? label;
+  const tail = (m?.[2] ?? "").replace("(this course)", "(ce cours)").replace(/\(linked from (the )?(article|page|site header)\)/, "(lié depuis l'article)");
+  const fr = LABELS_FR[head] ?? LABELS_FR[head.replace(/:.*$/, "")] ?? head;
+  return tail ? `${fr} ${tail}` : fr;
+}
 
 /** Slugs come from the English entry, so /en/catalog/x and /fr/catalog/x are the same illustration. */
 function build(lang: Lang): Entry[] {
@@ -96,9 +118,9 @@ function build(lang: Lang): Entry[] {
         group: fr?.group || g.group,
         category: e.category as Category,
         illustration: t?.illustration ?? e.illustration,
-        steps: e.steps.map((s, i) => ({ ...s, ...(t?.steps?.[i] ?? {}) })),
+        steps: e.steps.map((s, i) => (t?.steps?.[i] ? { ...s, title: t.steps[i][0], detail: t.steps[i][1] } : s)),
         notes: t?.notes ?? e.notes,
-        references: e.references.map((r, i) => ({ ...r, label: t?.refLabels?.[i] ?? r.label })),
+        references: e.references.map((r) => ({ ...r, label: lang === "fr" ? labelFr(r.label) : r.label })),
         translated: lang === "en" || !!t,
       });
     }
