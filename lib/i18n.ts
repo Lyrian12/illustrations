@@ -16,10 +16,42 @@ export const UI = {
     catalogCta: (n: number) => `How ${n} illustrations were built →`,
     catalogCtaText: "Breakdowns of work by design and software engineers, step by step, each with references to the original.",
     lessons: "Lessons",
+    source: { after: "After", by: "by", and: "and", own: "Written for this course." },
+    lessonsCatalog: {
+      title: "Catalog",
+      intro:
+        "The lessons rebuild a handful of figures. The catalog goes wider: explanatory illustrations by design and software engineers, each broken down into the steps you would take to build it, with links to the original.",
+      all: (n: number) => `Explore the ${n} illustrations →`,
+    },
     explore: "Explore",
     hero: {
       title: "Design vectors at the speed of thought.",
       sub: "Learn the exact process behind beautiful SVG illustrations through easy-to-follow written breakdowns.",
+    },
+    skill: {
+      title: "Design every illustration you want.",
+      body: "The process behind these breakdowns, packaged as an agent skill. Install it, describe the figure you have in mind, and let your agent sketch it, structure it, draw its curves and set it in motion.",
+      repo: "lyriannono/svg-illustrations",
+      runnerGroup: "Package manager",
+      copy: "Copy the command",
+      copied: "Copied",
+    },
+    explain: {
+      label: "Why Illustration",
+      steps: [
+        {
+          title: "See how it's made, not just how it looks.",
+          body: "Every breakdown starts from an empty canvas and adds one idea at a time — the grid, the guides, the shapes, the motion — until the illustration you admired is in front of you, and you know why each line is there.",
+        },
+        {
+          title: "The best explanations hide their process.",
+          body: "Interactive essays show the finished figure. The decisions that made it clear are buried in minified code. We read the real SVG, take it apart, and write every step down in plain words.",
+        },
+        {
+          title: "Stop tracing. Start designing.",
+          body: "A handful of techniques — paths, dashes, masks, motion along a curve — sit behind almost every illustration. Once you know them, each new figure is a combination you can reason about, and draw yourself.",
+        },
+      ],
     },
     catalog: "Catalog",
     lessonOf: (i: number, n: number) => `Lesson ${i} of ${n}`,
@@ -66,10 +98,42 @@ export const UI = {
     catalogCta: (n: number) => `Comment ${n} illustrations ont été construites →`,
     catalogCtaText: "Le travail de design engineers et de développeurs décortiqué étape par étape, avec à chaque fois les références vers l'original.",
     lessons: "Leçons",
+    source: { after: "D'après", by: "de", and: "et", own: "Écrit pour ce cours." },
+    lessonsCatalog: {
+      title: "Catalogue",
+      intro:
+        "Les leçons reconstruisent quelques figures. Le catalogue voit plus large : des illustrations explicatives de design engineers et de développeurs, chacune décomposée en étapes de construction, avec les liens vers l'original.",
+      all: (n: number) => `Explorer les ${n} illustrations →`,
+    },
     explore: "Explorer",
     hero: {
       title: "Dessinez des vecteurs à la vitesse de la pensée.",
       sub: "Apprenez le processus exact derrière de belles illustrations SVG, grâce à des explications écrites faciles à suivre.",
+    },
+    skill: {
+      title: "Dessinez toutes les illustrations que vous voulez.",
+      body: "La méthode derrière ces explications, réunie dans un skill pour agent. Installez-le, décrivez la figure que vous imaginez, et laissez votre agent l'esquisser, la structurer, tracer ses courbes et la mettre en mouvement.",
+      repo: "lyriannono/svg-illustrations",
+      runnerGroup: "Gestionnaire de paquets",
+      copy: "Copier la commande",
+      copied: "Copié",
+    },
+    explain: {
+      label: "Pourquoi Illustration",
+      steps: [
+        {
+          title: "Voir comment c'est fait, pas seulement à quoi ça ressemble.",
+          body: "Chaque explication part d'une toile vide et ajoute une idée à la fois — la grille, les repères, les formes, le mouvement — jusqu'à ce que l'illustration que vous admiriez soit devant vous, et que vous sachiez pourquoi chaque trait est là.",
+        },
+        {
+          title: "Les meilleures explications cachent leur méthode.",
+          body: "Les essais interactifs montrent la figure terminée. Les décisions qui l'ont rendue claire sont enfouies dans du code minifié. Nous lisons le vrai SVG, le démontons, et écrivons chaque étape en mots simples.",
+        },
+        {
+          title: "Arrêtez de décalquer. Commencez à concevoir.",
+          body: "Une poignée de techniques — tracés, pointillés, masques, mouvement le long d'une courbe — se cachent derrière presque toutes les illustrations. Une fois connues, chaque nouvelle figure devient une combinaison que vous pouvez raisonner, et dessiner vous-même.",
+        },
+      ],
     },
     catalog: "Catalogue",
     lessonOf: (i: number, n: number) => `Leçon ${i} sur ${n}`,

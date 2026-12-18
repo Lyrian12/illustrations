@@ -4,10 +4,14 @@ import ThoughtSketch from "@/components/landing/ThoughtSketch";
 import StructureGrid from "@/components/landing/StructureGrid";
 import VectorCurve from "@/components/landing/VectorCurve";
 import MotionPath from "@/components/landing/MotionPath";
+import CopyCommand from "@/components/landing/CopyCommand";
 
 /**
  * The landing page, drawn inside the frame (see "Frame" in globals.css):
- * navbar | hero | explanation | cta, each band closed by a rule with a ring on each rail.
+ * navbar | hero | explanation | skill | footer, each band closed by a rule with a ring on each rail.
+ * The footer's rule is the only strong one: the drawing ends there.
+ * Inside a band, dashed lines are guides: they split the explanation into its three steps and
+ * each step into its two columns.
  */
 export default async function Landing({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -31,6 +35,50 @@ export default async function Landing({ params }: { params: Promise<{ lang: stri
         <span className="joint joint--start" aria-hidden="true" />
         <span className="joint joint--end" aria-hidden="true" />
       </section>
+
+      {/* ── Explanation: three steps, alternating sides (text | system, system | text, text | system) ── */}
+      <section className="section section--ruled explain" aria-label={t.explain.label}>
+        {t.explain.steps.map((step, i) => (
+          <article key={step.title} className={i % 2 ? "step step--flip" : "step"}>
+            <div className="step-text">
+              <h2 className="step-title">{step.title}</h2>
+              <p className="step-body">{step.body}</p>
+            </div>
+            <div className="step-visual">
+              {/* the SVG system for this step goes here */}
+              <div className="system" data-step={i + 1} aria-hidden="true" />
+            </div>
+          </article>
+        ))}
+        <span className="joint joint--start" aria-hidden="true" />
+        <span className="joint joint--end" aria-hidden="true" />
+      </section>
+
+      {/* ── The skill: the same process, for your agent ── */}
+      <section className="section skill" aria-labelledby="skill-title">
+        <div className="section-inner">
+          <h2 id="skill-title" className="skill-title">{t.skill.title}</h2>
+          <p className="skill-body">{t.skill.body}</p>
+          <CopyCommand
+            runners={[
+              { id: "npm", label: "npm", command: `npx skills add ${t.skill.repo}` },
+              { id: "bun", label: "bun", command: `bunx skills add ${t.skill.repo}` },
+            ]}
+            group={t.skill.runnerGroup}
+            label={t.skill.copy}
+            done={t.skill.copied}
+          />
+        </div>
+      </section>
+
+      {/* ── Footer: under the one strong rule of the page, the word, as wide as the frame ── */}
+      <footer className="section landing-footer">
+        <span className="joint joint--top joint--start" aria-hidden="true" />
+        <span className="joint joint--top joint--end" aria-hidden="true" />
+        <div className="section-inner">
+          <span className="footer-word" role="img" aria-label="Illustration" />
+        </div>
+      </footer>
     </main>
   );
 }

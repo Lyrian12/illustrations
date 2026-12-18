@@ -7,6 +7,7 @@ import { LESSON_CONTENT } from "@/lib/lesson-content";
 import { isLang, localHref, type Lang } from "@/lib/i18n";
 import { figuresIn } from "@/components/figures/registry";
 import { LessonHeader, LessonFooter } from "@/components/lesson/LessonNav";
+import LessonSources from "@/components/lesson/LessonSources";
 
 export function generateStaticParams() {
   return LESSONS.map((l) => ({ slug: l.slug })); // × every lang from the root layout
@@ -44,12 +45,14 @@ export default async function LessonPage({ params }: { params: Promise<{ lang: s
   const l = await load(lang, slug);
   if (!l) notFound();
   const Content = l.mod.default;
+  const lesson = LESSONS.find((x) => x.slug === slug);
 
   return (
     <>
       <LessonHeader slug={slug} lang={l.lang} />
       {/* props.components wins over mdx-components.tsx: figures and links that know the language */}
       <Content components={{ ...figuresIn(l.lang), a: linkIn(l.lang) }} />
+      {lesson && <LessonSources className="lesson-source" sources={lesson.sources} lang={l.lang} />}
       <LessonFooter slug={slug} lang={l.lang} />
     </>
   );
