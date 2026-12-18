@@ -16,9 +16,15 @@ export const UI = {
     catalogCta: (n: number) => `How ${n} illustrations were built →`,
     catalogCtaText: "Breakdowns of work by design and software engineers, step by step, each with references to the original.",
     lessons: "Lessons",
+    explore: "Explore",
+    hero: {
+      title: "Design vectors at the speed of thought.",
+      sub: "Learn the exact process behind beautiful SVG illustrations through easy-to-follow written breakdowns.",
+    },
     catalog: "Catalog",
     lessonOf: (i: number, n: number) => `Lesson ${i} of ${n}`,
-    theme: { label: "Theme", system: "Auto", light: "Light", dark: "Dark" },
+    theme: { label: "Theme", toggle: "Switch between light and dark mode" },
+    github: "Source code on GitHub",
     language: "Language",
     catalogTitle: (n: number) => `How ${n} illustrations were built`,
     catalogIntro:
@@ -60,9 +66,15 @@ export const UI = {
     catalogCta: (n: number) => `Comment ${n} illustrations ont été construites →`,
     catalogCtaText: "Le travail de design engineers et de développeurs décortiqué étape par étape, avec à chaque fois les références vers l'original.",
     lessons: "Leçons",
+    explore: "Explorer",
+    hero: {
+      title: "Dessinez des vecteurs à la vitesse de la pensée.",
+      sub: "Apprenez le processus exact derrière de belles illustrations SVG, grâce à des explications écrites faciles à suivre.",
+    },
     catalog: "Catalogue",
     lessonOf: (i: number, n: number) => `Leçon ${i} sur ${n}`,
-    theme: { label: "Thème", system: "Auto", light: "Clair", dark: "Sombre" },
+    theme: { label: "Thème", toggle: "Basculer entre mode clair et mode sombre" },
+    github: "Code source sur GitHub",
     language: "Langue",
     catalogTitle: (n: number) => `Comment ${n} illustrations ont été construites`,
     catalogIntro:

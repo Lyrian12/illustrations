@@ -1,0 +1,268 @@
+/*
+ * The four hero drawings. One ink on white, like the page: solid strokes are the drawing,
+ * dashed strokes are guides, small rings mark points. Each SVG fills its container.
+ *
+ * All four share one endless cycle, --cycle (12s), so they play as one story and never drift.
+ * Every beat is a keyframe percentage of that cycle (1% = 0.12s). The rhythm:
+ *   0 → ~3s    each drawing builds
+ *   ~3 → 10s   the finished drawings hold (about 7s; in 03 the middle handle reshapes the curve)
+ *   10 → 11s   they fade, the way they came
+ *   11 → 12s   empty paper, then again
+ */
+.drawing { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.touch, .ink, .ghost, .revealLine, .revealGuide, .ring, .coord,
+.vecCurve, .anchor, .handleLine, .knob, .station, .mover,
+.popDot, .ripple, .spark, .confetti {
+  animation-duration: var(--cycle, 12s); animation-iteration-count: infinite; animation-fill-mode: both;
+}
+
+/* ─── 01 · Thought ─────────────────────────────────────────────────────
+ *   0.35s pen touches down      2.15s complete, holds
+ *   0.5s  gesture (→ 1.65s)     10.0s the ink lifts away, from start to end
+ *   1.25s second pass (→ 2.15s)
+ * Undrawing runs the dash on past the end (offset 0 → -1), so the ink leaves the way it came; the
+ * stroke fades in its last 0.12s, or its round cap would leave a dot at the end.
+ */
+.ink {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+/* the pen touches down */
+.touch {
+  fill: var(--text-primary);
+  transform-box: fill-box; transform-origin: center;
+  animation-name: touch;
+}
+@keyframes touch {
+  0%, 2.92% { opacity: 0; transform: scale(0.2); animation-timing-function: ease-out; }
+  5%, 83.33% { opacity: 1; transform: none; animation-timing-function: ease-in; }
+  86.67%, 100% { opacity: 0; transform: none; }
+}
+
+/* the gesture: fast, decelerating, a little past its end */
+.pass1 { stroke-width: 1.6; animation-name: pass1; }
+@keyframes pass1 {
+  0%, 4.17% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.22, 0.9, 0.3, 1); }
+  13.75%, 83.33% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.4); }
+  89.83% { opacity: 1; }
+  90.83%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+
+/* the second, lighter pass, slightly off */
+.pass2 { stroke-width: 1; stroke-opacity: 0.35; animation-name: pass2; }
+@keyframes pass2 {
+  0%, 10.42% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1); }
+  17.92%, 84.58% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.4); }
+  90.67% { opacity: 1; }
+  91.67%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+
+/* ─── 02 · Structure ───────────────────────────────────────────────────
+ *   0.2s  ghost of the gesture          2.4s  rings, then coordinates (staggered)
+ *   0.8s  grid lines draw (staggered)   ~3.3s complete, holds ~7s
+ *   2.0s  the dashed guide A → P → Z    10.0s everything fades
+ * Every piece starts and ends its cycle hidden (undrawn, or transparent), so staggered pieces can
+ * reset at their own moment without a visible jump. Each fades on its own: animating the opacity of
+ * a parent <g> or of <text> proved unreliable (text fades through fill-opacity).
+ */
+.ghost {
+  fill: none; stroke: var(--text-primary); stroke-width: 1.4; stroke-linecap: round;
+  animation-name: ghost;
+}
+@keyframes ghost {
+  0%, 1.67% { opacity: 0; }
+  5%, 83.33% { opacity: 0.3; }
+  89.17%, 100% { opacity: 0; }
+}
+
+.gridLine { fill: none; stroke: color-mix(in oklab, var(--text-primary) 40%, transparent); stroke-width: 1; stroke-dasharray: 2 4; }
+.guide { fill: none; stroke: color-mix(in oklab, var(--text-primary) 85%, transparent); stroke-width: 1.2; stroke-dasharray: 4 3; }
+
+.revealLine, .revealGuide { fill: none; stroke: #fff; stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.revealLine { animation-name: reveal-line; }
+@keyframes reveal-line {
+  0%, 6.67% { stroke-dashoffset: 1; opacity: 1; animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1); }
+  11.25%, 83.33% { stroke-dashoffset: 0; opacity: 1; }
+  89.17%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.revealGuide { animation-name: reveal-guide; }
+@keyframes reveal-guide {
+  0%, 16.67% { stroke-dashoffset: 1; opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  21.67%, 83.33% { stroke-dashoffset: 0; opacity: 1; }
+  89.17%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+.ring {
+  fill: var(--background-primary); stroke: var(--text-primary); stroke-width: 1.4;
+  transform-box: fill-box; transform-origin: center;
+  animation-name: ring;
+}
+@keyframes ring {
+  0%, 20% { opacity: 0; transform: scale(0); animation-timing-function: cubic-bezier(0.34, 1.5, 0.64, 1); }
+  22.5%, 83.33% { opacity: 1; transform: none; animation-timing-function: ease-in; }
+  89.17%, 100% { opacity: 0; transform: scale(0.6); }
+}
+
+.coord {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 7.5px;
+  fill: var(--text-secondary);
+  animation-name: coord;
+}
+@keyframes coord {
+  0%, 21.67% { fill-opacity: 0; }
+  25%, 83.33% { fill-opacity: 1; }
+  89.17%, 100% { fill-opacity: 0; }
+}
+
+/* ─── 03 · Vector ──────────────────────────────────────────────────────
+ *   0.3s  anchors A, P, Z (staggered)     2.6s  P's handle moves and reshapes the curve (SMIL, → 9.2s)
+ *   0.8s  the curve draws (→ 2.0s)        10.0s the curve leaves the way it came, the rest fades
+ *   1.5s  handles extend from the anchors
+ */
+.vecCurve {
+  fill: none; stroke: var(--text-primary); stroke-width: 1.8; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation-name: vec-curve;
+}
+@keyframes vec-curve {
+  0%, 6.67% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+  16.67%, 83.33% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.4); }
+  89.83% { opacity: 1; }
+  90.83%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+
+.anchor {
+  fill: var(--background-primary); stroke: var(--text-primary); stroke-width: 1.3;
+  transform-box: fill-box; transform-origin: center;
+  animation-name: anchor;
+}
+@keyframes anchor {
+  0%, 2.5% { opacity: 0; transform: scale(0); animation-timing-function: cubic-bezier(0.34, 1.5, 0.64, 1); }
+  5%, 83.33% { opacity: 1; transform: none; animation-timing-function: ease-in; }
+  89.17%, 100% { opacity: 0; transform: scale(0.6); }
+}
+
+.handleLine {
+  fill: none; stroke: color-mix(in oklab, var(--text-primary) 55%, transparent); stroke-width: 1;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation-name: handle-line;
+}
+@keyframes handle-line {
+  0%, 12.5% { stroke-dashoffset: 1; opacity: 1; animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1); }
+  15.83%, 83.33% { stroke-dashoffset: 0; opacity: 1; }
+  89.17%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+.knob {
+  fill: var(--text-primary);
+  transform-box: fill-box; transform-origin: center;
+  animation-name: knob;
+}
+@keyframes knob {
+  0%, 15% { opacity: 0; transform: scale(0); animation-timing-function: cubic-bezier(0.34, 1.5, 0.64, 1); }
+  17.5%, 83.33% { opacity: 1; transform: none; animation-timing-function: ease-in; }
+  89.17%, 100% { opacity: 0; transform: scale(0.6); }
+}
+
+/* ─── 04 · Motion ──────────────────────────────────────────────────────
+ *   0.8s  the curve draws (→ 2.0s, same as 03)   2.4s  travels A → Z, 4.9s back, 7.4s again (SMIL)
+ *   1.7s  a faint ring at each end              10.0s the curve leaves the way it came, the dot last
+ *   2.1s  the dot appears at A                   9.4s  last arrival at Z: the dot celebrates
+ */
+.station {
+  fill: var(--background-primary);
+  stroke: color-mix(in oklab, var(--text-primary) 35%, transparent); stroke-width: 1;
+  transform-box: fill-box; transform-origin: center;
+  animation-name: station;
+}
+@keyframes station {
+  0%, 14.17% { opacity: 0; transform: scale(0); animation-timing-function: cubic-bezier(0.34, 1.5, 0.64, 1); }
+  17.5%, 83.33% { opacity: 1; transform: none; animation-timing-function: ease-in; }
+  89.17%, 100% { opacity: 0; transform: scale(0.6); }
+}
+
+.mover { fill: var(--text-primary); animation-name: mover; }
+.moverHead { stroke: var(--background-primary); stroke-width: 1.5; }
+/* the moving dot (and its echoes) hands over to .popDot when it arrives at Z the last time (9.4s) */
+@keyframes mover {
+  0%, 17.5% { opacity: 0; }
+  19.17%, 78.33% { opacity: 1; }
+  78.34%, 100% { opacity: 0; }
+}
+
+/* ── the celebration at Z, from 9.4s ──
+ * the dot swells with a bounce and settles a little larger; a ring ripples out; eight sparks shoot
+ * out (drawn, then retracted outward); four bits of confetti fly off and fade. */
+.popDot {
+  fill: var(--text-primary);
+  transform-box: fill-box; transform-origin: center;
+  animation-name: pop-dot;
+}
+@keyframes pop-dot {
+  0%, 78.32% { opacity: 0; transform: none; }
+  78.33% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1.2); }
+  80.5% { transform: scale(1.8); animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1.3); }
+  83% { transform: scale(1.15); }
+  88.33% { opacity: 1; transform: scale(1.15); }
+  91.67%, 100% { opacity: 0; transform: scale(1.15); }
+}
+
+.ripple {
+  fill: none; stroke: var(--text-primary); stroke-width: 1;
+  transform-box: fill-box; transform-origin: center;
+  animation-name: ripple;
+}
+@keyframes ripple {
+  0%, 78.33% { opacity: 0; transform: none; }
+  78.34% { opacity: 0.6; transform: none; animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1); }
+  84.5%, 100% { opacity: 0; transform: scale(3.6); }
+}
+
+.spark {
+  fill: none; stroke: var(--text-primary); stroke-width: 1.3; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation-name: spark;
+}
+@keyframes spark {
+  0%, 78.8% { stroke-dashoffset: 1; opacity: 1; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  80.8% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.6); }
+  83.3% { stroke-dashoffset: -1; opacity: 1; }
+  83.4%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+
+.confetti {
+  fill: var(--text-primary);
+  animation-name: confetti;
+}
+@keyframes confetti {
+  0%, 78.8% { opacity: 0; transform: none; }
+  79% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.15, 0.7, 0.3, 1); }
+  85% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+
+/* drawings 03 and 04 move with SMIL, which ignores reduced motion: their still copies are shown instead */
+.still { display: none; }
+
+/* the hand-drawn tremor, only when motion is welcome */
+@media (prefers-reduced-motion: no-preference) {
+  .boil { filter: url(#thought-boil); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .touch, .ink, .ghost, .revealLine, .revealGuide, .ring, .coord,
+  .vecCurve, .anchor, .handleLine, .knob, .station, .mover,
+  .popDot, .ripple, .spark, .confetti { animation: none; }
+  .touch { opacity: 1; }
+  .ink, .revealLine, .revealGuide, .vecCurve, .handleLine { stroke-dashoffset: 0; }
+  .live { display: none; }
+  .still { display: inline; }
+  .ghost { opacity: 0.3; }
+  .coord { fill-opacity: 1; }
+}

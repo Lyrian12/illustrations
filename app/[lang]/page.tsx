@@ -1,37 +1,36 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LESSONS } from "@/lib/lessons";
-import { getCatalog } from "@/lib/catalog";
-import { UI, isLang, localHref } from "@/lib/i18n";
-import PaywallFigure from "@/components/figures/PaywallFigure";
+import { UI, isLang } from "@/lib/i18n";
+import ThoughtSketch from "@/components/landing/ThoughtSketch";
+import StructureGrid from "@/components/landing/StructureGrid";
+import VectorCurve from "@/components/landing/VectorCurve";
+import MotionPath from "@/components/landing/MotionPath";
 
-export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
+/**
+ * The landing page, drawn inside the frame (see "Frame" in globals.css):
+ * navbar | hero | explanation | cta, each band closed by a rule with a ring on each rail.
+ */
+export default async function Landing({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = UI[lang];
-  const count = getCatalog(lang).length;
 
   return (
-    <article className="prose">
-      <h1>{t.site}</h1>
-      <p>{t.intro}</p>
-      <PaywallFigure lang={lang} />
-      <aside className="note">
-        <strong>{t.catalog}</strong>
-        <div>
-          <p>
-            <Link href={localHref(lang, "/catalog")}>{t.catalogCta(count)}</Link> {t.catalogCtaText}
-          </p>
+    <main className="landing framed">
+      <section className="section section--ruled hero">
+        <div className="section-inner">
+          <h1 className="hero-title">{t.hero.title}</h1>
+          <p className="hero-sub">{t.hero.sub}</p>
+          {/* the four hero drawings: 01 Thought · 02 Structure · 03 Vector · 04 Motion */}
+          <ul className="hero-stage" aria-hidden="true">
+            <li className="hero-slot" data-slot="1"><ThoughtSketch /></li>
+            <li className="hero-slot" data-slot="2"><StructureGrid /></li>
+            <li className="hero-slot" data-slot="3"><VectorCurve /></li>
+            <li className="hero-slot" data-slot="4"><MotionPath /></li>
+          </ul>
         </div>
-      </aside>
-      <ol className="lessons">
-        {LESSONS.map((l) => (
-          <li key={l.slug}>
-            <Link href={localHref(lang, `/lessons/${l.slug}`)}>{l.title[lang]}</Link>
-            <span>{l.blurb[lang]}</span>
-          </li>
-        ))}
-      </ol>
-    </article>
+        <span className="joint joint--start" aria-hidden="true" />
+        <span className="joint joint--end" aria-hidden="true" />
+      </section>
+    </main>
   );
 }

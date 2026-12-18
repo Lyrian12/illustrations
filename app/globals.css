@@ -49,12 +49,27 @@
     --red: #ff6369;
 }
 
+/* The landing page is always white, whatever the system or the saved choice: it is drawn on
+   paper. :root:has(.landing) has the same specificity as the dark rules above and comes after
+   them, so it wins; the theme toggle only appears in the tutorials. */
+:root:has(.landing) {
+  color-scheme: light;
+  --gray-1: #ffffff;
+  --gray-2: #fafafa;
+  --gray-3: #f0f0f0;
+  --gray-9: #7e7e7e;
+  --gray-10: #727272;
+  --gray-11: #4f4f4f;
+  --gray-12: #080808;
+  --red: #e5484d;
+}
+
 * { box-sizing: border-box; }
 
 html {
   background: var(--background-primary);
   color: var(--text-primary);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
+  font-family: var(--font-allo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -63,7 +78,7 @@ body { margin: 0; background: var(--background-primary); }
 .page {
   max-width: 672px;
   margin: 0 auto;
-  padding: 96px 16px 160px;
+  padding: 124px 16px 160px;
 }
 
 /* ─── Prose ─────────────────────────────────────────────────────────── */
@@ -165,17 +180,87 @@ body { margin: 0; background: var(--background-primary); }
 .fineprint { font-size: 12px; color: var(--text-tertiary); margin-top: 16px !important; }
 .cta { display: inline-block; margin-top: 8px; }
 
-/* ─── Site header: name · catalog · language · theme ─────────────── */
-.site-header {
-  position: absolute; inset: 0 0 auto 0;
+/* ─── Frame ──────────────────────────────────────────────────────────
+   The landing page is drawn like a construction figure: two vertical rails bound the content,
+   horizontal rules cross them between sections (navbar | hero | explanation | cta), and a small
+   ring marks each crossing — the same ring our figures use for points on a path. Solid lines
+   are structure; dashed lines (later) are guides inside a section. */
+:root {
+  --content: 1080px;     /* width between the rails */
+  --page-inset: 24px;    /* least space between a rail and the viewport edge */
+  --frame-pad: 24px;     /* space between a rail and the content inside it */
+  --nav-h: 64px;
+  --rule: color-mix(in oklab, var(--gray-12) 8%, transparent);
+  --rule-strong: color-mix(in oklab, var(--gray-12) 18%, transparent);
+}
+@media (max-width: 640px) { :root { --page-inset: 12px; --frame-pad: 16px; } }
+
+/* --gutter: distance from the viewport edge to a rail. % is the width of the element using it,
+   which is always a full-width band here, so every band puts its rails in the same place. */
+.framed, .site-header--framed { --gutter: max(var(--page-inset), calc((100% - var(--content)) / 2)); }
+.framed { position: relative; }
+.framed::before, .site-header--framed::before {
+  content: ""; position: absolute; inset: 0 var(--gutter); pointer-events: none;
+  border-inline: 1px solid var(--rule);
+}
+
+/* A ring where a rule crosses a rail. 9px ring, centred on the 1px lines. */
+.joint {
+  position: absolute; z-index: 1; bottom: -4px; width: 9px; height: 9px; pointer-events: none;
+  border: 1px solid var(--rule-strong); border-radius: 50%; background: var(--background-primary);
+}
+.joint--start { left: calc(var(--gutter) - 4px); }
+.joint--end { right: calc(var(--gutter) - 4px); }
+
+/* ─── Site header ─────────────────────────────────────────────────── */
+.site-header { position: absolute; inset: 0 0 auto 0; z-index: 10; font-size: 13px; }
+.site-header-inner {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   max-width: 672px; margin: 0 auto; padding: 20px 16px;
-  font-size: 13px;
 }
-.site-header .site-name { color: var(--text-primary); font-weight: 500; text-decoration: none; }
-.site-header nav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.site-header nav > a { color: var(--text-secondary); text-decoration: none; }
-.site-header nav > a:hover { color: var(--text-primary); }
+.site-header .site-name { display: inline-flex; color: var(--text-primary); text-decoration: none; border-radius: 6px; }
+.site-header .site-name:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+.site-header nav { display: flex; align-items: center; gap: 8px; }
+
+/* Landing: fixed, full width, part of the frame. */
+.site-header--framed {
+  position: fixed;
+  border-bottom: 1px solid var(--rule);
+  background: color-mix(in oklab, var(--background-primary) 86%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.site-header--framed .site-header-inner {
+  max-width: none; height: var(--nav-h); flex-wrap: nowrap;
+  margin: 0 var(--gutter); padding: 0 var(--frame-pad);
+}
+.site-header--framed .logo { --logo-mark-h: 30px; --logo-word-h: 20px; }
+@media (max-width: 480px) {
+  .site-header nav { gap: 4px; }
+  .site-header .logo { --logo-mark-h: 26px; --logo-word-h: 16px; gap: 6px; }
+}
+
+/* ─── Icon buttons (GitHub, theme) ────────────────────────────────── */
+.icon-button {
+  position: relative; display: inline-grid; place-items: center;
+  width: 30px; height: 30px; padding: 0; cursor: pointer;
+  color: var(--text-tertiary); background: transparent;
+  border: 1px solid transparent; border-radius: 8px;
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+.icon-button:hover { color: var(--text-primary); border-color: var(--rule-strong); background: var(--background-secondary); }
+.icon-button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.icon-fill { fill: currentColor; stroke: none; }
+
+/* Theme toggle: both icons are stacked; the one for the theme in effect is shown. */
+.theme-toggle .icon { grid-area: 1 / 1; transition: transform 300ms cubic-bezier(0.34, 1.3, 0.64, 1), opacity 200ms ease; }
+.icon-moon { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+:root[data-theme="dark"] .icon-sun { opacity: 0; transform: rotate(90deg) scale(0.5); }
+:root[data-theme="dark"] .icon-moon { opacity: 1; transform: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .icon-sun { opacity: 0; transform: rotate(90deg) scale(0.5); }
+  :root:not([data-theme="light"]) .icon-moon { opacity: 1; transform: none; }
+}
 
 .segmented {
   display: inline-flex; padding: 2px; gap: 2px;
@@ -195,3 +280,110 @@ body { margin: 0; background: var(--background-primary); }
   box-shadow: 0 0 0 1px var(--border-secondary);
 }
 .segmented > *:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+
+/* ─── Buttons ─────────────────────────────────────────────────────── */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; font-size: 13px; font-weight: 500; line-height: 20px;
+  padding: 7px 14px; border-radius: 8px; cursor: pointer;
+  color: var(--text-primary); background: var(--background-secondary);
+  border: 1px solid var(--border-secondary); text-decoration: none !important;
+  transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+.button:hover { border-color: color-mix(in oklab, var(--gray-12) 24%, transparent); }
+.button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.button:disabled { opacity: 0.4; cursor: default; }
+.button--primary { color: var(--gray-1); background: var(--gray-12); border-color: var(--gray-12); }
+.button--primary:hover { opacity: 0.85; border-color: var(--gray-12); }
+.button--small { font-size: 12px; padding: 1px 10px; border-radius: 7px; }
+
+/* ─── Landing (blank: being redesigned) ──────────────────────────── */
+.landing { min-height: 100vh; padding-top: var(--nav-h); }
+
+/* A band of the landing page between two rules: full width, its content held inside the rails.
+   .section--ruled draws the rule under it, with a ring on each rail (spans .joint). */
+.section { position: relative; }
+.section--ruled { border-bottom: 1px solid var(--rule); }
+.section-inner { margin: 0 var(--gutter); padding: 0 var(--frame-pad); }
+
+/* ─── Hero ── */
+.hero .section-inner {
+  display: flex; flex-direction: column; align-items: center;
+  padding-block: 120px 96px; text-align: center;
+}
+.hero-title {
+  margin: 0; max-width: 16ch;
+  font-family: var(--font-allo), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(36px, 5.2vw, 60px); font-weight: 500;
+  line-height: 1.05; letter-spacing: -0.035em;
+  color: var(--text-primary); text-wrap: balance;
+}
+.hero-sub {
+  margin: 20px 0 0; max-width: 44ch;
+  font-size: 17px; font-weight: 400; line-height: 26px; letter-spacing: -0.005em;
+  color: rgb(57, 57, 57); text-wrap: balance;
+}
+
+/* Four containers that will hold the hero illustrations. */
+.hero-stage {
+  list-style: none; margin: 72px 0 0; padding: 0; width: 100%;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
+}
+.hero-slot {
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--rule-strong); border-radius: 5px;
+  background: var(--background-primary);
+  overflow: hidden;
+}
+@media (max-width: 860px) { .hero-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ─── Logo ────────────────────────────────────────────────────────────
+   Revealed on every page load: nib traced then filled (0–1.1s), ink drop falls (1.0–1.5s),
+   word written left to right (1.35–2.6s). Reduced motion: shown at once. */
+.logo {
+  --logo-mark-h: 38px;  /* nib + drop */
+  --logo-word-h: 24px;  /* the script word: readable, not a caption */
+  display: inline-flex; align-items: flex-end; gap: 8px;
+  color: currentColor; opacity: 0.94;
+}
+.logo-mark { display: block; height: var(--logo-mark-h); aspect-ratio: 69 / 78; }
+.logo-word { display: block; height: var(--logo-word-h); aspect-ratio: 65.2 / 15; margin-bottom: 1px; }
+.logo-mark { overflow: visible; }
+
+.logo-nib {
+  fill: currentColor; fill-opacity: 0;
+  stroke: currentColor; stroke-width: 1; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation:
+    logo-trace 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards,
+    logo-fill 0.45s ease-out 0.7s forwards;
+}
+@keyframes logo-trace { to { stroke-dashoffset: 0; } }
+@keyframes logo-fill { to { fill-opacity: 1; stroke-opacity: 0; } }
+
+.logo-drop {
+  fill: currentColor; opacity: 0;
+  transform-box: fill-box; transform-origin: center;
+  animation: logo-drop 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) 1s forwards;
+}
+@keyframes logo-drop {
+  from { opacity: 0; transform: translate(-6px, -12px) scale(0.3); }
+  40% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+
+.logo-word {
+  background: currentColor;
+  -webkit-mask: url(/brand/logo-word.svg) center / contain no-repeat;
+  mask: url(/brand/logo-word.svg) center / contain no-repeat;
+  clip-path: inset(0 100% 0 0);
+  animation: logo-write 1.25s cubic-bezier(0.45, 0.05, 0.35, 1) 1.35s forwards;
+}
+@keyframes logo-write { to { clip-path: inset(0 0 0 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-nib, .logo-drop, .logo-word { animation: none; }
+  .logo-nib { fill-opacity: 1; stroke: none; }
+  .logo-drop { opacity: 1; }
+  .logo-word { clip-path: none; }
+}

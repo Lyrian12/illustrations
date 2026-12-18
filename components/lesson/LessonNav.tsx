@@ -7,7 +7,7 @@ export function LessonHeader({ slug, lang }: { slug: string; lang: Lang }) {
   const { index } = neighbours(slug);
   return (
     <p className="eyebrow">
-      <Link href={localHref(lang, "/")}>{UI[lang].site}</Link> · {UI[lang].lessonOf(index + 1, LESSONS.length)}
+      <Link href={localHref(lang, "/lessons")}>{UI[lang].lessons}</Link> · {UI[lang].lessonOf(index + 1, LESSONS.length)}
     </p>
   );
 }

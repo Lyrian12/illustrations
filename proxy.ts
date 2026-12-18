@@ -31,5 +31,6 @@ export function proxy(req: NextRequest) {
   return NextResponse.redirect(url);
 }
 
-// Skip Next internals and files with an extension (icons, images…).
-export const config = { matcher: ["/((?!_next|.*\\..*).*)"] };
+// Skip Next internals, generated icons without an extension (app/apple-icon.tsx), and files
+// with an extension (icons, images…).
+export const config = { matcher: ["/((?!_next|apple-icon|.*\\..*).*)"] };
