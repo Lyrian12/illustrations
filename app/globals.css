@@ -117,6 +117,15 @@ body { margin: 0; background: var(--background-primary); }
 }
 .prose pre code { padding: 0; border: 0; background: none; }
 
+/* Syntax colours (Shiki, at build time; see next.config.mjs). Each token carries both palettes as
+   variables; the light one applies by default, the dark one with the dark theme — chosen, or from
+   the system when nothing was chosen. The block keeps the site's own background and border. */
+.shiki span { color: var(--shiki-light); font-style: var(--shiki-light-font-style, inherit); }
+:root[data-theme="dark"] .shiki span { color: var(--shiki-dark); font-style: var(--shiki-dark-font-style, inherit); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .shiki span { color: var(--shiki-dark); font-style: var(--shiki-dark-font-style, inherit); }
+}
+
 .prose table { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 13px; display: block; overflow-x: auto; }
 .prose th, .prose td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--border-primary); vertical-align: top; }
 .prose th { font-weight: 500; color: var(--text-primary); }
@@ -134,10 +143,24 @@ body { margin: 0; background: var(--background-primary); }
 .note strong { font-size: 12px; }
 .note p:last-child { margin-bottom: 0; }
 
-.lessons { list-style: none; padding: 0 !important; margin-top: 40px !important; counter-reset: lesson; }
+/* for headings that must exist for screen readers but not on screen */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.lessons-catalog { margin-top: 72px; }
+.lessons-catalog .cta { margin-top: 16px !important; }
+
+.lessons { list-style: none; padding: 0 !important; margin-top: 0 !important; counter-reset: lesson; }
 .lessons li { display: grid; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--border-primary); counter-increment: lesson; }
-.lessons li a::before { content: counter(lesson, decimal-leading-zero) "  "; color: var(--text-tertiary); }
+.lessons li > a::before { content: counter(lesson, decimal-leading-zero) "  "; color: var(--text-tertiary); }
 .lessons li span { font-size: 13px; color: var(--text-tertiary); }
+/* the credit to the original work: on the list, and closing each lesson */
+.lessons li .source, .lesson-source { margin: 0; font-size: 13px; line-height: 20px; color: var(--text-tertiary); }
+.lessons li .source span, .lesson-source span { color: inherit; }
+.lessons li .source a, .lesson-source a { color: var(--text-secondary); text-decoration: underline; text-decoration-color: var(--border-primary); text-underline-offset: 3px; }
+.lessons li .source a:hover, .lesson-source a:hover { color: var(--text-primary); }
+.lesson-source { margin-top: 48px !important; padding-top: 16px; border-top: 1px solid var(--border-primary); }
 
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--border-primary); font-size: 13px; }
 
@@ -336,6 +359,118 @@ body { margin: 0; background: var(--background-primary); }
   overflow: hidden;
 }
 @media (max-width: 860px) { .hero-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ─── Explanation ──
+   Three steps between the rails. Dashed guides split the steps from each other and each step into
+   two columns; the side of the SVG system alternates: right, left, right. */
+.explain { --rule-dashed: color-mix(in oklab, var(--text-primary) 14%, transparent); }
+.step {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 var(--gutter);
+}
+.step + .step { border-top: 1px dashed var(--rule-dashed); }
+.step-text, .step-visual { padding: 96px var(--frame-pad); }
+.step-text { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding-inline: calc(var(--frame-pad) * 2); }
+.step-visual { border-left: 1px dashed var(--rule-dashed); }
+/* flipped: the system on the left, the text on the right */
+.step--flip .step-visual { order: -1; border-left: 0; border-right: 1px dashed var(--rule-dashed); }
+
+.step-title {
+  margin: 0; max-width: 18ch;
+  font-family: var(--font-allo), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(26px, 3.2vw, 36px); font-weight: 500; line-height: 1.1; letter-spacing: -0.025em;
+  color: var(--text-primary); text-wrap: balance;
+}
+.step-body {
+  margin: 0; max-width: 42ch;
+  font-size: 17px; font-weight: 400; line-height: 26px; letter-spacing: -0.005em;
+  color: rgb(57, 57, 57); text-wrap: pretty;
+}
+
+/* the frame each SVG system will live in */
+.system {
+  aspect-ratio: 4 / 3; width: 100%;
+  border: 1px solid var(--rule-strong); border-radius: 5px;
+  background: var(--background-primary); overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  .step { grid-template-columns: minmax(0, 1fr); }
+  .step-text { padding: 64px var(--frame-pad) 32px; }
+  .step-visual, .step--flip .step-visual { order: 0; border: 0; padding: 0 var(--frame-pad) 64px; }
+}
+
+/* ─── Skill ──
+   One command between the explanation and the footer: a title, a sentence, and the command in a
+   container like the hero's (1px strong rule, 5px radius) with a copy button. */
+.skill .section-inner {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding-block: 120px;
+}
+.skill-title {
+  margin: 0; max-width: 18ch;
+  font-family: var(--font-allo), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(30px, 4vw, 44px); font-weight: 500; line-height: 1.08; letter-spacing: -0.03em;
+  color: var(--text-primary); text-wrap: balance;
+}
+.skill-body {
+  margin: 20px 0 0; max-width: 46ch;
+  font-size: 17px; line-height: 26px; color: rgb(57, 57, 57); text-wrap: pretty;
+}
+.command {
+  display: flex; align-items: center; gap: 12px;
+  width: min(100%, 540px); margin-top: 40px; padding: 6px 6px 6px 6px;
+  border: 1px solid var(--rule-strong); border-radius: 5px; background: var(--background-primary);
+  text-align: left;
+}
+.command-text {
+  flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 20px;
+  color: var(--text-primary); background: none; border: 0; padding: 0;
+}
+.command-runner { flex: none; }
+.command-prompt { margin-right: 10px; color: var(--text-tertiary); user-select: none; }
+/* copy ⇄ check: the same swap as the theme toggle */
+.command-copy .icon { transition: opacity 0.18s ease, transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.2); }
+.command-copy .icon--check { position: absolute; opacity: 0; transform: scale(0.6); }
+.command-copy { position: relative; flex: none; }
+.command-copy[data-copied] .icon--copy { opacity: 0; transform: scale(0.6); }
+.command-copy[data-copied] .icon--check { opacity: 1; transform: none; }
+
+/* ─── Footer ──
+   The one strong rule of the page, rings on the rails, and the script word as wide as the frame,
+   as a faint watermark. It writes itself left to right as it scrolls into view. */
+.landing-footer { border-top: 1px solid var(--rule-strong); }
+.joint--top { top: -4px; bottom: auto; }
+.landing-footer .section-inner { padding-block: 72px 56px; }
+.footer-word {
+  display: block; width: 100%; aspect-ratio: 65.2 / 15;
+  /* not a flat grey: the ink is strongest at the top of the letters and fades toward the baseline,
+     so the word reads as a watermark pressed into the page rather than a heading */
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--text-primary) 16%, transparent),
+    color-mix(in oklab, var(--text-primary) 3%, transparent) 85%
+  );
+  -webkit-mask: url(/brand/logo-word.svg) center / contain no-repeat;
+  mask: url(/brand/logo-word.svg) center / contain no-repeat;
+}
+/* The reveal follows the scroll: the word writes itself left to right as the footer comes into
+   view, and is whole once the footer is fully on screen. Where scroll-driven animations aren't
+   supported, or motion is reduced, the word is simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .footer-word {
+      animation: footer-write linear both;
+      animation-timeline: view();
+      animation-range: entry 15% entry 100%;
+    }
+  }
+}
+@keyframes footer-write {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
 
 /* ─── Logo ────────────────────────────────────────────────────────────
    Revealed on every page load: nib traced then filled (0–1.1s), ink drop falls (1.0–1.5s),
