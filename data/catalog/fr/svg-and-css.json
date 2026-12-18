@@ -1,1 +1,76 @@
-{ "group": "", "description": "", "entries": {} }
+{
+  "group": "Artisanat SVG et CSS",
+  "description": "Les techniques SVG et CSS de base derrière la plupart des illustrations web : systèmes de coordonnées, tracés qui se dessinent, morphing, animations pilotées par le défilement.",
+  "entries": {
+    "https://jakearchibald.com/2013/animated-line-drawing-svg/": {
+      "illustration": "Un gribouillis qui se dessine tout seul : un tiret aussi long que le tracé, décalé de sa propre longueur, révèle le trait avec le temps.",
+      "steps": [
+        ["Le dessiner dans Inkscape", "Un seul tracé dont l'attribut d encode le gribouillis."],
+        ["Tiret = longueur du tracé", "stroke-dasharray vaut la longueur puis encore la longueur : un tiret, un vide."],
+        ["Mesurer avec getTotalLength", "Renvoie environ 988 pour le gribouillis ; à utiliser pour le tiret et le décalage."],
+        ["Cacher avec le décalage", "stroke-dashoffset = longueur pousse le tiret hors de vue ; forcer un calcul de mise en page pour que l'état initial s'applique."],
+        ["Transitionner vers zéro", "Une transition ease-in-out de 2s sur stroke-dashoffset vers 0 dessine la ligne."]
+      ]
+    },
+    "https://css-tricks.com/svg-line-animation-works/": {
+      "illustration": "Un seul tracé qui semble se dessiner tout seul en animant son décalage de tiret, de caché à entièrement visible.",
+      "steps": [
+        ["Partir d'un contour", "Les tirets ne s'appliquent qu'aux contours : donner au tracé un contour visible."],
+        ["Un long tiret", "stroke-dasharray plus long que le tracé (1000 à la louche) pour qu'un seul tiret couvre tout."],
+        ["Décaler pour cacher", "stroke-dashoffset égal au tiret le pousse hors de vue."],
+        ["Animer vers zéro", "@keyframes vers 0 en 5s linéaire, avec fill-mode forwards pour garder l'état dessiné."],
+        ["Mesurer la vraie longueur", "Remplacer l'estimation par getTotalLength() pour que le tiret corresponde à la géométrie."]
+      ]
+    },
+    "https://www.sarasoueidan.com/blog/svg-coordinate-systems/": {
+      "illustration": "Un perroquet en SVG interactif où modifier viewBox et preserveAspectRatio recadre, étire ou encadre le dessin dans sa fenêtre.",
+      "steps": [
+        ["Fixer la fenêtre", "width et height sur le svg définissent la zone visible (800×600 dans l'exemple)."],
+        ["Définir l'espace utilisateur", "viewBox min-x min-y largeur hauteur redéfinit l'espace de dessin ; min-x/min-y déplacent le cadrage."],
+        ["Des rapports différents", "preserveAspectRatio décide du résultat ; le défaut xMidYMid meet met à l'échelle uniformément et centre."],
+        ["Aligner, meet ou slice", "xMinYMin etc. choisissent les bords alignés ; slice couvre et recadre comme background-size: cover ; none étire."],
+        ["Relier des réglages aux attributs", "Des champs de formulaire réécrivent les attributs et redessinent le perroquet. Le code de la démo n'est pas montré."]
+      ]
+    },
+    "https://motion.dev/tutorials/js-svg-path-morphing": {
+      "illustration": "Une étoile et un cœur qui se transforment l'un en l'autre en boucle, avec la couleur de remplissage qui suit en fondu.",
+      "steps": [
+        ["Mettre l'icône à l'échelle du canevas", "Une viewBox de 400×400 avec un groupe en translate(10 10) scale(17) pour que des coordonnées d'icône remplissent l'espace."],
+        ["Les formes comme données", "Chaque forme est { fill, d } ; l'étoile est posée en premier avec setAttribute."],
+        ["Interpoler avec Flubber", "interpolate(d courant, d cible, { maxSegmentLength: 0.1 }) renvoie une fonction de la progression vers le tracé ; des segments plus courts sont plus fluides mais plus coûteux."],
+        ["Piloter avec Motion", "animate(0, 1, { onUpdate }) écrit chaque d intermédiaire ; un animate en parallèle fait évoluer le remplissage en 0,5s."],
+        ["Boucler", "setInterval alterne les formes chaque seconde, chaque morphing partant du d courant."]
+      ]
+    },
+    "https://www.smashingmagazine.com/2023/01/svg-customization-animation-practical-guide/": {
+      "illustration": "Une mascotte biscuit dans un bandeau de consentement qui entre en roulant avec un rebond, gigote à intervalles et cligne des yeux.",
+      "steps": [
+        ["Accrocher les yeux", "Ajouter une classe aux deux tracés des yeux, trouvés avec l'inspecteur ; ne pas toucher au reste du balisage."],
+        ["Entrer en roulant avec dépassement", "Fondu, translation et rotation à l'entrée, avec une cubic-bezier dont la dernière valeur dépasse 1 pour un rebond."],
+        ["Simuler des pauses", "Les keyframes du gigotement tiennent le même transform de 0 à 45 % et de 60 à 100 %, sur 6s après un délai de 3s."],
+        ["Cligner avec steps", "steps(2, jump-none) donne un clignement sec ; transform-box: fill-box fait grandir chaque œil depuis son propre centre."],
+        ["Respecter la réduction des animations", "Les durées passent à 1ms et les itérations à 1 : l'état final s'affiche sans boucle."]
+      ]
+    },
+    "https://scroll-driven-animations.style/demos/stacking-cards/css/": {
+      "illustration": "Des cartes qui montent au défilement et se recouvrent, chaque carte collée rétrécissant pour que la suivante semble s'empiler dessus, en CSS pur.",
+      "steps": [
+        ["Nommer une view timeline", "Le conteneur des cartes reçoit view-timeline-name : sa progression dans la zone de défilement pilote les cartes."],
+        ["Coller le contenu intérieur", "position: sticky va sur le contenu intérieur de chaque carte, ce qui ne change ni la hauteur du conteneur ni la distance de défilement."],
+        ["Des indices en variables", "--numcards et le --index de chaque carte donnent des indices à partir de 0 et inversés."],
+        ["Découper la plage", "Chaque carte utilise animation-range exit-crossing pour sa part (25 % chacune avec quatre cartes)."],
+        ["Réduire les premières cartes", "Une keyframe d'échelle dimensionnée par l'indice inversé fait rétrécir davantage les premières cartes."]
+      ]
+    },
+    "https://ishadeed.com/article/css-container-query-guide/": {
+      "illustration": "Un indicateur d'étapes qui s'empile dans un conteneur étroit et devient des chevrons horizontaux quand son conteneur est assez large.",
+      "steps": [
+        ["Déclarer un conteneur nommé", "container: steps / inline-size sur le conteneur, pour que les enfants interrogent sa largeur."],
+        ["Empilé par défaut", "Les styles de base sont la disposition verticale étroite, sans requête."],
+        ["Une requête pour conteneur large", "@container steps (min-width: 450px) ajuste marges et tailles."],
+        ["Une variable pour la taille des repères", "Un repère en pseudo-élément dimensionné par --size garde les dimensions au même endroit."],
+        ["Des flèches avec clip-path", "La variante large découpe les éléments en polygones de flèche ; les points exacts sont omis."]
+      ]
+    }
+  }
+}

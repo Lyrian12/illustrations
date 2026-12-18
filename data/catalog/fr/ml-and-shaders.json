@@ -1,1 +1,47 @@
-{ "group": "", "description": "", "entries": {} }
+{
+  "group": "Visuels d'apprentissage automatique et références de shaders",
+  "description": "Des explications illustrées de modèles d'apprentissage automatique, et des figures de shaders de référence par Inigo Quilez et The Book of Shaders.",
+  "entries": {
+    "https://jalammar.github.io/illustrated-transformer/": {
+      "illustration": "Une grille colorée de valeurs d'encodage positionnel (20 positions × 512 dimensions) : des sinus et cosinus de fréquences différentes encodent l'ordre des mots.",
+      "steps": [
+        ["Fixer les dimensions de la grille", "Les lignes sont les positions des tokens (20) et les colonnes les dimensions de l'embedding (512) ; chaque ligne s'ajoute à l'embedding d'un mot."],
+        ["Moitié gauche : sinus", "La moitié gauche de chaque ligne est un sinus dont la fréquence varie d'une colonne à l'autre."],
+        ["Moitié droite : cosinus", "La moitié droite utilise un cosinus sur les mêmes fréquences, en couple avec la gauche."],
+        ["Concaténer les moitiés", "Les moitiés forment un vecteur par position ; une mise à jour de 2020 note que l'article d'origine les entrelace, avec un notebook pour cette version."],
+        ["Associer les valeurs à des couleurs", "Chaque valeur dans −1..1 reçoit une couleur pour que le motif d'ondes soit visible. La palette n'est pas précisée."]
+      ]
+    },
+    "https://poloclub.github.io/transformer-explainer/": {
+      "illustration": "Une matrice d'attention masquée interactive par tête, positions futures masquées et lignes sommant à un, calculée en direct par GPT-2 dans le navigateur.",
+      "steps": [
+        ["Projeter en Q, K, V", "Chaque embedding de token est multiplié par des matrices apprises pour donner Query, Key et Value, répartis sur 12 têtes."],
+        ["Les produits scalaires", "Q·K forme pour chaque tête une grille carrée de scores token par token : la grille que l'on voit."],
+        ["Mettre à l'échelle et masquer", "Les scores sont mis à l'échelle et le triangle supérieur passe à −∞ pour que les tokens ne regardent qu'en arrière."],
+        ["Softmax par ligne", "Chaque ligne devient des probabilités qui somment à un ; le dropout est désactivé à l'inférence."],
+        ["Pondérer les valeurs et recombiner", "La matrice multiplie V ; les têtes sont concaténées puis projetées."],
+        ["Afficher en direct", "Les valeurs viennent de GPT-2 exécuté via ONNX Runtime ; D3 les dessine dans des composants Svelte."]
+      ]
+    },
+    "https://iquilezles.org/articles/distfunctions2d/": {
+      "illustration": "Des formes 2D dessinées comme des champs de distance signée, avec des anneaux concentriques qui suivent chaque contour : un même champ peut être remodelé en isolignes.",
+      "steps": [
+        ["Une distance signée exacte", "Partir d'un SDF exact pour une primitive : la distance au contour, négative à l'intérieur."],
+        ["Prendre la valeur absolue", "abs() replie intérieur et extérieur l'un sur l'autre : le contour devient l'ensemble où la valeur est nulle."],
+        ["Soustraire un rayon", "abs(d) − r transforme le contour en bande d'environ 2r d'épaisseur : l'effet pelure d'oignon."],
+        ["Colorer selon la distance", "Chaque pixel associe sa distance à une couleur, ce qui produit les bandes."],
+        ["Consulter les démos en direct", "Chaque primitive renvoie vers un Shadertoy où le shader tourne en direct."]
+      ]
+    },
+    "https://thebookofshaders.com/05/": {
+      "illustration": "Un dégradé piloté par x avec une courbe verte par-dessus : des fonctions de mise en forme 1D transforment une coordonnée en forme.",
+      "steps": [
+        ["Normaliser les coordonnées", "st.x va de 0 à 1 et sert directement de luminosité."],
+        ["Dessiner le dégradé", "Affecter x à la couleur : l'écran passe du noir au blanc, c'est la référence."],
+        ["Mettre x en forme", "pow(x, 5) courbe la ligne ; step donne un bord franc et smoothstep un bord doux."],
+        ["Une bosse avec deux smoothsteps", "Un smoothstep moins un autre donne une bosse, qui sert à dessiner la ligne."],
+        ["Tracer la courbe", "Comparer le y de chaque pixel à la valeur mise en forme et mélanger du vert là où ils sont proches."]
+      ]
+    }
+  }
+}

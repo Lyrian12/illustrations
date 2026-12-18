@@ -1,1 +1,117 @@
-{ "group": "", "description": "", "entries": {} }
+{
+  "group": "Tutoriels Codrops",
+  "description": "Des tutoriels de creative coding pas à pas, la plupart avec une démo en ligne et le code source.",
+  "entries": {
+    "https://tympanus.net/codrops/2023/01/31/bringing-letters-to-life-coding-a-kinetic-svg-typography-animation/": {
+      "illustration": "Un logotype monoligne dont chaque lettre est tracée par trois traits colorés superposés, aux départs décalés.",
+      "steps": [
+        ["Créer un SVG à trait unique", "Utiliser une police monoligne (dessinée à la main, Hershey Text d'Inkscape, ou un outil) ; séparer les lettres en tracés ; nettoyer avec SVGOMG en désactivant la fusion des tracés."],
+        ["Cloner chaque tracé trois fois", "Parcourir un tableau de couleurs et cloner chaque tracé avec cloneNode dans le même parent, en réglant la couleur de chaque clone."],
+        ["Régler les tirets sur la longueur", "getTotalLength fixe dasharray et dashoffset à la longueur plus une petite marge (≈0,5–0,6) pour cacher les points des extrémités arrondies."],
+        ["Animer les décalages dans une timeline", "Une timeline GSAP en boucle anime dashoffset vers 0 en 1,2s power3.out ; chaque couche de couleur démarre à indice × 0,25s plus un délai aléatoire."],
+        ["Inverser le sens par les données du tracé", "Pour changer le sens de tracé d'une lettre, inverser le tracé dans l'éditeur vectoriel plutôt que dans l'animation."]
+      ]
+    },
+    "https://tympanus.net/codrops/2013/12/30/svg-drawing-animation/": {
+      "illustration": "Des appareils et une maquette en trait qui se dessinent tout seuls, puis laissent place à l'illustration finale en entrant dans l'écran.",
+      "steps": [
+        ["Tracer les illustrations en trait", "Les maquettes d'appareils sont décalquées en tracés SVG qu'on peut styler et animer."],
+        ["Appliquer la technique du tracé", "Fondée sur l'approche de Jake Archibald qui anime le contour de chaque tracé ; le mécanisme du dashoffset est sous-entendu plutôt qu'expliqué."],
+        ["Déclencher à l'entrée dans l'écran", "Le dessin démarre quand une figure entre dans la fenêtre ; la méthode de détection n'est pas décrite."],
+        ["Faire apparaître l'image finale", "Une fois le dessin fini, la vraie image apparaît en fondu par-dessus les traits."],
+        ["Décaler les groupes", "La démo de maquette dessine des groupes d'éléments de page à la suite, avec une variante à minutage aléatoire."]
+      ]
+    },
+    "https://tympanus.net/codrops/2017/12/05/creative-svg-strokes-animation/": {
+      "illustration": "Une icône de vélo faite de nombreux traits fins qui se dessinent de façon chaotique et décalée, avec des roues qui tournent et des remplissages qui basculent.",
+      "steps": [
+        ["Grouper les tracés par partie", "Des groupes nommés (mainpaths, wheelf, wheelb) pour cibler séparément entrée, secousse, rotation, traits et remplissages."],
+        ["Animer une fenêtre de trait", "drawSVG de '0 40%' à '60% 100%' en yoyo et en boucle infinie : les traits ne se dessinent jamais entièrement."],
+        ["Décaler de 1,2s", "staggerFromTo fait tourner un dessin de 0,5s sur tous les tracés avec un décalage de 1,2s, pour un rendu chaotique."],
+        ["Démarrer une timeline en pause plus loin", "La lecture commence à une position avancée pour que les derniers tracés ne démarrent pas avec un retard visible."],
+        ["Secouer, tourner, remplir", "Entrée, secousse, rotation des roues et remplissages s'animent par groupe ; le code n'est pas montré."]
+      ]
+    },
+    "https://tympanus.net/codrops/2021/08/09/superhero-animation-effect-with-svg-filters/": {
+      "illustration": "Une affiche « avis de recherche » où les deux apparences d'une métamorphe glissent l'une sur l'autre avec un bord turbulent qui suit la souris.",
+      "steps": [
+        ["Préparer des calques", "Fond, affiche et deux calques du personnage dans Inkscape, exportés en SVG optimisé et nettoyés avec SVGOMG."],
+        ["Empiler les images dans un seul SVG", "viewBox 0 0 196 296 avec un rect de fond et quatre éléments image pleine taille."],
+        ["Définir deux masques", "Des rects blancs dans deux masques : l'un part de y −100 % (caché), l'autre couvre tout (visible)."],
+        ["Déformer les masques", "feTurbulence (baseFrequency 0,08, 2 octaves) dans feDisplacementMap (scale 50), appliqué à un groupe dans chaque masque."],
+        ["Animer et faire défiler", "GSAP déplace les rects des masques dans une timeline en yoyo ; la position verticale de la souris règle la progression, limitée à 60ms."]
+      ],
+      "notes": "Les filtres SVG sont lents ; l'auteur suggère WebGL quand les performances comptent."
+    },
+    "https://tympanus.net/codrops/2026/05/21/creating-scroll-driven-svg-map-animations-with-gsap": {
+      "illustration": "Une carte dont l'itinéraire se dessine au défilement, avec un point qui le parcourt et une caméra qui suit en panoramique et en zoom.",
+      "steps": [
+        ["Construire la scène", "viewBox 0 0 1500 1500, preserveAspectRatio slice, une image de carte, un tracé d'itinéraire, deux cercles, et des groupes imbriqués qui servent de caméra."],
+        ["Épingler pendant le défilement", "Une section de 300vh épingle le SVG ; un ScrollTrigger avec scrub 1 pilote une seule timeline."],
+        ["Dessiner l'itinéraire, déplacer le point", "drawSVG depuis 0 dessine l'itinéraire ; motionPath fait avancer le point d'arrivée le long de celui-ci."],
+        ["Centrer la caméra", "Groupe extérieur à (750, 750) à l'échelle 2,5 ; le groupe intérieur, décalé de l'opposé de la position du point, garde l'arrivée au centre."],
+        ["Adoucir la caméra", "gsap.quickTo adoucit x/y du groupe intérieur dans onUpdate ; l'échelle passe de 2,5 à 4 sur la timeline."]
+      ]
+    },
+    "https://tympanus.net/codrops/2019/01/17/interactive-particles-with-three-js/": {
+      "illustration": "Une image rendue en milliers de points gris doux qui frémissent sous un bruit et s'écartent là où le curseur est passé.",
+      "steps": [
+        ["Un quad par pixel", "Un quad en InstancedBufferGeometry avec, par instance, décalage, angle et indice pour chaque pixel d'une image de 320×180."],
+        ["Écarter les pixels sombres", "Lire les pixels avec getImageData ; ignorer ceux dont le rouge est ≤ 34 pour réduire le nombre d'instances."],
+        ["Déplacer dans le vertex shader", "Des uniforms de temps, d'aléatoire, de profondeur, de taille et une texture de contact décalent chaque particule avec un bruit simplex."],
+        ["Des cercles gris doux", "Le fragment shader convertit en gris et estompe l'alpha selon la distance au centre des UV avec smoothstep."],
+        ["Suivre le curseur", "Un raycaster touche un plan invisible ; les impacts sont dessinés dans une texture canvas hors écran qui repousse les particules."]
+      ]
+    },
+    "https://tympanus.net/codrops/2019/10/29/real-time-multiside-refraction-in-three-steps/": {
+      "illustration": "Un diamant de verre qui déforme l'arrière-plan à travers lui, avec des reflets de Fresnel sur les bords et ses faces arrière.",
+      "steps": [
+        ["L'arrière-plan dans une texture", "Un plan plein écran devant une caméra orthographique se rend dans une cible à chaque image."],
+        ["Réfracter dans le shader", "refract() avec un rapport de 1/1,5 décale les UV d'écran avant de lire l'arrière-plan."],
+        ["Un reflet de Fresnel", "pow(1 + dot(vue, normale), 3) tire vers le blanc pour simuler la lumière réfléchie."],
+        ["Une passe pour les normales arrière", "Les normales des faces arrière vont dans une seconde cible ; avant·(1−a) − arrière·a avec a = 0,33 ajoute la face cachée."],
+        ["Ordonner les passes", "Arrière-plan → FBO, faces arrière → FBO, arrière-plan → écran, effacer la profondeur, puis le diamant, avec autoClear désactivé."]
+      ]
+    },
+    "https://tympanus.net/codrops/2016/03/21/animated-animals-css-svg/": {
+      "illustration": "Un husky dessiné en CSS et un renard en SVG qui animent tête, oreilles, queue et pattes, avec un contour tremblé dessiné à la main par des filtres SVG.",
+      "steps": [
+        ["Façonner les animaux", "Le husky utilise border-radius et skew sur des pseudo-éléments ; le renard des images de fond SVG intégrées via Sass."],
+        ["Imbriquer les parties du corps", "Des div imbriquées (tête > visage > oreilles…) héritent des transforms du parent ; les segments de la queue tournent par rapport à leur parent pour se courber."],
+        ["Un story-board en Sass", "Une map Sass liste les transforms de chaque partie seconde par seconde sur 17s ; des boucles les convertissent en pourcentages de keyframes."],
+        ["Un easing sinusoïdal", "cubic-bezier(0.645, 0.045, 0.355, 1) évite les départs et arrêts brusques."],
+        ["Squigglevision", "Cinq filtres feTurbulence + feDisplacementMap alternés par une animation font trembler les contours."]
+      ]
+    },
+    "https://tympanus.net/codrops/?p=27976": {
+      "illustration": "Des lettres à trait unique tracées chacune trois fois en couleurs différentes aux départs décalés, puis qui rebondissent à l'entrée et à la sortie.",
+      "steps": [
+        ["Des glyphes à trait unique", "Les lettres doivent être des traits ouverts, pas des contours ; le jeu de glyphes Path Type ou des tracés dessinés à la main conviennent."],
+        ["Tripler chaque tracé", "Chaque partie de lettre contient trois tracés identiques avec des classes de couleur différentes."],
+        ["Élargir les couches successives", "Extrémités droites, jointures biseautées, épaisseurs de 9, 9,5 et 10px pour qu'aucun contour ne transparaisse."],
+        ["Dessiner avec anime.js", "Dasharray et décalage = longueur, animés vers 0 en easeOutQuint sur 800ms, 200ms entre les tracés."],
+        ["Faire rebondir les lettres", "translateY en easing élastique et fondus d'opacité pour l'entrée et la sortie."]
+      ]
+    },
+    "https://tympanus.net/codrops/?p=63809": {
+      "illustration": "Une bande plate et le bord découpé d'une image qui se transforment d'un rectangle en vague au défilement.",
+      "steps": [
+        ["Dessiner des tracés compatibles", "Dessiner la vague dans Sketch ; construire un rectangle de départ avec le même nombre de points dans SvgPathEditor pour un morphing fluide."],
+        ["Ranger la cible dans un attribut data", "d contient la forme de départ et data-path-to celle d'arrivée ; les variantes en clip-path font de même dans un clipPath."],
+        ["Styler le séparateur", "Absolu, pleine largeur, 150px de haut, pointer-events none, rempli avec la variable de fond."],
+        ["Un défilement doux avec Lenis", "lerp 0,1, piloté par une boucle requestAnimationFrame."],
+        ["Transformer au défilement", "Une timeline ScrollTrigger en scrub anime attr d vers data-path-to sans easing."]
+      ]
+    },
+    "https://tympanus.net/codrops/2021/12/07/coloring-with-code-a-programmatic-approach-to-design/": {
+      "illustration": "Un motif génératif coloré par une palette LCH à décalage de teinte : les tons plus clairs glissent dans un sens, les plus foncés dans l'autre.",
+      "steps": [
+        ["Choisir une couleur LCH de base", "Par exemple luminosité 55, chroma 75, teinte 0, en mode lch."],
+        ["Régler l'étendue et le pas de teinte", "Luminosité de 10 à 90 et un pas de teinte de 12° par ton clair ou foncé."],
+        ["Construire la palette", "Quatre passes ajoutent un ton plus clair devant et un plus foncé derrière, en décalant la teinte de pas × passe : neuf couleurs."],
+        ["Convertir en hexadécimal", "formatHex de Culori rend chaque couleur utilisable en CSS ou en SVG."],
+        ["Dessiner un motif", "Un CodePen lié dessine des motifs aléatoires avec la palette ; la méthode de dessin n'est pas décrite."]
+      ]
+    }
+  }
+}

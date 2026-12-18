@@ -1,1 +1,106 @@
-{ "group": "", "description": "", "entries": {} }
+{
+  "group": "Explications interactives",
+  "description": "Des essais interactifs et des visualisations de données classiques, par Nicky Case, Mike Bostock, Bret Victor, Distill et d'autres.",
+  "entries": {
+    "https://ncase.me/polygons/": {
+      "illustration": "Des triangles et des carrés qui déménagent quand ils sont mécontents : une légère préférence individuelle pour des voisins semblables produit une forte ségrégation collective.",
+      "steps": [
+        ["Disposer une grille de formes", "Triangles et carrés à 50/50, avec quelques cases vides."],
+        ["Une seule règle de bonheur", "Une forme est mécontente si moins d'un tiers de ses voisins lui ressemblent ; seules les formes mécontentes bougent."],
+        ["Commencer par déplacer à la main", "Les lecteurs déplacent d'abord eux-mêmes les formes mécontentes, pour sentir la règle avant l'automatisation."],
+        ["Automatiser avec une mesure", "Les formes mécontentes vont dans des cases vides au hasard pendant qu'un graphique suit la ségrégation dans le temps."],
+        ["Faire varier le biais", "Un curseur règle la force de la préférence ; la ségrégation bondit dès qu'elle dépasse un tiers."],
+        ["Anti-biais et bac à sable", "Des formes qui demandent un peu de diversité démêlent un plateau ségrégué ; un bac à sable libre termine le parcours."]
+      ]
+    },
+    "https://blog.ncase.me/how-i-make-an-explorable-explanation/": {
+      "illustration": "Un parcours qui va d'une entrée concrète, par un raisonnement pas à pas, jusqu'à un bac à sable libre.",
+      "steps": [
+        ["Partir d'une question qui accroche", "La poser comme un jeu (Polygons) ou une histoire (Trust) pour que le lecteur veuille la réponse."],
+        ["Ouvrir sur une expérience concrète", "Commencer par quelque chose que le lecteur fait lui-même, choisi pour que la suite puisse s'appuyer dessus."],
+        ["Monter par un raisonnement enchaîné", "Monter d'un niveau d'abstraction à la fois, chaque idée reliée à la précédente par des « mais » et des « donc »."],
+        ["Finir sur un bac à sable", "Laisser les lecteurs explorer leurs propres questions et aller plus loin que l'enseignant."]
+      ]
+    },
+    "https://bost.ocks.org/mike/algorithms/": {
+      "illustration": "Une matrice verte et rouge du biais d'un mélange, qui compte où atterrit chaque élément sur des milliers d'exécutions : un mélange peut sembler aléatoire une fois et pourtant être biaisé.",
+      "steps": [
+        ["Définir le biais", "Le biais de l'élément i qui atterrit en j est la fréquence observée comparée au 1/n d'un mélange sans biais."],
+        ["Mélanger et compter", "Exécuter des milliers de fois et compter les déplacements source → cible dans une matrice."],
+        ["Disposer la matrice n×n", "Les colonnes sont l'indice avant, les lignes l'indice après ; chaque case est un déplacement."],
+        ["Colorer selon le signe", "Vert pour plus souvent que prévu, rouge pour moins : les traînées ressortent."],
+        ["Comparer les implémentations", "Fisher-Yates ne montre aucun motif ; un tri avec comparateur aléatoire montre un biais propre à chaque navigateur."]
+      ]
+    },
+    "https://jackschaedler.github.io/circles-sines-signals/": {
+      "illustration": "Une onde complexe construite à partir de composantes circulaires en rotation : la transformée de Fourier discrète comme somme de phaseurs.",
+      "steps": [
+        ["Partir de la TFD", "La somme sur les échantillons x[n] multipliés par une exponentielle complexe dont la phase dépend du rang k est ce que les visuels expriment."],
+        ["Chaque composante est un cercle", "Un cercle par composante de fréquence, qui tourne à une vitesse fixée par son rang."],
+        ["Enchaîner les pointes des cercles", "Les pointes se relient bout à bout : leur somme vectorielle trace le signal composé."],
+        ["Tracer l'onde", "La somme est tracée dans le temps à côté des cercles."],
+        ["Construire en D3", "La page indique que toutes les visualisations utilisent D3 ; du SVG lié aux données avec une boucle d'animation est probable."]
+      ]
+    },
+    "https://setosa.io/ev/image-kernels/": {
+      "illustration": "Une photo en niveaux de gris à côté de sa version filtrée ; survoler un pixel révèle le voisinage 3×3 multiplié par le noyau : la convolution comme somme pondérée locale.",
+      "steps": [
+        ["L'image comme matrice", "Des valeurs de luminosité de 0 à 255, agrandies pour qu'on voie chaque pixel."],
+        ["Des noyaux prédéfinis", "Des matrices 3×3 pour netteté, flou, relief, sobel, contour, identité et un noyau personnalisé."],
+        ["Faire glisser le noyau", "Multiplier chaque bloc 3×3 par le noyau, additionner, et écrire le pixel de sortie."],
+        ["Gérer les bords", "Les pixels du bord sans voisinage complet sont mis à noir, une simplification assumée."],
+        ["Lier le survol entre les vues", "Le survol met en évidence entrée et sortie et montre le calcul ; on peut aussi importer une image ou utiliser la vidéo en direct."]
+      ]
+    },
+    "https://setosa.io/ev/eigenvectors-and-eigenvalues/": {
+      "illustration": "Un vecteur déplaçable et une matrice 2×2 avec les droites des espaces propres mises en évidence : les vecteurs propres sont les directions qu'une matrice se contente d'étirer.",
+      "steps": [
+        ["Tracer v, Av et les colonnes de A", "v et Av en points, les colonnes de A en flèches modifiables."],
+        ["Dessiner les espaces propres", "Des droites passant par l'origine ; amener v sur l'une d'elles y amène aussi Av."],
+        ["Faire avancer une suite de Fibonacci", "Un bouton Suivant itère v → Av pour montrer des effectifs qui suivent Fibonacci."],
+        ["L'état d'équilibre", "Des proportions déplaçables définissent une matrice de Markov ; les populations se stabilisent sur l'état de valeur propre 1."],
+        ["Des valeurs propres complexes", "Tracées dans le plan complexe ; elles produisent des trajectoires en spirale."]
+      ]
+    },
+    "https://distill.pub/2016/misread-tsne/": {
+      "illustration": "Des rangées de projections t-SNE des mêmes données à différentes perplexités, avec lecture et pas à pas : les dispositions dépendent des réglages.",
+      "steps": [
+        ["Des jeux de données simples", "Deux groupes séparés, puis du bruit, des groupes d'étendues différentes, des nœuds : chacun teste une mauvaise lecture."],
+        ["Faire tourner t-SNE dans le navigateur", "tsnejs pilote les schémas ; les images fixes utilisent 5 000 itérations à un taux d'apprentissage de 10."],
+        ["Parcourir les itérations", "Lecture, pause, rafraîchir et un compteur de pas montrent des états précoces qui paraissent pincés avant de se stabiliser."],
+        ["Faire varier la perplexité", "Les mêmes données à des perplexités de 2 à 100 côte à côte montrent formes et distances qui changent."],
+        ["Éprouver les lectures", "Des structures connues révèlent des faux amas et des tailles de groupes sans signification."]
+      ]
+    },
+    "https://distill.pub/2017/momentum/": {
+      "illustration": "Une carte du taux de convergence selon le pas et le momentum, avec des régions stables, oscillantes et divergentes.",
+      "steps": [
+        ["Une quadratique convexe", "f(w) = ½wᵀAw − bᵀw permet une analyse exacte en forme close."],
+        ["Diagonaliser", "Dans la base propre de A, chaque mode décroît indépendamment en 1 − αλᵢ."],
+        ["Le momentum comme application 2×2", "Chaque mode suit une mise à jour à deux variables R dont les valeurs propres σ1, σ2 fixent le taux."],
+        ["Balayer α et β", "Évaluer max(|σ1|, |σ2|) sur une grille et colorer les régions."],
+        ["Des curseurs", "Des curseurs de pas et de momentum montrent des courbes d'erreur qui oscillent ou convergent."]
+      ]
+    },
+    "https://distill.pub/2020/communicating-with-interactive-articles/": {
+      "illustration": "La démarche derrière la publication interactive : une écriture collaborative par étapes qui réunit compétences éditoriales, de design et de programmation.",
+      "steps": [
+        ["Partir d'un enjeu personnel", "Les auteurs arrivent avec des données ou un sujet qui leur tient à cœur ; les éditeurs acceptent des propositions d'idées."],
+        ["Écrire avec des outils de recherche", "Apparatus, Idyll et D3 intègrent des graphiques à la prose avec peu de code sur mesure."],
+        ["Un accompagnement éditorial", "Les éditeurs proposent des structures fondées sur la recherche en apprentissage et en visualisation, puis on itère."],
+        ["Archiver à la publication", "Chaque article est enregistré en fichier WARC pour pouvoir être rejoué sans infrastructure en ligne."]
+      ],
+      "notes": "Les étapes reposent sur un résumé des dernières sections de l'article."
+    },
+    "https://worrydream.com/LadderOfAbstraction/": {
+      "illustration": "Une voiture guidée par une règle simple, avec les trajectoires de nombreux taux de virage superposées : comprendre en montant et en descendant les niveaux d'abstraction.",
+      "steps": [
+        ["Une règle de conduite simple", "Avancer d'un pixel par pas et tourner pour s'éloigner du bord vers lequel on dérive."],
+        ["Exposer temps et taux", "Des curseurs de temps et de taux de virage donnent un contrôle direct."],
+        ["Abstraire le temps", "Montrer toute la trajectoire au lieu d'une image, ce qui révèle l'oscillation."],
+        ["Abstraire le taux", "Superposer les trajectoires d'une gamme de taux et tracer le temps d'arrivée selon le taux."],
+        ["Déformer et relier", "Redresser chaque route par une transformation ; le survol redescend vers la voiture concrète."]
+      ]
+    }
+  }
+}

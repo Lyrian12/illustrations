@@ -1,1 +1,99 @@
-{ "group": "", "description": "", "entries": {} }
+{
+  "group": "Blogs d'ingénierie d'entreprises",
+  "description": "Comment les équipes produit de GitHub, Stripe, Shopify, Linear, Vercel et Google ont construit les visuels de leurs sites.",
+  "entries": {
+    "https://github.blog/engineering/user-experience/how-we-built-the-github-globe/": {
+      "illustration": "Un globe en rotation fait d'environ 12 000 petits cercles plats, avec des arcs de pull requests qui volent entre les villes : un masque de terres en 2D pilote un nuage de points dense en 3D.",
+      "steps": [
+        ["Échantillonner un masque des terres", "Charger une petite carte du monde en PNG, lire les pixels avec getImageData, et ne garder un point que si l'alpha est ≥ 90/255."],
+        ["Disposer les points en anneaux de latitude", "Parcourir les latitudes d'un pôle à l'autre ; la circonférence de chaque anneau fixe le nombre de cercles, multiplié par une densité réduite sur les appareils lents."],
+        ["Un seul maillage instancié", "Une seule CircleBufferGeometry dessinée par un InstancedMesh, éclairée par quatre lumières sur une sphère simple, sans texture."],
+        ["Halo et fondu selon la distance", "Une sphère en faces arrière à l'échelle 1,15 avec un shader en dégradé masque le bord crénelé ; les points s'estompent avec la profondeur pour limiter le moiré."],
+        ["Animer les arcs de PR en tubes", "Chaque arc est une CubicBezierCurve3 extrudée avec TubeBufferGeometry ; setDrawRange le fait grandir, puis un point et un anneau qui s'efface se posent."]
+      ],
+      "notes": "Des niveaux de qualité réduisent le ratio de pixels et le nombre de points (~12 000 → ~8 000) quand les FPS chutent."
+    },
+    "https://stripe.com/blog/globe": {
+      "illustration": "Une Terre stylisée faite de points scintillants, avec des arcs animés entre les pays : la portée mondiale de Stripe.",
+      "steps": [
+        ["Trois couches dans three.js", "Une sphère océan semi-transparente (~50 segments), une sphère de points, et une couche d'arcs qui enveloppe les deux."],
+        ["Répartir ~60 000 points régulièrement", "Une spirale de tournesol via setFromSphericalCoords évite le pincement aux pôles que donnaient les textures et le comptage par rangée."],
+        ["Ne garder que les pays ouverts", "Un PNG codé par couleur marque chaque pays ; l'échantillonner attribue un countryId aux points et fait passer de ~60k à ~20k points."],
+        ["Animer points, arcs et rotation", "Un fragment shader fait scintiller les points ; les arcs sont des tubes le long d'une Bézier aux contrôles à 25 %/75 % d'un grand cercle, révélés avec setDrawRange en 2,5s."],
+        ["Tenir les 60 images/s", "Désactiver l'antialiasing a supprimé des saccades sur un écran 5K ; la rotation au défilement est limitée à 16ms et les autres animations se mettent en pause pendant le défilement."]
+      ]
+    },
+    "https://stripe.com/blog/connect-front-end-experience": {
+      "illustration": "Un fond rayé incliné avec des cubes 3D flottants : des briques de construction comme métaphore du produit.",
+      "steps": [
+        ["Des rayures en cellules de grille", "Les rayures sont des span dans une CSS Grid de 5×10, inclinées de −12° sur Y, ce qui remplace un positionnement absolu qui laissait des trous d'1px."],
+        ["Des cubes à partir d'un seul template", "Six faces clonées par cube, chacune tournée et poussée de translateZ(50px) dans une boîte de 100px, avec preserve-3d et une perspective de 600px."],
+        ["Mettre à jour les faces à chaque image", "Une boucle rAF fait tourner chaque cube selon des vitesses par axe, en ne traitant que les trois faces visibles au plus."],
+        ["Simuler une source de lumière", "La couleur de chaque face tend vers une teinte selon sa distance au centre de la scène, recalculée à chaque image."],
+        ["Respecter la réduction des animations", "Une media query désactive les animations CSS et matchMedia arrête la boucle rAF."]
+      ]
+    },
+    "https://shopify.engineering/how-we-built-shopifys-bfcm-2023-globe": {
+      "illustration": "Un globe en temps réel où des arcs volent du marchand vers l'acheteur, où les villes brillent et où des feux d'artifice fêtent les premières ventes.",
+      "steps": [
+        ["Des arcs en bandes face à la caméra", "Des Bézier cubiques aux contrôles à 25 %/75 % ; une bande de triangles décalée de tangente × direction de vue fait toujours face à la caméra."],
+        ["Instancier tous les arcs", "Une seule géométrie de base ; les points de contrôle et l'heure de départ de chaque arc dans un buffer instancié, pour ne renvoyer que les arcs modifiés."],
+        ["Des traînées par âge et par bruit", "Une valeur d'âge 0..2 pilote une dissolution par bruit le long de chaque bande : les arcs voyagent, se posent et s'effacent indépendamment."],
+        ["Un shader de globe léger", "Un shader d'une centaine de lignes, surtout dans le vertex, remplace le PBR ; un bruit de flux sur une disposition UV à six plans évite coutures et distorsion aux pôles."],
+        ["Des vols de caméra stables", "Interpolation sphérique du rayon, de phi et de thêta avec lookAt, en réinitialisant le vecteur haut à chaque image pour que les longs trajets ne retournent pas la vue."],
+        ["Bloom et particules économiques", "Les villes sont des gl.POINTS ; le bloom ajoute de la lumière ; les feux d'artifice se dessinent en un seul appel grâce à un attribut isBurstTrail."]
+      ]
+    },
+    "https://web.dev/articles/webgl-globe": {
+      "illustration": "Un globe monochrome sombre en rotation avec des contours de continents flottants et des repères cliquables du patrimoine mondial.",
+      "steps": [
+        ["Partir d'un globe dépouillé", "Réduire le WebGL Globe de Google au seul globe, sans l'interface ni le code des barres."],
+        ["Des continents vectoriels", "Un maillage 3D des terres issu de Natural Earth remplace la texture floue, flottant juste au-dessus de la surface avec un contour sombre."],
+        ["Un shader en contre-jour", "Le fragment shader éclaircit les pixels selon l'angle de la normale avec l'écran ; une carte de brillance met en valeur les eaux peu profondes."],
+        ["Compresser le maillage", "~3 Mo de JSON → 350 ko gzippés → 95 ko gzippés avec un maillage indexé et des coordonnées quantifiées sur 11 bits."],
+        ["Projeter des repères HTML", "La position 3D de chaque repère est projetée par la caméra à chaque image et placée avec des transforms CSS, au prix des performances."]
+      ]
+    },
+    "https://linear.app/blog/how-we-redesigned-the-linear-ui": {
+      "illustration": "L'habillage refait de l'application (barre latérale, onglets, en-têtes, listes) en nouveaux thèmes clair et sombre générés à partir de trois variables.",
+      "steps": [
+        ["Explorer dans Figma", "Des centaines d'écrans et de prototypes liés, centrés sur l'habillage global (barre latérale, onglets) ; la navigation a été mise de côté."],
+        ["Éprouver avant de construire", "La direction a été testée dans Electron, dans les navigateurs et sur chaque vue principale ; libellés et icônes ont été alignés sur les deux axes."],
+        ["Générer les thèmes à partir de trois variables", "Couleur de base, accent et contraste en LCH remplacent 98 variables réglées à la main par thème et permettent des thèmes à fort contraste."],
+        ["Déployer derrière un flag", "Prototype en séminaire → interne → bêta privée → déploiement quotidien par pourcentage → disponibilité générale, avec une bascule dans la barre d'outils de dev pour comparer."],
+        ["Régler typographie et contraste", "Inter Display pour les titres, Inter pour le texte ; textes et icônes neutres assombris en mode clair et éclaircis en mode sombre."]
+      ]
+    },
+    "https://linear.app/blog/behind-the-latest-design-refresh": {
+      "illustration": "Une interface rafraîchie avec une barre latérale plus discrète, des onglets compacts, moins d'icônes et des bordures plus douces : le contenu passe devant, l'habillage s'efface.",
+      "steps": [
+        ["Atténuer l'habillage", "Assombrir la barre latérale, compacter et arrondir les onglets, réduire les icônes, adoucir les séparateurs."],
+        ["Livrer par petites touches", "Les changements arrivent derrière des flags avec une bascule ancien/nouveau en un clic."],
+        ["Construire un outil de couleur en direct", "Un outil dans la barre de dev (construit avec Claude Code) règle teinte, chroma et luminosité par token ; l'équipe partage ses recettes."],
+        ["Synchroniser les tokens vers Figma", "Les valeurs de tokens sont copiées en JSON et importées dans Figma par un plugin maison."],
+        ["Aller vers des neutres chauds", "D'un gris bleuté froid à un gris plus chaud et moins saturé, sans tomber dans le terne."]
+      ]
+    },
+    "https://vercel.com/blog/building-an-interactive-webgl-experience-in-next-js": {
+      "illustration": "Un prisme qui décompose en arc-en-ciel un faisceau dirigé par le curseur, le faisceau rebondissant sur des blocs miroirs.",
+      "steps": [
+        ["Lancer le faisceau par raycast", "Un groupe Reflect sur mesure lance un rayon, rebondit sur les maillages touchés jusqu'à une limite, et écrit les points du chemin dans un Float32Array."],
+        ["Faisceau et lueurs en sprites", "Traînées et lueurs de contact sont des plans d'instancedMesh avec des textures PNG étirées, repositionnés à chaque image."],
+        ["L'arc-en-ciel en GLSL", "Un plan plein écran combine des fonctions spectrale et d'iridescence venues de Shadertoy, animées dans le temps ; les pixels presque noirs sont écartés."],
+        ["Post-traiter", "Bloom pour les halos, une LUT pour un étalonnage bleu cinématographique, et des réflexions en espace écran sur le prisme seulement (coupées sur mobile)."]
+      ]
+    },
+    "https://github.com/shuding/cobe": {
+      "illustration": "Un minuscule globe WebGL avec des terres en points, des repères lumineux et des arcs, dont les repères DOM restent ancrés et s'effacent derrière le globe.",
+      "steps": [
+        ["Disperser les points des terres", "Le README crédite le Spherical Fibonacci Mapping et un shader d'Inigo Quilez pour des points régulièrement espacés formant le masque des terres."],
+        ["Ombrer avec quelques paramètres", "baseColor, mapColor, mapBrightness, dark, diffuse et shading règlent l'aspect, le tout dans un seul canvas."],
+        ["Des arcs avec progression", "Les arcs relient des paires lat/lon ; animer progress de 0 à 1 ou une plage [début, fin] les dessine ou envoie une impulsion."],
+        ["Lier des repères DOM", "Les repères exposent des noms d'ancres CSS et une variable de visibilité (0 derrière, 1 visible) pour des fondus en CSS pur."],
+        ["Déplier en carte plate", "flatten de 0 à 1 déroule le globe en une carte 2:1."],
+        ["Piloter avec onRender", "onRender s'exécute à chaque image et renvoie les paramètres mis à jour, comme phi pour la rotation."]
+      ],
+      "notes": "Seul le README a été lu."
+    }
+  }
+}
