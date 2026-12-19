@@ -17,7 +17,10 @@ import CompositingFigure from "./CompositingFigure";
 import KernelFigure from "./KernelFigure";
 import EpicyclesFigure from "./EpicyclesFigure";
 import VisibilityFigure from "./VisibilityFigure";
+import LandingFigure from "./LandingFigure";
+import FrameFigure from "./FrameFigure";
 
+// a figure may take more props than these (LandingFigure: name, at, scrub); MDX passes them through
 type Figure = ComponentType<{ step?: number; lang?: Lang }>;
 
 /** Every figure a lesson can use by name, without importing it. */
@@ -25,13 +28,14 @@ export const FIGURES: Record<string, Figure> = {
   PaywallFigure, CopiesFigure, WalletStatesFigure, HaloDemo, PipelineFigure,
   RoundRobinFigure, HashBucketsFigure, BloomFilterFigure, GridLineFigure, GearsFigure, ShuffleBiasFigure,
   ReservoirFigure, SegregationFigure, CompositingFigure, KernelFigure, EpicyclesFigure, VisibilityFigure,
+  LandingFigure: LandingFigure as Figure, FrameFigure,
 };
 
 /** The same figures with `lang` filled in — passed to MDX as `components`. */
 export function figuresIn(lang: Lang) {
   return Object.fromEntries(
     Object.entries(FIGURES).map(([name, F]) => {
-      const Bound = (props: { step?: number }) => <F {...props} lang={lang} />;
+      const Bound = (props: { step?: number } & Record<string, unknown>) => <F {...props} lang={lang} />;
       Bound.displayName = name;
       return [name, Bound];
     }),
