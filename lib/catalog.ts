@@ -62,7 +62,7 @@ type RawEntry = {
 type Group = { group: string; description: string; entries: RawEntry[] };
 
 /** French: steps are [title, detail] pairs, in the same order as the English steps. */
-type FrEntry = { illustration?: string; steps?: [string, string][]; notes?: string };
+type FrEntry = { illustration?: string; steps?: string[][]; notes?: string };
 type FrGroup = { group: string; description: string; entries: Record<string, FrEntry> };
 
 export type Entry = Omit<RawEntry, "category"> & { slug: string; group: string; category: Category; translated: boolean };
@@ -112,6 +112,7 @@ function build(lang: Lang): Entry[] {
 
       const t = fr?.entries[e.url];
       if (t?.steps && t.steps.length !== e.steps.length) throw new Error(`French steps don't match English for ${e.url}`);
+      if (t?.steps?.some((p) => p.length !== 2)) throw new Error(`French steps must be [title, detail] pairs: ${e.url}`);
       out.push({
         ...e,
         slug,
