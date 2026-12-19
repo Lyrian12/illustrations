@@ -1,0 +1,97 @@
+/*
+ * Explanation step 1 · an alarm clock, from its drawing state to the finished object.
+ * One thin ink on squared paper.
+ *
+ * One endless cycle, --clock-cycle (14s; 1% = 0.14s). The beats follow the step's text:
+ *   0 → 1.1s      01 the grid: the empty squared paper
+ *   1.1 → 2.8s    02 the guides: axes, the case circle, the bell circle, the bell and leg axes
+ *   2.8 → 5.7s    03 the shapes: case, bells, hammer, legs, dial, hands, pin; the guides go faint
+ *   5.3 → 6.2s    the grid and the guides step away: only the finished clock remains
+ *   5.9 → 11.8s   04 the motion: the hands turn; at 8.4s the alarm rings
+ *   11.8 → 12.6s  the paper comes back and the clock unbuilds the way it came, and again
+ * Inside a stage, --o orders the strokes (0.25s apart).
+ * The resting state (no animation) is the finished clock alone, without grid or guides.
+ */
+.drawing { display: block; width: 100%; height: 100%; }
+
+.grid { fill: none; stroke: var(--text-primary, #111); stroke-width: 0.35; stroke-opacity: 0; }
+
+.guide { fill: none; stroke: var(--text-primary, #111); stroke-width: 0.45; stroke-dasharray: 3 3; opacity: 0; }
+.ink, .thin, .pin { fill: none; stroke: var(--text-primary, #111); stroke-linecap: round; stroke-linejoin: round; }
+.ink { stroke-width: 1.1; }
+.case { stroke-width: 1.3; }
+.thin { stroke-width: 0.6; }
+.pin { fill: var(--background-primary, #fff); stroke-width: 0.9; }
+
+/* hands at rest: ten past ten, the hour hand at 10 */
+.hour, .minute, .ring, .hammer { transform-box: view-box; }
+.hour, .minute, .ring { transform-origin: 220px 158px; }
+.hammer { transform-origin: 220px 84px; }
+.hour { transform: rotate(-60deg); }
+.minute { transform: rotate(60deg); }
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .grid, .guide, .ink, .thin, .pin, .hour, .minute, .ring, .hammer {
+    animation-duration: var(--clock-cycle, 14s); animation-iteration-count: infinite; animation-fill-mode: both;
+  }
+  .grid { animation-name: clock-grid; }
+
+  /* a stroke draws itself: the dash is the whole length, its offset runs 1 → 0 */
+  .guide { stroke-dasharray: 1; animation-name: clock-guide; animation-delay: calc(var(--o) * 0.25s); }
+  .ink, .thin, .pin { stroke-dasharray: 1; animation-name: clock-draw; animation-delay: calc(var(--o) * 0.25s); }
+  .pin { animation-name: clock-draw, clock-pin; }
+
+  .hour { animation-name: clock-hour; animation-timing-function: linear; }
+  .minute { animation-name: clock-minute; animation-timing-function: linear; }
+  .ring { animation-name: clock-ring; animation-timing-function: linear; }
+  .hammer { animation-name: clock-hammer; animation-timing-function: linear; }
+
+}
+
+/* 01: the paper shows its squares a little more while it is the subject */
+@keyframes clock-grid {
+  0%, 9%, 38%, 90%, 100% { stroke-opacity: 0.14; }
+  3%, 6% { stroke-opacity: 0.3; }
+  44%, 84% { stroke-opacity: 0; } /* the clock is whole: the paper steps away */
+}
+/* 02: the guides draw, and leave once the shapes stand on them */
+@keyframes clock-guide {
+  0%, 7.9% { stroke-dashoffset: 1; opacity: 0; }
+  8% { stroke-dashoffset: 1; opacity: 1; }
+  15% { stroke-dashoffset: 0; opacity: 1; }
+  38% { opacity: 1; }
+  44%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+/* 03: the shapes draw; they leave the way they came */
+@keyframes clock-draw {
+  0%, 19.9% { stroke-dashoffset: 1; opacity: 0; }
+  20% { stroke-dashoffset: 1; opacity: 1; }
+  27%, 83% { stroke-dashoffset: 0; }
+  88.9% { stroke-dashoffset: 1; opacity: 1; }
+  89%, 100% { stroke-dashoffset: 1; opacity: 0; } /* undrawn: no round cap left as a dot */
+}
+@keyframes clock-pin {
+  0%, 22% { fill-opacity: 0; }
+  27%, 100% { fill-opacity: 1; }
+}
+/* 04: the motion. In 42 → 83% the minute hand turns twice, the hour hand a sixth */
+@keyframes clock-minute {
+  0%, 42% { transform: rotate(60deg); }
+  83%, 100% { transform: rotate(780deg); }
+}
+@keyframes clock-hour {
+  0%, 42% { transform: rotate(-60deg); }
+  83%, 100% { transform: rotate(0deg); }
+}
+/* the alarm rings at 60%: the bells shake, the hammer swings between them */
+@keyframes clock-ring {
+  0%, 59.9%, 68%, 100% { transform: rotate(0deg); }
+  61%, 63%, 65%, 67% { transform: rotate(-2.5deg); }
+  62%, 64%, 66% { transform: rotate(2.5deg); }
+}
+@keyframes clock-hammer {
+  0%, 59.9%, 68%, 100% { transform: rotate(0deg); }
+  60.5%, 61.5%, 62.5%, 63.5%, 64.5%, 65.5%, 66.5% { transform: rotate(-22deg); }
+  61%, 62%, 63%, 64%, 65%, 66%, 67% { transform: rotate(22deg); }
+}

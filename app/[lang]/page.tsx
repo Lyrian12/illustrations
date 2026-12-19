@@ -5,6 +5,9 @@ import StructureGrid from "@/components/landing/StructureGrid";
 import VectorCurve from "@/components/landing/VectorCurve";
 import MotionPath from "@/components/landing/MotionPath";
 import CopyCommand from "@/components/landing/CopyCommand";
+import AlarmClock from "@/components/landing/AlarmClock";
+import ExplodedLayers from "@/components/landing/ExplodedLayers";
+import Combination from "@/components/landing/Combination";
 
 /**
  * The landing page, drawn inside the frame (see "Frame" in globals.css):
@@ -45,8 +48,12 @@ export default async function Landing({ params }: { params: Promise<{ lang: stri
               <p className="step-body">{step.body}</p>
             </div>
             <div className="step-visual">
-              {/* the SVG system for this step goes here */}
-              <div className="system" data-step={i + 1} aria-hidden="true" />
+              {/* the SVG system for this step: 1 the alarm clock, built stage by stage, 2 the exploded figure, 3 the combination */}
+              <div className="system" data-step={i + 1} aria-hidden="true">
+                {i === 0 && <AlarmClock />}
+                {i === 1 && <ExplodedLayers />}
+                {i === 2 && <Combination />}
+              </div>
             </div>
           </article>
         ))}

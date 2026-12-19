@@ -1,0 +1,50 @@
+/*
+ * Explanation step 2 · the exploded figure. One thin ink on paper, like the mini city of step 1.
+ *
+ * One endless cycle, --layers-cycle (10s), in four beats:
+ *   0 → 1.2s     closed: one sheet, only the finished curve shows
+ *   1.2 → 3s     the sheets lift apart; the dashed corner guides appear
+ *   3 → 7.5s     held open: the grid, the guides, the anchors and handles, the curve
+ *   7.5 → 9.2s   they close again into the finished figure, then hold
+ * The resting state (no animation) is the open one, so reduced motion shows the explanation.
+ */
+.drawing { display: block; width: 100%; height: 100%; }
+
+.layer {
+  transform: translateY(var(--dy));
+  animation: layers-open var(--layers-cycle, 10s) cubic-bezier(0.65, 0, 0.35, 1) infinite both;
+  /* the top sheet lifts first, the grid last: the figure peels open from the surface down */
+  animation-delay: calc((3 - var(--i)) * 0.12s);
+}
+@keyframes layers-open {
+  0%, 12%, 92%, 100% { transform: translateY(0); }
+  30%, 75% { transform: translateY(var(--dy)); }
+}
+
+/* each sheet is paper, a little see-through, so the sheets under it read as ghosts */
+.sheet {
+  fill: var(--background-primary, #fff); fill-opacity: 0.88;
+  stroke: var(--text-primary, #111); stroke-width: 0.6; stroke-linejoin: round;
+}
+/* the finished figure is opaque: closed, it hides its whole process */
+.top { fill-opacity: 1; }
+
+.guides path {
+  fill: none; stroke: var(--text-primary, #111); stroke-width: 0.5; stroke-dasharray: 2 4;
+  animation: layers-guides var(--layers-cycle, 10s) linear infinite both;
+}
+@keyframes layers-guides {
+  0%, 18%, 86%, 100% { opacity: 0; }
+  30%, 75% { opacity: 1; }
+}
+
+.grid { fill: none; stroke: var(--text-primary, #111); stroke-width: 0.3; stroke-opacity: 0.45; }
+.guide { fill: none; stroke: var(--text-primary, #111); stroke-width: 0.4; stroke-dasharray: 3 3; }
+.ghost { fill: none; stroke: var(--text-primary, #111); stroke-width: 0.5; stroke-opacity: 0.3; }
+.handle { fill: none; stroke: var(--text-primary, #111); stroke-width: 0.4; }
+.knob, .anchor { fill: var(--background-primary, #fff); stroke: var(--text-primary, #111); stroke-width: 0.6; }
+.curve { fill: none; stroke: var(--text-primary, #111); stroke-width: 1.2; stroke-linecap: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  .layer, .guides path { animation: none; }
+}

@@ -1,0 +1,75 @@
+/*
+ * Explanation step 3 · four techniques combine into a new figure. One thin ink on paper.
+ *
+ * One endless cycle, --combine-cycle (10s):
+ *   0 → 1.5s     the four technique sheets lie apart
+ *   1.5 → 3s     they slide into the centre and melt into one larger sheet
+ *   3 → 4.8s     the new figure is revealed through a growing round mask, in marching dashes
+ *   4 → 8s       a point travels along it, end to end
+ *   8.5 → 10s    the figure lifts away and the four techniques come back to their places
+ * The resting state (no animation) is the finished combination.
+ */
+.drawing { display: block; width: 100%; height: 100%; }
+
+.sheet {
+  fill: var(--background-primary, #fff);
+  stroke: var(--text-primary, #111); stroke-width: 0.6; stroke-linejoin: round;
+}
+.line, .thin, .curve, .revealEdge { fill: none; stroke: var(--text-primary, #111); stroke-linecap: round; stroke-linejoin: round; }
+.line { stroke-width: 0.9; }
+.thin { stroke-width: 0.45; }
+.dashed { stroke-dasharray: 3 3; }
+.anchor, .knob { fill: var(--background-primary, #fff); stroke: var(--text-primary, #111); stroke-width: 0.6; }
+.dot, .mover { fill: var(--background-primary, #fff); stroke: var(--text-primary, #111); stroke-width: 0.9; }
+.curve { stroke-width: 1.1; stroke-dasharray: 5 3.5; }
+.revealEdge { stroke-width: 0.4; stroke-dasharray: 2 3; }
+
+/* the resting state: the combination, finished */
+.tile { opacity: 0; transform: translate(0, 0); }
+.result { opacity: 1; }
+.reveal { r: 80px; }
+.revealEdge { opacity: 0; }
+.mover { offset-distance: 100%; offset-rotate: 0deg; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile, .result, .reveal, .revealEdge, .mover, .march {
+    animation-duration: var(--combine-cycle, 10s); animation-iteration-count: infinite; animation-fill-mode: both;
+  }
+  .tile { animation-name: combine-tile; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  .result { animation-name: combine-result; }
+  .reveal { animation-name: combine-reveal; animation-timing-function: ease-out; }
+  /* the edge is a reveal too: it grows with the mask and fades once the figure is whole */
+  .revealEdge.reveal { animation-name: combine-reveal, combine-edge; animation-timing-function: ease-out, linear; }
+  .mover { animation-name: combine-move; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  /* the dashes march along the curve, all the time */
+  .march { animation: combine-march 1.2s linear infinite; }
+}
+
+@keyframes combine-tile {
+  0%, 15% { opacity: 1; transform: translate(var(--x), var(--y)); }
+  27% { opacity: 1; }
+  30%, 86% { opacity: 0; transform: translate(0, 0); }
+  87% { opacity: 0; transform: translate(var(--x), var(--y)); }
+  97%, 100% { opacity: 1; transform: translate(var(--x), var(--y)); }
+}
+@keyframes combine-result {
+  0%, 24% { opacity: 0; }
+  31%, 84% { opacity: 1; }
+  90%, 100% { opacity: 0; }
+}
+@keyframes combine-reveal {
+  0%, 30% { r: 0px; }
+  48%, 100% { r: 80px; }
+}
+@keyframes combine-edge {
+  0%, 29% { opacity: 0; }
+  31%, 46% { opacity: 1; }
+  52%, 100% { opacity: 0; }
+}
+@keyframes combine-move {
+  0%, 30% { offset-distance: 0%; opacity: 0; }
+  40% { offset-distance: 0%; opacity: 1; }
+  80% { offset-distance: 100%; opacity: 1; }
+  84%, 100% { offset-distance: 100%; opacity: 1; }
+}
+@keyframes combine-march { to { stroke-dashoffset: -17; } }
