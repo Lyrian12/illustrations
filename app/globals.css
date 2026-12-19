@@ -227,9 +227,12 @@ body { margin: 0; background: var(--background-primary); }
   border-inline: 1px solid var(--rule);
 }
 
-/* A ring where a rule crosses a rail. 9px ring, centred on the 1px lines. */
+/* A ring where a rule crosses a rail. 9px ring, centred on the 1px lines.
+   The rule is a border, drawn *outside* the padding box that `bottom` measures from: it covers
+   0 → +1px below that edge, so its centre is at +0.5px. A 9px ring centred there must reach
+   +0.5 + 4.5 = 5px below the edge: bottom: -5px (with -4px it sat 1px too high; lesson 20). */
 .joint {
-  position: absolute; z-index: 1; bottom: -4px; width: 9px; height: 9px; pointer-events: none;
+  position: absolute; z-index: 1; bottom: -5px; width: 9px; height: 9px; pointer-events: none;
   border: 1px solid var(--rule-strong); border-radius: 50%; background: var(--background-primary);
 }
 .joint--start { left: calc(var(--gutter) - 4px); }
@@ -442,7 +445,7 @@ body { margin: 0; background: var(--background-primary); }
    The one strong rule of the page, rings on the rails, and the script word as wide as the frame,
    as a faint watermark. It writes itself left to right as it scrolls into view. */
 .landing-footer { border-top: 1px solid var(--rule-strong); }
-.joint--top { top: -4px; bottom: auto; }
+.joint--top { top: -5px; bottom: auto; } /* same reasoning, the rule above the padding box */
 .landing-footer .section-inner { padding-block: 72px 56px; }
 .footer-word {
   display: block; width: 100%; aspect-ratio: 65.2 / 15;
