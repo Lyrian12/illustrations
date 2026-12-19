@@ -23,13 +23,16 @@
  *   1.25s second pass (→ 2.15s)
  * Undrawing runs the dash on past the end (offset 0 → -1), so the ink leaves the way it came; the
  * stroke fades in its last 0.12s, or its round cap would leave a dot at the end.
+ * Every drawn stroke here uses `stroke-dasharray: 1 2`, not `1`: with `1` (dash 1, gap 1) the next
+ * dash begins exactly at the path's end while the stroke is undrawn (offset 1), a dash of zero
+ * length, and a round cap paints it as a dot. A gap of 2, longer than the path, leaves nothing.
  */
 .ink {
   fill: none;
   stroke: var(--text-primary);
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 1;
+  stroke-dasharray: 1 2;
   stroke-dashoffset: 1;
 }
 
@@ -84,7 +87,7 @@
 .gridLine { fill: none; stroke: color-mix(in oklab, var(--text-primary) 40%, transparent); stroke-width: 1; stroke-dasharray: 2 4; }
 .guide { fill: none; stroke: color-mix(in oklab, var(--text-primary) 85%, transparent); stroke-width: 1.2; stroke-dasharray: 4 3; }
 
-.revealLine, .revealGuide { fill: none; stroke: #fff; stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.revealLine, .revealGuide { fill: none; stroke: #fff; stroke-width: 6; stroke-dasharray: 1 2; stroke-dashoffset: 1; }
 .revealLine { animation-name: reveal-line; }
 @keyframes reveal-line {
   0%, 6.67% { stroke-dashoffset: 1; opacity: 1; animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1); }
@@ -127,7 +130,7 @@
  */
 .vecCurve {
   fill: none; stroke: var(--text-primary); stroke-width: 1.8; stroke-linecap: round;
-  stroke-dasharray: 1; stroke-dashoffset: 1;
+  stroke-dasharray: 1 2; stroke-dashoffset: 1;
   animation-name: vec-curve;
 }
 @keyframes vec-curve {
@@ -150,7 +153,7 @@
 
 .handleLine {
   fill: none; stroke: color-mix(in oklab, var(--text-primary) 55%, transparent); stroke-width: 1;
-  stroke-dasharray: 1; stroke-dashoffset: 1;
+  stroke-dasharray: 1 2; stroke-dashoffset: 1;
   animation-name: handle-line;
 }
 @keyframes handle-line {
@@ -226,7 +229,7 @@
 
 .spark {
   fill: none; stroke: var(--text-primary); stroke-width: 1.3; stroke-linecap: round;
-  stroke-dasharray: 1; stroke-dashoffset: 1;
+  stroke-dasharray: 1 2; stroke-dashoffset: 1;
   animation-name: spark;
 }
 @keyframes spark {
