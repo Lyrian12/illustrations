@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
 import s from "./hero.module.css";
 
 /**
@@ -12,6 +12,8 @@ import s from "./hero.module.css";
  * Dashed lines can't be "drawn" with stroke-dashoffset (their dasharray is the dash pattern), so
  * they sit under a mask made of the same lines in solid white, and it is the mask that draws.
  * Same 12s cycle as drawing 01 (timing in hero.module.css, "02 · Structure").
+ * The mask ids come from useId: two copies on one page (lesson 19 shows several) must not share
+ * a mask, or the second copy would be revealed by the first copy's animation.
  */
 const GRID = [40, 80, 120, 160, 200];
 const POINTS = [
@@ -30,16 +32,19 @@ const lines = [
 const stagger = (i: number, step: number) => ({ animationDelay: `${i * step}s` }) as CSSProperties;
 
 export default function StructureGrid() {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const reveal = `structure-reveal-${uid}`;
+  const guide = `structure-guide-${uid}`;
   return (
     <svg className={s.drawing} viewBox="0 0 240 240" aria-hidden="true">
       <defs>
-        <mask id="structure-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
+        <mask id={reveal} maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
           {lines.map((d, i) => (
             <path key={d} className={s.revealLine} pathLength={1} d={d} style={stagger(i, 0.045)} />
           ))}
         </mask>
         {/* the guide has its own mask: under the grid's, it would show wherever it crosses a grid line */}
-        <mask id="structure-guide" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
+        <mask id={guide} maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
           <path className={s.revealGuide} pathLength={1} d={GUIDE} />
         </mask>
       </defs>
@@ -47,12 +52,12 @@ export default function StructureGrid() {
       <path className={s.ghost} d={GESTURE} />
 
       <g>
-        <g mask="url(#structure-reveal)">
+        <g mask={`url(#${reveal})`}>
           {lines.map((d) => (
             <path key={d} className={s.gridLine} d={d} />
           ))}
         </g>
-        <path className={s.guide} d={GUIDE} mask="url(#structure-guide)" />
+        <path className={s.guide} d={GUIDE} mask={`url(#${guide})`} />
         {POINTS.map((p, i) => (
           <g key={p.label}>
             <circle className={s.ring} cx={p.x} cy={p.y} r="3.5" style={stagger(i, 0.15)} />
