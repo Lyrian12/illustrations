@@ -7,7 +7,7 @@ export type Source = { author: string; title: string; url: string; year?: number
 
 /**
  * Lesson order. Each slug has content/lessons/en/<slug>.mdx and content/lessons/fr/<slug>.mdx.
- * `sources` is empty only for lessons written for this course from scratch (01, 02).
+ * `sources` is empty only for lessons written for this course from scratch (01, 02, 19).
  */
 export const LESSONS: { slug: string; title: Text; blurb: Text; sources: Source[] }[] = [
   { slug: "01-how-mdx-works",
@@ -82,6 +82,14 @@ export const LESSONS: { slug: string; title: Text; blurb: Text; sources: Source[
     sources: [{ author: "Amit Patel", title: "2D Visibility", url: "https://www.redblobgames.com/articles/visibility/", year: 2012 }],
     title: { en: "2D Visibility, step by step", fr: "Visibilité 2D, étape par étape" },
     blurb: { en: "Ray casting, intersections and a polygon of light.", fr: "Lancer de rayons, intersections et un polygone de lumière." } },
+  { slug: "19-landing-illustrations",
+    sources: [],
+    title: { en: "The landing page illustrations, step by step", fr: "Les illustrations du landing page, étape par étape" },
+    blurb: { en: "Eight drawings, one stroke language: dashes, masks, SMIL, isometric sheets, a shared clock.", fr: "Huit dessins, un seul langage de trait : tirets, masques, SMIL, feuilles isométriques, une horloge commune." } },
+  { slug: "20-landing-structure",
+    sources: [{ author: "Raphael Salaja", title: "Pond", url: "https://pond.raphaelsalaja.com" }],
+    title: { en: "How the landing page is built", fr: "Comment le landing page est construit" },
+    blurb: { en: "Rails, rules and rings: the frame, its margins, paddings and grids, measured.", fr: "Rails, règles et anneaux : le cadre, ses marges, ses paddings et ses grilles, mesurés." } },
 ];
 
 export function neighbours(slug: string) {
