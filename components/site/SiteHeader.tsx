@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ThemeSwitch from "./ThemeSwitch";
 import Logo from "./Logo";
+import FrameCurrent from "@/components/landing/FrameCurrent";
 import { LANGS, UI, localHref, type Lang } from "@/lib/i18n";
 
 export const REPO_URL = "https://github.com/Lyrian12/illustrations";
@@ -64,6 +65,7 @@ export default function SiteHeader({ lang }: { lang: Lang }) {
         <>
           <span className="joint joint--start" aria-hidden="true" />
           <span className="joint joint--end" aria-hidden="true" />
+          <FrameCurrent rails={false} phase={0.55} />
         </>
       )}
     </header>
