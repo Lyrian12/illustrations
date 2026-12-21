@@ -12,6 +12,7 @@
   --gray-12: #080808;
   --blue: #41a4ff;
   --red: #e5484d;
+  --green: #30a46c; /* success: the current that runs through the landing frame */
 
   --text-primary: var(--gray-12);
   --text-secondary: color-mix(in oklab, var(--gray-12) 80%, var(--gray-11));
@@ -237,6 +238,22 @@ body { margin: 0; background: var(--background-primary); }
 }
 .joint--start { left: calc(var(--gutter) - 4px); }
 .joint--end { right: calc(var(--gutter) - 4px); }
+
+/* The current: a green pulse running along every wire of the frame, round the ring it reaches,
+   then back (components/landing/FrameCurrent.tsx). Above the rings, under the navbar.
+   --from/--to are set per stroke from the measured length of its wire. */
+.frame-current {
+  position: absolute; top: 0; left: 0; z-index: 2; overflow: visible; pointer-events: none;
+}
+.frame-current path {
+  fill: none; stroke: var(--green); stroke-linecap: round; stroke-linejoin: round;
+  animation: frame-current ease-in-out infinite alternate;
+}
+@keyframes frame-current {
+  from { stroke-dashoffset: var(--from); }
+  to { stroke-dashoffset: var(--to); }
+}
+@media (prefers-reduced-motion: reduce) { .frame-current { display: none; } }
 
 /* ─── Site header ─────────────────────────────────────────────────── */
 .site-header { position: absolute; inset: 0 0 auto 0; z-index: 10; font-size: 13px; }
