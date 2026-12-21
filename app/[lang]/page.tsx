@@ -8,6 +8,7 @@ import CopyCommand from "@/components/landing/CopyCommand";
 import AlarmClock from "@/components/landing/AlarmClock";
 import ExplodedLayers from "@/components/landing/ExplodedLayers";
 import Combination from "@/components/landing/Combination";
+import FrameCurrent from "@/components/landing/FrameCurrent";
 
 /**
  * The landing page, drawn inside the frame (see "Frame" in globals.css):
@@ -86,6 +87,9 @@ export default async function Landing({ params }: { params: Promise<{ lang: stri
           <span className="footer-word" role="img" aria-label="Illustration" />
         </div>
       </footer>
+
+      {/* the green current in the wires of the frame: drawn last, over the rings */}
+      <FrameCurrent />
     </main>
   );
 }
