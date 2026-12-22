@@ -1,7 +1,7 @@
 import { clamp, EASE, viewAt, way, type Stop, type View } from "./camera";
 import { all, box, buttonOf, carry, css, letter, mark, middle, onPage, put, rise, words } from "./page";
 import type { Film } from "./stage";
-import { FOUR, REWIND, type Lang } from "./storyboard";
+import { FOUR, REWIND, SHOTS, type Lang } from "./storyboard";
 import { later } from "./time";
 
 /** What each shot does that a camera alone can't. */
@@ -187,9 +187,69 @@ function flight(): Act {
   };
 }
 
+type Mark = { el: SVGElement; order: number; draw: number };
+
+/**
+ * The steps of a lesson, one after the other in the same place: what a step shares with the one before
+ * stays where it is, and what it adds draws itself. The drawings are the ones of the page.
+ */
+function steps(name: string, more: Act = {}): Act {
+  const list = SHOTS.find((s) => s.name === name)!;
+  const shown = list.steps!;
+  const news = new Map<number, Mark[]>();
+  const titles = new Map<number, HTMLElement[]>();
+  const same = (el: SVGElement, svg: SVGSVGElement) => {
+    const m = svg.getScreenCTM()!.inverse().multiply((el as SVGGraphicsElement).getScreenCTM()!);
+    const at = [m.a, m.b, m.c, m.d, m.e, m.f].map((v) => Math.round(v * 20)).join();
+    return `${el.tagName} ${["d", "x", "y", "cx", "cy", "r", "x1", "y1", "x2", "y2", "width", "height", "points"].map((a) => el.getAttribute(a)).join()} ${el.childElementCount ? "" : el.textContent} ${at}`;
+  };
+  return {
+    async set(stage) {
+      const pairs = bands();
+      let before = new Set<string>();
+      for (const { step } of shown) {
+        const svg = pairs[step - 1].querySelector<SVGSVGElement>(".band-figure svg")!;
+        const at = middle(svg);
+        mark(`figure ${step}`, at.x, at.y);
+        svg.dataset.step = String(step); // for the clocks of the storyboard
+        const parts = all<SVGElement>("path, line, circle, ellipse, rect, polygon, polyline, text, image", svg).filter((el) => !el.closest("defs, mask, clipPath, pattern, marker"));
+        const names = parts.map((el) => same(el, svg));
+        const paper = (el: Element) => /grid|viewport/i.test(el.getAttribute("class") ?? ""); // the squared paper is there from the start
+        const added = parts.filter((el, i) => !before.has(names[i]) && !paper(el));
+        news.set(step, added.map((el, i) => {
+          const style = getComputedStyle(el);
+          const line = el.tagName !== "text" && style.stroke !== "none" && style.fill === "none" && style.strokeDasharray === "none" && !el.hasAttribute("pathLength");
+          return { el, order: added.length > 1 ? i / (added.length - 1) : 0, draw: line ? (el as SVGGeometryElement).getTotalLength() : 0 };
+        }));
+        before = new Set(names);
+        titles.set(step, words(pairs[step - 1].querySelector("h2")!));
+      }
+      mark("figure", 0, 0); // the camera's stops are given from the drawing shown (stage.ts)
+      await more.set?.(stage);
+    },
+    async play(beat, view) {
+      const i = Math.max(0, shown.findLastIndex((s) => s.at <= beat));
+      const { step, at: from } = shown[i];
+      const length = Math.min(1.5, (shown[i + 1]?.at ?? list.to) - from);
+      for (const { el, order, draw } of news.get(step)!) {
+        const u = clamp((beat - from - order * 0.45 * length) / (0.42 * length));
+        if (draw) {
+          el.style.strokeDasharray = u < 1 ? `${draw} ${draw}` : "";
+          el.style.strokeDashoffset = u < 1 ? String(draw * (1 - EASE.soft(u))) : "";
+          el.style.opacity = u > 0 ? "" : "0";
+        } else el.style.opacity = u < 1 ? String(u) : "";
+      }
+      titles.get(step)!.forEach((word, k) => rise(word, (beat - from - k * 0.06) / 0.5));
+      await more.play?.(beat, view);
+    },
+  };
+}
+
 export const ACTS: Record<string, Act> = {
   landing: landing(),
   lessons: lessons(),
   four: four(),
   flight: flight(),
+  gears: steps("gears"),
+  copies: steps("copies"),
 };

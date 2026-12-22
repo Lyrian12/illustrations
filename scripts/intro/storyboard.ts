@@ -110,4 +110,21 @@ export const SHOTS: Shot[] = [
       { at: 60, on: "last figure", dx: -330, w: 1720, move: 2.6, ease: "leave", tilt: [-46, 0, 0], lens: 900 },
     ],
   },
+  {
+    name: "gears", from: 60, to: 72, page: "/lessons/11-gears",
+    steps: [60, 62, 64, 66, 68, 70].map((at, i) => ({ at, step: i + 1 })),
+    camera: [
+      { at: 60, on: "figure", dx: -330, dy: 70, w: 1440, push: 0.016 },
+      { at: 66, on: "figure", w: 800, move: 0.5, ease: "whip", push: 0.03 },
+    ],
+  },
+  {
+    name: "copies", from: 72, to: 76, page: "/lessons/04-copies-spreading",
+    steps: [1, 2, 3, 5].map((step, i) => ({ at: 72 + i, step })),
+    camera: [
+      { at: 72, on: "figure", w: 860, tilt: [8, -32, 0], lens: 900 },
+      { at: 76, on: "figure", w: 720, move: 4, ease: "drift", tilt: [2, -12, 0], lens: 900 },
+    ],
+    clocks: [{ on: 'svg[data-step="5"]', keys: [[75, 0.4], [75.95, 3.1]] }],
+  },
 ];
