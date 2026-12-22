@@ -133,3 +133,10 @@ scripts/inspect-mdx.mjs  prints the MDX pipeline stages for any file
 A lesson is plain markdown: a title, an introduction, then one `##` section per step with its figure.
 Nothing in the text says how it is laid out: a section that holds exactly one figure gets it on the
 side, where it stays in sight while the text goes by.
+
+## Licence
+
+[MIT](LICENSE): take the code, change it, use it in your own work. What I borrowed keeps its own
+licence: the [Allo](https://allo.joshpuckett.me) typeface by Josh Puckett (SIL Open Font License), and
+the sound bank and the voices you hear in the introduction film. The works that inspired the figures
+belong to their authors; the links are in the lessons.
