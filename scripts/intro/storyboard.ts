@@ -149,4 +149,15 @@ export const SHOTS: Shot[] = [
       { at: 88, on: "light", down: true },
     ],
   },
+  {
+    name: "wall", from: 88, to: 96, page: "/lessons", age: 6,
+    camera: [
+      { at: 88, on: "cell 11", w: 620, push: -0.02 },
+      { at: 89.5, on: "cell 11", w: 1000, move: 0.5, ease: "punch", push: -0.02 },
+      { at: 91, on: "cell 11", w: 1450, move: 0.5, ease: "punch", push: -0.02 },
+      { at: 92, on: "cell 11", w: 1900, move: 0.5, ease: "punch", push: -0.02 },
+      { at: 93.5, on: "cell 11", w: 2500, move: 0.5, ease: "punch", push: -0.02 },
+      { at: 95, on: "cell 11", w: 3150, move: 0.5, ease: "punch", push: -0.012 },
+    ],
+  },
 ];

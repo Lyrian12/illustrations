@@ -283,6 +283,28 @@ function lamp(): Act {
   };
 }
 
+// ── every lesson at once ─────────────────────────────────────────────
+function wall(): Act {
+  return {
+    async set({ world }) {
+      await wake();
+      for (const n of [13, 14]) buttonOf(cards()[n - 1], /^(Lecture|Play)$/).click(); // these two wait for their button
+      css(`
+        .wall { position: absolute; left: 0; top: 0; z-index: 30; width: ${7 * 427}px; padding: 0 !important; min-height: 0 !important; background: var(--background-primary); }
+        .wall::after { display: none !important; }
+        .course.wall .cards { grid-template-columns: repeat(7, 427px); outline: 1px dashed var(--rule-strong); }
+        .course.wall .card { grid-column: auto !important; display: block !important; height: 452px; border-width: 0 1px 1px 0 !important; }
+        .course.wall .card h3 { margin-top: 28px !important; font-weight: 500; }
+        .wall a { color: inherit; text-decoration: none; }
+        .wall ~ *, #world > :not(.wall, script, style) { visibility: hidden; }
+      `);
+      const wall = put(world, "wall course", `<ol class="cards"></ol>`);
+      wall.firstElementChild!.append(...cards());
+      cards().forEach((card, i) => { const b = box(card); mark(`cell ${i + 1}`, b.x + b.w / 2, b.y + b.h / 2); });
+    },
+  };
+}
+
 export const ACTS: Record<string, Act> = {
   landing: landing(),
   lessons: lessons(),
@@ -292,4 +314,5 @@ export const ACTS: Record<string, Act> = {
   copies: steps("copies"),
   epicycles: steps("epicycles", harmonics()),
   visibility: steps("visibility", lamp()),
+  wall: wall(),
 };
