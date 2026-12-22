@@ -3,25 +3,27 @@ export const metadata = { title: "États du portefeuille, étape par étape" };
 
 # États du portefeuille, étape par étape
 
-L'idée à montrer : **une carte de portefeuille passe par quatre états, et voici comment aller de
-l'un à l'autre.** C'est un schéma filaire, pas une capture d'écran. Une vraie interface apporterait
-ses couleurs, ses polices et son contenu, et le schéma cesserait de parler des états. Le code est
-dans `components/figures/WalletStatesFigure.tsx`.
+Ici, je veux montrer un parcours : **une carte de portefeuille passe par quatre états, et voici
+comment aller de l'un à l'autre.**
+
+J'ai fait un schéma filaire, pas une capture d'écran. Une vraie interface viendrait avec ses
+couleurs, ses polices et son contenu, et tu regarderais la carte au lieu de regarder les états. Le
+code est dans `components/figures/WalletStatesFigure.tsx`.
 
 ## Étape 1 : une carte, cinq primitives
 
-Chaque forme de cette figure relève de l'une de cinq classes :
+Je me suis donné cinq formes, pas une de plus. Toute la figure est faite avec elles :
 
-| Primitive | Aspect | Utilisée pour |
+| Primitive | Aspect | Je m'en sers pour |
 |---|---|---|
 | `plate` | fond de page à 82 %, contour de 0,75 px, rx 9 | le corps de la carte |
-| `chip` | encre à 14 % + contour fin | icônes, boutons, pastilles de couleur |
-| `ink` | barres pleines d'encre à 18 %, arrondi complet | texte simulé |
+| `chip` | encre à 14 % + contour fin | les icônes, les boutons, les pastilles de couleur |
+| `ink` | barres pleines d'encre à 18 %, arrondi complet | le texte simulé |
 | `focus` | bleu à 22 % + contour bleu | ce sur quoi l'état agit |
 | `sheet` | fond de page à 40 %, contour pointillé | un élément qui flotte au-dessus de la carte |
 
-Une carte dépliée mesure 88 × 56. Ses éléments sont placés en décalage par rapport au x de la carte,
-pour que le même composant fonctionne n'importe où dans la rangée :
+Une carte dépliée mesure 88 × 56. Je place ses éléments par rapport au x de la carte : comme ça, le
+même composant marche n'importe où dans la rangée.
 
 ```tsx
 <rect className={s.plate} x={x}      y={56}  width={88} height={56} rx={9} />
@@ -32,33 +34,33 @@ pour que le même composant fonctionne n'importe où dans la rangée :
 <rect className={s.chip}  x={x + 51} y={95}  width={30} height={10} rx={5} />   {/* bouton  */}
 ```
 
-Le rayon vaut toujours la moitié de la hauteur (`rx = height / 2`) pour les barres et les pilules.
-C'est ce qui les fait lire comme du texte et des boutons plutôt que comme des boîtes.
+Pour les barres et les pilules, le rayon vaut toujours la moitié de la hauteur (`rx = height / 2`).
+C'est ce détail qui te fait lire du texte et des boutons, et pas des boîtes.
 
 <WalletStatesFigure step={1} />
 
 ## Étape 2 : quatre états à la suite
 
-- **replié** est une carte plus petite de 64 × 40 à y = 64. Les deux tailles de carte sont centrées
-  sur **y = 84**, qui devient la ligne le long de laquelle courent les flèches.
-- **personnaliser** ajoute une `sheet` flottant au-dessus de la carte (y = 34, haute de 16) avec huit
-  pastilles de couleur espacées de 9 unités.
+- **replié** est une carte plus petite, de 64 × 40, à y = 64. Je centre les deux tailles de carte
+  sur **y = 84** : c'est sur cette ligne que courront les flèches.
+- **personnaliser** ajoute une `sheet` qui flotte au-dessus de la carte (y = 34, haute de 16), avec
+  huit pastilles de couleur espacées de 9 unités.
 - Les noms font 11 px, graisse 500, centrés sous chaque carte à y = 130.
 
 <WalletStatesFigure step={2} />
 
 ## Étape 3 : le focus
 
-Une seule couleur est autorisée, et elle signifie **« voici ce qui a changé »**. Dans *personnaliser*,
-c'est la pastille sélectionnée. Dans *modifier le surnom*, c'est un anneau de focus derrière la barre
-du nom (`x + 5, 91, 34 × 8`) et le bouton, désormais actif.
+Je ne m'autorise qu'une seule couleur, et elle veut dire **« voici ce qui a changé »**. Dans *personnaliser*,
+c'est la pastille choisie. Dans *modifier le surnom*, c'est un anneau de focus derrière la barre du
+nom (`x + 5, 91, 34 × 8`), et le bouton, qui devient actif.
 
 <WalletStatesFigure step={3} />
 
 ## Étape 4 : flèches et libellés
 
-Une flèche est une ligne de rappel de 1 px plus un chevron de 5 × 3, avec le libellé de l'action
-7 unités au-dessus :
+Une flèche, c'est une ligne de rappel de 1 px et un chevron de 5 × 3. Le nom de l'action se place 7
+unités au-dessus :
 
 ```tsx
 function Arrow({ from, to, y, label, below }) {
@@ -71,12 +73,14 @@ function Arrow({ from, to, y, label, below }) {
 }
 ```
 
-- Une **paire aller-retour** (modifier / terminé) est écartée de ±8 de la ligne centrale, à y = 76 et
-  92, avec le libellé du retour en dessous.
+- Pour un **aller-retour** (modifier / terminé), j'écarte les deux flèches de ±8 de la ligne
+  centrale, à y = 76 et 92, et je mets le libellé du retour en dessous.
 - Le chemin **« enregistrer »** fait le tour de tout : il descend de personnaliser, longe le bas et
-  remonte dans replié (`M328 138V160H56V138`). Les angles droits évitent qu'il passe pour une étape
-  de plus dans la rangée.
+  remonte dans replié (`M328 138V160H56V138`). Je lui donne des angles droits pour que personne ne
+  le prenne pour une étape de plus dans la rangée.
 - Les libellés ont le même halo de 8 px que dans les autres figures : « enregistrer » se pose
   proprement sur sa ligne.
 
 <WalletStatesFigure />
+
+Cinq formes, une seule couleur, et tout le parcours se lit d'un coup d'œil.
