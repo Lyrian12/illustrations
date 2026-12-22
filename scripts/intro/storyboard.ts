@@ -4,6 +4,8 @@ import type { Ease } from "./camera";
 
 export type Lang = "fr" | "en";
 export const HOST = "illustrationsgallery.vercel.app";
+/** The beat whose picture is shown before the film plays. */
+export const POSTER = 103;
 
 /** A stop of the camera. `at` is the beat it arrives on, `w` how many page pixels fill the frame's width. */
 export type Cue = {
