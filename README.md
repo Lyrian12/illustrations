@@ -12,22 +12,6 @@ bun install
 bun run dev        # http://localhost:3000
 ```
 
-The film of the 404 page (`public/films/`) is rendered from the running site; lesson 21 explains how.
-It needs Google Chrome and ffmpeg:
-
-```bash
-bun run film -- --lang fr
-```
-
-The introduction film goes from the home page to the lessons. I cut it on its own music, and both are
-written in beats: the picture in `scripts/intro/storyboard.ts`, the music in `scripts/intro/sound.ts`.
-The band is the [TimGM6mb](https://timbrechbill.com/saxguru/Timidity.php) sound bank (`SOUNDFONT=file`),
-the shouts are cut out of the voices of alsa-utils (`VOICES=folder`):
-
-```bash
-bun run intro -- --lang fr
-```
-
 ## The lessons
 
 Most of them rebuild one figure, from an empty `viewBox` to the finished drawing, one `step` at a
@@ -74,6 +58,27 @@ The home page's drawings, the frame they sit in, and a film shot from its 404 pa
 19. [The landing page illustrations](https://illustrationsgallery.vercel.app/en/lessons/19-landing-illustrations). Eight drawings, one stroke language: dashes, masks, SMIL, isometric sheets, a shared clock.
 20. [How the landing page is built](https://illustrationsgallery.vercel.app/en/lessons/20-landing-structure). Rails, rules and rings: the frame, its margins, paddings and grids, measured. After [Pond](https://pond.raphaelsalaja.com) by Raphael Salaja.
 21. [A motion video from a live page](https://illustrationsgallery.vercel.app/en/lessons/21-motion-video). A storyboard, two clocks, a virtual camera and synthesised sound: the 404 page, filmed frame by frame.
+
+## The two films
+
+`public/films/` holds two films, in English and in French. I didn't draw anything in editing software:
+a script opens the real pages, moves a camera over them and photographs them one picture at a time.
+The sound is written in code too.
+
+- **The introduction** (55 seconds) goes from the home page to the lessons. I cut it on its own music,
+  and both are written in beats: the picture in `scripts/intro/storyboard.ts`, the music in
+  `scripts/intro/sound.ts`. The band is the [TimGM6mb](https://timbrechbill.com/saxguru/Timidity.php)
+  sound bank (`SOUNDFONT=file`), the shouts are cut out of the voices of alsa-utils (`VOICES=folder`).
+- **The film of the 404 page** (36 seconds) is taken apart in
+  [lesson 21](https://illustrationsgallery.vercel.app/en/lessons/21-motion-video).
+
+To film them again, you need Google Chrome, ffmpeg and the site running:
+
+```bash
+bun run build && bun run start     # in one terminal
+bun run intro -- --lang en         # in another: the introduction
+bun run film -- --lang en          # or the 404 page
+```
 
 ## Catalog: how 112 illustrations were built
 
