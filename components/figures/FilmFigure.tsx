@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import Figure from "./Figure";
 import s from "./figure.module.css";
+import VideoPlayer from "@/components/video/VideoPlayer";
 import type { Lang } from "@/lib/i18n";
 import { cameraAt, timeline } from "@/scripts/film/camera";
 import { FPS, OPENING, SCENE_END } from "@/scripts/film/storyboard";
@@ -47,7 +48,7 @@ export default function FilmFigure({ view = "film", lang = "en" }: { view?: View
     const title = tr("The film of the 404 page", "Le film de la page 404");
     return (
       <Figure title={title} label={title}>
-        <video className={s.film} src={`${src}.mp4`} poster={`${src}.jpg`} width={1920} height={1080} controls playsInline preload="none" />
+        <VideoPlayer src={`${src}.mp4`} poster={`${src}.jpg`} title={title} width={1920} height={1080} lang={lang} />
       </Figure>
     );
   }
