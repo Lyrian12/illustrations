@@ -229,11 +229,12 @@ function Bands({ W, tr }: { W: number; tr: (en: string, fr: string) => string })
   );
 }
 
+/** Numbered like the steps of the lesson: the third figure sits in step 4, the fourth in step 6. */
 const TITLES: Record<number, { en: string; fr: string }> = {
   1: { en: "Step 1 · One band, cut across", fr: "Étape 1 · Une bande, en coupe" },
   2: { en: "Step 2 · A gutter that adapts", fr: "Étape 2 · Une gouttière qui s'adapte" },
-  3: { en: "Step 3 · A ring on a crossing, to the pixel", fr: "Étape 3 · Un anneau sur une croisée, au pixel près" },
-  4: { en: "Step 4 · The bands", fr: "Étape 4 · Les bandes" },
+  3: { en: "Step 4 · A ring on a crossing, to the pixel", fr: "Étape 4 · Un anneau sur un croisement, au pixel près" },
+  4: { en: "Step 6 · The bands", fr: "Étape 6 · Les bandes" },
 };
 
 export default function FrameFigure({ step, lang = "en" }: { step?: number; lang?: Lang }) {
