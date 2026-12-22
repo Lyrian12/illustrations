@@ -291,3 +291,6 @@ rect.unhappy { color: var(--blue); }
   display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
   border: 1px solid color-mix(in oklab, var(--gray-12) 18%, transparent); border-radius: 5px;
 }
+
+/* lines of markup inside a drawing (lesson 06) */
+.markup { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 8.5px; fill: var(--text-secondary); white-space: pre; }
