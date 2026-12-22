@@ -52,7 +52,7 @@ Count every move over many shuffles:
 
 ```ts
 function tally(shuffle, trials, seed) {
-  const rand = mulberry32(seed);                  // seeded: same numbers every run
+  const rand = mulberry32(seed); // seeded: same numbers every run
   const counts = Array.from({ length: N }, () => new Array(N).fill(0));
   for (let t = 0; t < trials; t++) {
     const a = shuffle([0, 1, …, 11], rand);
