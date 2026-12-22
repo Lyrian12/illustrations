@@ -2,6 +2,7 @@
   "name": "illustrations",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "packageManager": "bun@1.3.5",
   "type": "module",
   "scripts": {
