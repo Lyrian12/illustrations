@@ -70,3 +70,21 @@ export function Father() {
     </Member>
   );
 }
+
+/* ─── Mother ─── inside the first 4, with a map that makes no more sense upside down */
+export function Mother() {
+  return (
+    <Member x={87} y={117} d={1.35}>
+      <Body r={11} shade={shade.mother} look={[0, 1]} blink={2.1} />
+      <g className={s.prop}>
+        <g className={s.map}>
+          <path className={s.paper} d="M-15 -7L-5 -5L5 -7L15 -5V7L5 5L-5 7L-15 5Z" />
+          <path className={s.fold} d="M-5 -5V7M5 -7V5" />
+          <path className={s.route} d="M-11 2C-8 -5 -3 5 1 0S7 -3 9 -1" />
+          <path className={s.cross} d="M8.5 -3L12 0.5M12 -3L8.5 0.5" />
+        </g>
+        <text className={s.question} x="13" y="-13">?</text>
+      </g>
+    </Member>
+  );
+}

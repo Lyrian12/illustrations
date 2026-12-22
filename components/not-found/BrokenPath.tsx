@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useSvgDrag } from "@/components/figures/useSvgDrag";
 import s from "./not-found.module.css";
 import { startBead } from "./bead";
-import { Father, Hat } from "./Family";
+import { Father, Hat, Mother } from "./Family";
 
 /**
  * "404" as a pen-tool drawing whose path is broken: the 0 is missing most of its last quarter.
@@ -152,6 +152,7 @@ export default function BrokenPath({ mended, onMend, grabLabel }: Props) {
 
       <Four x={0} d={0.1}>
         <Father />
+        <Mother />
       </Four>
       <Four x={296} d={0.5} ref={lastFour}>
       </Four>
