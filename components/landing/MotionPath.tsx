@@ -15,8 +15,8 @@ import s from "./hero.module.css";
  * celebrates: it swells with a bounce, a ring ripples out, eight sparks burst and four bits of
  * confetti fly off. Then the curve leaves the way it came, taking the dot last.
  *
- * The moving dot is placed by SMIL, so it can't also be scaled by CSS: at the arrival it hands over
- * to an identical dot fixed at Z (.popDot), which does the celebrating.
+ * One job each: SMIL moves the dot, CSS celebrates. At the arrival the moving dot hands over to an
+ * identical one, fixed at Z (.popDot), which swells.
  *
  * The travel is SMIL <animateMotion> along the curve itself. SMIL ignores prefers-reduced-motion,
  * so the moving copy is hidden under reduced motion and a still copy (.still) is shown instead.
