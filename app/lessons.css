@@ -1,5 +1,5 @@
 /* ─── The course ─────────────────────────────────────────────────────
-   The lessons are drawn inside the landing page's frame (see "Frame" in globals.css):
+   The lessons and their list are drawn inside the landing page's frame (see "Frame" in globals.css):
    the same rails, rules and rings, only wider, because a step and its figure sit side by side.
 
    A figure can't be narrower than 528px without its labels dropping under 11px (lesson 02), so two
@@ -42,7 +42,7 @@
     display: grid; grid-template-columns: var(--columns); grid-template-rows: auto 1fr;
   }
   /* where there is more to read than to look at, the text takes the wide side */
-  .lesson--essay .band:not(.band--opening, .onward) { --columns: minmax(0, 4fr) minmax(0, 7fr); }
+  :is(.lesson--essay, .course-list) .band:not(.band--opening, .onward) { --columns: minmax(0, 4fr) minmax(0, 7fr); }
 
   .band > :is(.band-text, .band-title, .plan) { grid-column: 1; }
   /* the right column, behind its dashed guide, as tall as the band */
@@ -128,6 +128,8 @@
   .band--opening > .band-figure { display: grid; align-content: center; }
 }
 .band--opening > .band-figure > * { min-width: 0; }
+.course .button--primary { color: var(--gray-1); }
+.course .band--opening p:has(> .button) { margin-top: 32px; }
 .lesson-facts { margin-top: 28px; }
 .course .lesson-facts p { margin: 0; font-size: 14px; line-height: 24px; letter-spacing: 0; color: var(--text-tertiary); }
 .lesson-facts p:first-child { display: flex; flex-wrap: wrap; gap: 0 20px; }
@@ -218,4 +220,47 @@
 @media (min-width: 1240px) {
   .onward > .band-text { grid-row: 1 / span 2; align-self: center; }
   .onward > .band-figure { display: grid; align-content: center; }
+}
+
+/* ─── The list ──
+   Four parts, each a band: its name on the left, its lessons on the right, in cells between dashed
+   guides. */
+.course .band-title p { max-width: 34ch; margin-top: 12px; }
+.course .cards {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0; padding: 0; list-style: none;
+}
+.course .card { position: relative; margin: 0; padding: 48px var(--cell-x); border: 0 dashed var(--rule-dashed); }
+.course .card:nth-child(odd) { border-right-width: 1px; }
+.course .card + .card + .card { border-top-width: 1px; }
+.course .card h3 { margin: 28px 0 6px; }
+.course .card h3 a { text-decoration: none; }
+.card h3 a::after { content: ""; position: absolute; inset: 0; } /* the whole cell is the link */
+.course .card h3 a:hover { text-decoration: underline; text-decoration-color: var(--rule-strong); }
+.card-n { margin-right: 10px; color: var(--gray-10); font-variant-numeric: tabular-nums; }
+.course .card p { margin: 0; font-size: 15px; line-height: 24px; }
+.course .card .source { position: relative; width: fit-content; margin-top: 10px; font-size: 13px; line-height: 20px; color: var(--text-tertiary); }
+.course .card .source a { color: inherit; }
+.course .card .source a:hover { color: var(--text-primary); }
+
+@media (min-width: 1240px) {
+  .band > .band-title + .cards { padding-block: 0; } /* the cells run from rule to rule */
+}
+@media (max-width: 1239px) {
+  .band:has(> .cards) { padding-bottom: 0; }
+  .course .band-title + .cards { margin-top: 48px; border-top: 1px dashed var(--rule-dashed); }
+}
+@media (min-width: 641px) {
+  /* an odd one out takes the whole row, its drawing beside its text */
+  .course .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1; border-right: 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: calc(2 * var(--cell-x));
+  }
+  .card:last-child:nth-child(odd) .picture { grid-row: 1 / span 3; }
+  .course .card:last-child:nth-child(odd) h3 { margin-top: 0; }
+}
+@media (max-width: 640px) {
+  .course .cards { grid-template-columns: minmax(0, 1fr); }
+  .course .card { border-right: 0; padding-block: 32px 36px; }
+  .course .card + .card { border-top-width: 1px; }
 }

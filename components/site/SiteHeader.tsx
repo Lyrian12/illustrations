@@ -24,7 +24,7 @@ export default function SiteHeader({ lang }: { lang: Lang }) {
   // Same page, other language: swap the first path segment.
   const inLang = (l: Lang) => pathname.replace(/^\/(en|fr)(?=\/|$)/, `/${l}`);
   const landing = pathname === `/${lang}`;
-  const course = pathname.startsWith(`/${lang}/lessons/`);
+  const course = pathname.startsWith(`/${lang}/lessons`);
   const framed = landing || course;
 
   return (
@@ -35,7 +35,7 @@ export default function SiteHeader({ lang }: { lang: Lang }) {
         </Link>
         <nav>
           {course && (
-            <Link href={localHref(lang, "/lessons")} className="site-link">
+            <Link href={localHref(lang, "/lessons")} className="site-link" aria-current={pathname === `/${lang}/lessons` ? "page" : undefined}>
               {t.lessons}
             </Link>
           )}

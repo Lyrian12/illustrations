@@ -96,6 +96,26 @@ export const LESSONS: { slug: string; title: Text; blurb: Text; sources: Source[
     blurb: { en: "A storyboard, two clocks, a virtual camera and synthesised sound: the 404 page, filmed frame by frame.", fr: "Un storyboard, deux horloges, une caméra virtuelle et un son synthétisé : la page 404, filmée image par image." } },
 ];
 
+/** The course in four parts, for the lessons list. */
+export const PARTS: { id: string; title: Text; blurb: Text; lessons: typeof LESSONS }[] = [
+  { id: "basics",
+    title: { en: "The basics", fr: "Les bases" },
+    blurb: { en: "The file, the frame around a figure, and the first animations, in plain CSS.", fr: "Le fichier, le cadre d'une figure, et les premières animations, en CSS." },
+    lessons: LESSONS.slice(0, 6) },
+  { id: "answering",
+    title: { en: "Figures that answer", fr: "Des figures qui répondent" },
+    blurb: { en: "A slider, a word to type, a handle to drag: the reader takes part.", fr: "Un curseur, un mot à taper, une poignée à déplacer : le lecteur entre dans la figure." },
+    lessons: LESSONS.slice(6, 12) },
+  { id: "algorithms",
+    title: { en: "Watching an algorithm work", fr: "Regarder un algorithme travailler" },
+    blurb: { en: "The real thing runs on the page, and the drawing shows what it does.", fr: "Le vrai calcul tourne dans la page, et le dessin montre ce qu'il fait." },
+    lessons: LESSONS.slice(12, 18) },
+  { id: "this-site",
+    title: { en: "This site, taken apart", fr: "Ce site, démonté" },
+    blurb: { en: "The home page's drawings, the frame they sit in, and a film shot from its 404 page.", fr: "Les dessins de l'accueil, le cadre qui les porte, et un film tourné dans sa page 404." },
+    lessons: LESSONS.slice(18) },
+];
+
 /** "Round robin, étape par étape" → "Round robin": where sixteen lessons sit side by side, once is enough. */
 export const shortTitle = (l: { title: Text }, lang: Lang) => l.title[lang].replace(/, (step by step|étape par étape)$/, "");
 

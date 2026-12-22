@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LESSONS } from "@/lib/lessons";
+import { LESSONS, PARTS, shortTitle } from "@/lib/lessons";
 import { getCatalog } from "@/lib/catalog";
+import LessonFigure, { LessonPicture } from "@/components/lesson/LessonFigure";
 import LessonSources from "@/components/lesson/LessonSources";
 import { UI, isLang, localHref } from "@/lib/i18n";
 
@@ -13,8 +14,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 }
 
 /**
- * The tutorials: every lesson, in order, each credited to the work it rebuilds; then the catalog,
- * kept short — an introduction and a link. The "Explore" button in the header lands here.
+ * The tutorials, in the lessons' own frame: an opening with a figure to play with, then one band per
+ * part of the course, each lesson with its drawing and credited to the work it rebuilds; then the
+ * catalog, kept short — an introduction and a link. The "Explore" button in the header lands here.
  */
 export default async function LessonsIndex({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -23,25 +25,57 @@ export default async function LessonsIndex({ params }: { params: Promise<{ lang:
   const catalog = getCatalog(lang);
 
   return (
-    <article className="page prose">
-      <h1 className="visually-hidden">{t.lessons}</h1>
-      <ol className="lessons">
-        {LESSONS.map((l) => (
-          <li key={l.slug}>
-            <Link href={localHref(lang, `/lessons/${l.slug}`)}>{l.title[lang]}</Link>
-            <span>{l.blurb[lang]}</span>
-            <LessonSources className="source" sources={l.sources} lang={lang} />
-          </li>
-        ))}
-      </ol>
+    <article className="prose course-list">
+      <header className="band band--opening">
+        <div className="band-text">
+          <h1>{t.lessons}</h1>
+          <p>{t.intro}</p>
+          <p><Link href={localHref(lang, `/lessons/${LESSONS[0].slug}`)} className="button button--primary">{t.lesson.start}</Link></p>
+        </div>
+        <div className="band-figure"><LessonFigure slug="17-epicycles" lang={lang} /></div>
+      </header>
 
-      <section className="lessons-catalog" aria-labelledby="catalog-title">
-        <h2 id="catalog-title">{t.lessonsCatalog.title}</h2>
-        <p>{t.lessonsCatalog.intro}</p>
-        <p className="cta">
-          <Link href={localHref(lang, "/catalog")}>{t.lessonsCatalog.all(catalog.length)}</Link>
-        </p>
+      {PARTS.map((part) => (
+        <section key={part.id} className="band" aria-labelledby={part.id}>
+          <Joints />
+          <div className="band-title">
+            <h2 id={part.id}>{part.title[lang]}</h2>
+            <p>{part.blurb[lang]}</p>
+          </div>
+          <ol className="cards" start={LESSONS.indexOf(part.lessons[0]) + 1}>
+            {part.lessons.map((l) => (
+              <li key={l.slug} className="card" data-wakes>
+                <LessonPicture slug={l.slug} lang={lang} />
+                <h3>
+                  <span className="card-n">{LESSONS.indexOf(l) + 1}</span>
+                  <Link href={localHref(lang, `/lessons/${l.slug}`)}>{shortTitle(l, lang)}</Link>
+                </h3>
+                <p>{l.blurb[lang]}</p>
+                <LessonSources className="source" sources={l.sources} lang={lang} />
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+
+      <section className="band" aria-labelledby="catalog-title">
+        <Joints />
+        <div className="band-title">
+          <h2 id="catalog-title">{t.lessonsCatalog.title}</h2>
+        </div>
+        <div className="band-text">
+          <p>{t.lessonsCatalog.intro}</p>
+          <p><Link href={localHref(lang, "/catalog")}>{t.lessonsCatalog.all(catalog.length)}</Link></p>
+        </div>
       </section>
     </article>
   );
 }
+
+/** The two rings where a band's rule crosses the rails (see "Frame" in globals.css). */
+const Joints = () => (
+  <>
+    <span className="joint joint--top joint--start" aria-hidden="true" />
+    <span className="joint joint--top joint--end" aria-hidden="true" />
+  </>
+);
