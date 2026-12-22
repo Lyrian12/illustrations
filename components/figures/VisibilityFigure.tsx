@@ -159,7 +159,7 @@ export default function VisibilityFigure({ step = VISIBILITY_STEPS, lang = "en" 
                 r={16}
                 tabIndex={final ? 0 : undefined}
                 role={final ? "slider" : undefined}
-                aria-label={final ? tr("Light position. Drag, or use the arrow keys.", "Position de la lumière. Faites glisser ou utilisez les flèches.") : undefined}
+                aria-label={final ? tr("Light position. Drag, or use the arrow keys.", "Position de la lumière. Fais glisser, ou utilise les flèches.") : undefined}
                 aria-valuetext={final ? `x ${Math.round(light.x)}, y ${Math.round(light.y)}` : undefined}
                 onKeyDown={final ? onKey : undefined}
                 {...drag}

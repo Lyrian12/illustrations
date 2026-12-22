@@ -192,7 +192,7 @@ export default function CompositingFigure({ step = COMPOSITING_STEPS, lang = "en
           ref={canvasRef}
           className={s.svg}
           role="img"
-          aria-label={tr("Six panels showing canvas compositing operators; drag the circle to move it in every panel.", "Six panneaux montrant les opérateurs de composition du canvas ; déplacez le cercle pour le bouger dans tous les panneaux.")}
+          aria-label={tr("Six panels showing canvas compositing operators; drag the circle to move it in every panel.", "Six panneaux montrant les opérateurs de composition du canvas ; déplace le cercle pour le bouger dans tous les panneaux.")}
           style={{ aspectRatio: `${W} / ${L.h}`, touchAction: step >= 5 ? "none" : undefined }}
           {...handlers}
         />

@@ -154,7 +154,7 @@ export default function ShuffleBiasFigure({ step = SHUFFLE_STEPS, lang = "en" }:
               <text className={s.small} x={118} y={8}>{tr("as expected", "comme attendu")}</text>
               <rect className={s.pos} x={192} width={10} height={10} fillOpacity={0.9} />
               <text className={s.small} x={206} y={8}>{tr("25% more often", "25 % plus souvent")}</text>
-              <text className={s.small} x={0} y={26}>{tr(`${TRIALS.toLocaleString("en")} shuffles of ${N} items each, run in your browser with a seeded random generator`, `${TRIALS.toLocaleString("fr")} mélanges de ${N} éléments, exécutés dans votre navigateur avec un générateur aléatoire à graine`)}</text>
+              <text className={s.small} x={0} y={26}>{tr(`${TRIALS.toLocaleString("en")} shuffles of ${N} items each, run in your browser with a seeded random generator`, `${TRIALS.toLocaleString("fr")} mélanges de ${N} éléments, exécutés dans ton navigateur avec un générateur aléatoire à graine`)}</text>
             </g>
           )}
         </svg>
