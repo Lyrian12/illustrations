@@ -1,0 +1,32 @@
+/* The bead's family (Family.tsx). Loops are slow and out of step with each other, so there is
+   always one thing happening rather than five. */
+.enter { transform-box: fill-box; transform-origin: 50% 100%; animation: enter 0.45s cubic-bezier(0.34, 1.5, 0.64, 1) both; }
+@keyframes enter { from { opacity: 0; transform: scale(0); } }
+
+.eyes { animation: blink 4.1s infinite; }
+@keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(0.1); } }
+
+/* props: paper with an ink outline, like the anchors of the drawing */
+.paper { fill: var(--background-primary); stroke: var(--text-primary); stroke-width: 1.1; stroke-linejoin: round; }
+.solid { fill: var(--text-primary); }
+.fold, .thread, .rod { fill: none; stroke: var(--text-primary); stroke-linecap: round; }
+.fold { stroke-width: 0.7; stroke-opacity: 0.5; }
+.thread { stroke-width: 0.8; stroke-opacity: 0.7; }
+.rod { stroke-width: 1.5; }
+
+/* ─── Father ─── */
+.search { animation: search 9s ease-in-out infinite; }
+@keyframes search { 0%, 46% { transform: scaleX(1); } 50%, 96% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
+.telescope { animation: scan 4.5s ease-in-out infinite; }
+@keyframes scan { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-20deg); } 70% { transform: rotate(16deg); } }
+
+/* ─── The party ─── the 0 is mended: hats on, tools down, everybody jumps */
+.hat { fill: var(--background-primary); stroke: var(--text-primary); stroke-width: 1; stroke-linejoin: round; visibility: hidden; }
+[data-mended] .hat { visibility: visible; }
+[data-mended] .prop, [data-mended] .piece { display: none; }
+[data-mended] .member { animation: party 0.6s cubic-bezier(0.3, 0, 0.4, 1) var(--beat, 0s) infinite alternate; }
+@keyframes party { 0%, 25% { transform: none; } 100% { transform: translateY(-9px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter, .eyes, .search, .telescope, .map, .question, .catch, .ripple, .carry, .step, [data-mended] .member { animation: none; }
+}

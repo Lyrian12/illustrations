@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useSvgDrag } from "@/components/figures/useSvgDrag";
 import s from "./not-found.module.css";
 import { startBead } from "./bead";
+import { Father, Hat } from "./Family";
 
 /**
  * "404" as a pen-tool drawing whose path is broken: the 0 is missing most of its last quarter.
@@ -17,7 +18,7 @@ import { startBead } from "./bead";
  *
  * The loose end can be dragged: the path follows it, and so does the bead. Let go and it springs
  * back; bring it close to R and it snaps on, the 0 is whole, and the bead goes round for good.
- * Enter or Space on the loose end mends it too.
+ * Enter or Space on the loose end mends it too. Its family is there as well (Family.tsx).
  */
 const FOUR = "M112 36L40 128H144M112 36V172";
 const FOUR_ANCHORS = [[112, 36], [40, 128], [144, 128], [112, 172]] as const;
@@ -50,7 +51,7 @@ const zero = (e: { x: number; y: number }) => {
 
 const delay = (sec: number) => ({ animationDelay: `${sec}s` }) as CSSProperties;
 
-function Four({ x, d, ref }: { x: number; d: number; ref?: React.Ref<SVGGElement> }) {
+function Four({ x, d, ref, children }: { x: number; d: number; ref?: React.Ref<SVGGElement>; children?: ReactNode }) {
   return (
     <g transform={`translate(${x} 0)`}>
       <g ref={ref} className={s.four}>
@@ -58,6 +59,7 @@ function Four({ x, d, ref }: { x: number; d: number; ref?: React.Ref<SVGGElement
         {FOUR_ANCHORS.map(([cx, cy], i) => (
           <rect key={i} className={s.anchor} x={cx - 3} y={cy - 3} width="6" height="6" style={delay(d + i * 0.08)} />
         ))}
+        {children}
       </g>
     </g>
   );
@@ -124,7 +126,9 @@ export default function BrokenPath({ mended, onMend, grabLabel }: Props) {
   };
 
   useEffect(() => {
-    life.current = startBead({ svg: svg.current!, path: path.current!, bead: bead.current!, wall: lastFour.current! });
+    life.current = startBead({
+      svg: svg.current!, path: path.current!, bead: bead.current!, wall: lastFour.current!,
+    });
     return () => {
       life.current?.stop();
       cancelAnimationFrame(spring.current);
@@ -143,11 +147,14 @@ export default function BrokenPath({ mended, onMend, grabLabel }: Props) {
   }, [mended]);
 
   return (
-    <svg ref={svg} className={s.drawing} viewBox="0 0 480 208" role="group" aria-label="404" data-mended={mended || undefined}>
+    <svg ref={svg} className={s.drawing} viewBox="0 -20 480 228" role="group" aria-label="404" data-mended={mended || undefined}>
       <path className={s.guide} d="M8 36H472M8 172H472" />
 
-      <Four x={0} d={0.1} />
-      <Four x={296} d={0.5} ref={lastFour} />
+      <Four x={0} d={0.1}>
+        <Father />
+      </Four>
+      <Four x={296} d={0.5} ref={lastFour}>
+      </Four>
 
       <path className={s.missing} d={MISSING} />
       {/* the visible line animates with pathLength=1; the bead measures the plain copy under it */}
@@ -198,6 +205,7 @@ export default function BrokenPath({ mended, onMend, grabLabel }: Props) {
       <g ref={bead} className={s.bead} transform="translate(288 104)" aria-hidden="true">
         <g className={s.beadIn}>
           <g data-part="body">
+            <Hat r={9} />
             <circle className={s.beadBody} r="9" />
             <g data-part="eyes">
               {[-3.3, 3.3].map((x) => (
