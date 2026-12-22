@@ -3,8 +3,9 @@ export const metadata = { title: "Anatomy of a figure" };
 
 # Anatomy of a figure
 
-Before drawing anything, build the frame every figure sits in. It's deliberately plain:
-no card, no background, no radius. Just two hairlines and a title.
+Before I draw anything, I build the frame all my figures sit in. No card, no background, no radius:
+two hairlines and a title. A frame should be present, never loud. What people look at is the
+drawing.
 
 ```text
 ┌ figure.chart ────────────────────────────────────────────┐  margin 32 0 · border-bottom 1px
@@ -17,8 +18,8 @@ no card, no background, no radius. Just two hairlines and a title.
 └──────────────────────────────────────────────────────────┘
 ```
 
-The component is `components/figures/Figure.tsx`. Its styles are in
-`components/figures/figure.module.css`.
+The component is `components/figures/Figure.tsx`, and its styles are in
+`components/figures/figure.module.css`. It takes four lines:
 
 ```tsx
 <figure className={s.chart} data-chart aria-label={label}>
@@ -29,8 +30,9 @@ The component is `components/figures/Figure.tsx`. Its styles are in
 
 ## 1. Automatic numbering
 
-Each figure increments a CSS counter, and the title prints it with `::before`. You never
-type "Figure 3". The lesson layout resets the counter, so numbering starts at 1 on every page.
+I never type "Figure 3". If I move a figure, I don't want to renumber all the others. So each figure
+increments a CSS counter, and the title prints it with `::before`. The lesson layout resets the
+counter: every page starts again at 1.
 
 ```css
 .prose { counter-reset: figure; }
@@ -40,27 +42,27 @@ type "Figure 3". The lesson layout resets the counter, so numbering starts at 1 
 
 ## 2. The viewBox is your drawing grid
 
-The SVG has `width: 100%` and `height: auto`. Coordinates live in the **viewBox**, not in
-pixels. A viewBox of `0 6 480 122` means: the visible area starts at (0, 6) and is 480
-units wide and 122 tall. The drawing scales with the column, and every number you write
-stays a simple, readable integer.
+The SVG has `width: 100%` and `height: auto`. Its coordinates aren't pixels, they live in the **viewBox**.
+When I write `0 6 480 122`, I'm saying this: the visible area starts at (0, 6), it's 480 units wide
+and 122 tall. The drawing follows the width of the column, and I keep working with whole numbers
+that are easy to read.
 
-Here's the paywall figure's viewBox with the grid shown. The blue dashed rectangle is the
-edge of the viewBox, and grid lines are every 24 units:
+Here's the paywall figure's viewBox, with its grid. The blue dashed rectangle is the edge of the
+viewBox, and the grid lines are 24 units apart:
 
 <PaywallFigure step={1} />
 
-Two habits that keep figures clean:
+Two habits keep my figures clean:
 
-- **Work on a coarse grid.** Positions are multiples of 4 or 8. Content starts at
-  x = 24 and ends 24 before the edge (456).
-- **Crop the viewBox to the content.** The `6` in `0 6 480 122` trims empty space above the
-  first label. The parts of the drawing still line up because only the visible window moved.
+- **I work on a coarse grid.** My positions are multiples of 4 or 8. Content starts at x = 24 and
+  stops 24 before the edge (456).
+- **I crop the viewBox to the content.** The `6` in `0 6 480 122` trims the empty space above the
+  first label. Nothing moved in the drawing: only the window did.
 
 ## 3. Never smaller than readable
 
-A drawing that scales down also scales its text down. The fix is a minimum width
-calculated from the viewBox:
+When a drawing shrinks, its text shrinks with it. And a label nobody can read is useless. So I
+calculate a minimum width from the viewBox:
 
 ```css
 .svg {
@@ -71,15 +73,16 @@ calculated from the viewBox:
 .panel { overflow: auto hidden; margin-inline: -8px; padding-inline: 8px; }
 ```
 
-At 528px wide, one viewBox unit is 1.1px, so a 10-unit label renders at 11px. Below that
-width, the `.panel` **scrolls sideways** instead of shrinking the text. Narrow the window to
-see it. The negative margin gives dots and text halos 8px to spill past the column without
-being clipped.
+At 528px wide, one viewBox unit is 1.1px, so a 10-unit label shows at 11px. Below that width, the
+`.panel` **scrolls sideways** instead of shrinking the text. Narrow the window and watch it for
+yourself! As for the negative margin, it gives dots and text halos 8px to spill past the column
+without being clipped.
 
 ## 4. Text halos
 
-Labels often sit on top of guide lines. Instead of masks or a background rectangle, every
-label gets a thick stroke in the **page background colour**, painted *under* the fill:
+A label often sits on a guide line, and the line runs right through it. I could have hidden the line
+with a mask or a background rectangle. I chose something simpler: a thick stroke in the **page
+background colour**, painted *under* the fill.
 
 ```css
 .text {
@@ -95,10 +98,10 @@ label gets a thick stroke in the **page background colour**, painted *under* the
 
 ## 5. Tokens, not colours
 
-The figures never use a hex value. Everything comes from a 12-step gray ramp that flips in
-dark mode (see `app/globals.css`):
+I never write a hex colour in an SVG figure. Everything comes from a 12-step gray ramp that flips in
+dark mode (it's in `app/globals.css`), and each token has a role:
 
-| Role | Token | Used for |
+| Role | Token | I use it for |
 |---|---|---|
 | ink | `color-mix(in oklab, var(--gray-12) 35%, var(--gray-11))` | dots, solid lines |
 | support | `var(--gray-9)` | dashed guides, outlines, leaders |
@@ -106,11 +109,13 @@ dark mode (see `app/globals.css`):
 | surface | `var(--background-primary)` | text halos |
 | accent | `var(--blue)` | one highlighted thing, at most |
 
-Use the theme switch at the top of the page (or your system setting) and every figure follows.
+Change the theme with the switch at the top of the page, or in your system settings: every figure
+follows.
 
 ## 6. Accessibility
 
-The SVG is decoration for sighted readers. The idea itself goes in one sentence on the
-figure: `aria-label="Behind the wall, one in four gets through."`. The `<svg>` and the
-caption row get `aria-hidden="true"`.
+Not everyone sees the figure. So I write the idea in one sentence and put it on the figure:
+`aria-label="Behind the wall, one in four gets through."`. The `<svg>` and the caption row get
+`aria-hidden="true"`: a screen reader reads the sentence, not the circles.
 
+The frame is ready. Time to draw.

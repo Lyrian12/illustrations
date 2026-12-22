@@ -3,8 +3,9 @@ export const metadata = { title: "Anatomie d'une figure" };
 
 # Anatomie d'une figure
 
-Avant de dessiner quoi que ce soit, construisez le cadre qui accueille chaque figure. Il est
-volontairement sobre : pas de carte, pas de fond, pas d'arrondi. Juste deux filets et un titre.
+Avant de dessiner quoi que ce soit, je construis le cadre qui accueille toutes mes figures. Pas de
+carte, pas de fond, pas d'arrondi : deux filets et un titre. Un cadre doit être présent, jamais
+bruyant. Ce qu'on regarde, c'est le dessin.
 
 ```text
 ┌ figure.chart ────────────────────────────────────────────┐  margin 32 0 · border-bottom 1px
@@ -17,8 +18,8 @@ volontairement sobre : pas de carte, pas de fond, pas d'arrondi. Juste deux file
 └──────────────────────────────────────────────────────────┘
 ```
 
-Le composant est `components/figures/Figure.tsx`. Ses styles sont dans
-`components/figures/figure.module.css`.
+Le composant est `components/figures/Figure.tsx`, et ses styles sont dans
+`components/figures/figure.module.css`. Il tient en quatre lignes :
 
 ```tsx
 <figure className={s.chart} data-chart aria-label={label}>
@@ -29,9 +30,9 @@ Le composant est `components/figures/Figure.tsx`. Ses styles sont dans
 
 ## 1. Numérotation automatique
 
-Chaque figure incrémente un compteur CSS, et le titre l'affiche avec `::before`. Vous n'écrivez
-jamais « Figure 3 ». La mise en page des leçons remet le compteur à zéro, donc la numérotation
-recommence à 1 sur chaque page.
+Je n'écris jamais « Figure 3 ». Si je déplace une figure, je n'ai pas envie de renuméroter toutes
+les autres. Alors chaque figure incrémente un compteur CSS, et le titre l'affiche avec `::before`.
+La mise en page des leçons remet le compteur à zéro : chaque page repart de 1.
 
 ```css
 .prose { counter-reset: figure; }
@@ -39,29 +40,29 @@ recommence à 1 sur chaque page.
 .title::before { content: "Figure " counter(figure); margin-right: 8px; color: var(--text-tertiary); }
 ```
 
-## 2. La viewBox est votre grille de dessin
+## 2. La viewBox est ta grille de dessin
 
-Le SVG a `width: 100%` et `height: auto`. Les coordonnées vivent dans la **viewBox**, pas en
-pixels. Une viewBox de `0 6 480 122` signifie : la zone visible commence en (0, 6) et mesure
-480 unités de large sur 122 de haut. Le dessin suit la largeur de la colonne, et chaque nombre
-que vous écrivez reste un entier simple et lisible.
+Le SVG a `width: 100%` et `height: auto`. Ses coordonnées ne sont pas des pixels, elles vivent dans
+la **viewBox**. Quand j'écris `0 6 480 122`, je dis ceci : la zone visible commence en (0, 6), elle
+fait 480 unités de large et 122 de haut. Le dessin suit la largeur de la colonne, et moi je continue
+de travailler avec des nombres entiers, faciles à lire.
 
-Voici la viewBox de la figure du paywall avec la grille affichée. Le rectangle pointillé bleu
-est le bord de la viewBox, et les lignes de la grille sont espacées de 24 unités :
+Voici la viewBox de la figure du paywall, avec sa grille. Le rectangle pointillé bleu est le bord de
+la viewBox, et les lignes de la grille sont espacées de 24 unités :
 
 <PaywallFigure step={1} />
 
-Deux habitudes qui gardent les figures propres :
+Deux habitudes gardent mes figures propres :
 
-- **Travaillez sur une grille grossière.** Les positions sont des multiples de 4 ou de 8. Le
+- **Je travaille sur une grille grossière.** Mes positions sont des multiples de 4 ou de 8. Le
   contenu commence à x = 24 et s'arrête 24 avant le bord (456).
-- **Recadrez la viewBox sur le contenu.** Le `6` de `0 6 480 122` coupe l'espace vide au-dessus
-  du premier libellé. Les éléments du dessin restent alignés, puisque seule la fenêtre visible a bougé.
+- **Je recadre la viewBox sur le contenu.** Le `6` de `0 6 480 122` coupe l'espace vide au-dessus du
+  premier libellé. Dans le dessin, rien n'a bougé : seule la fenêtre s'est déplacée.
 
 ## 3. Jamais plus petit que lisible
 
-Un dessin qui rétrécit rétrécit aussi son texte. La solution : une largeur minimale calculée à
-partir de la viewBox.
+Quand un dessin rétrécit, son texte rétrécit avec lui. Et un libellé qu'on ne peut pas lire ne sert
+à rien. Alors je calcule une largeur minimale à partir de la viewBox :
 
 ```css
 .svg {
@@ -72,16 +73,16 @@ partir de la viewBox.
 .panel { overflow: auto hidden; margin-inline: -8px; padding-inline: 8px; }
 ```
 
-À 528 px de large, une unité de la viewBox vaut 1,1 px, donc un libellé de 10 unités s'affiche
-à 11 px. En dessous de cette largeur, le `.panel` **défile horizontalement** au lieu de réduire
-le texte. Rétrécissez la fenêtre pour le voir. La marge négative laisse 8 px aux points et aux
+À 528 px de large, une unité de la viewBox vaut 1,1 px : un libellé de 10 unités s'affiche donc à 11
+px. En dessous de cette largeur, le `.panel` **défile horizontalement** au lieu de réduire le texte.
+Rétrécis la fenêtre et regarde par toi-même ! La marge négative, elle, laisse 8 px aux points et aux
 halos de texte pour déborder de la colonne sans être coupés.
 
 ## 4. Les halos de texte
 
-Les libellés se posent souvent sur des lignes de repère. Plutôt qu'un masque ou un rectangle de
-fond, chaque libellé reçoit un contour épais de la **couleur du fond de la page**, peint *sous*
-le remplissage :
+Un libellé se pose souvent sur une ligne de repère, et la ligne le traverse. J'aurais pu cacher la
+ligne avec un masque ou un rectangle de fond. J'ai choisi plus simple : un contour épais de la **couleur
+du fond de la page**, peint *sous* le remplissage.
 
 ```css
 .text {
@@ -97,22 +98,24 @@ le remplissage :
 
 ## 5. Des tokens, pas des couleurs
 
-Les figures n'utilisent jamais de valeur hexadécimale. Tout vient d'une gamme de 12 gris qui
-s'inverse en mode sombre (voir `app/globals.css`) :
+Je n'écris jamais une couleur hexadécimale dans une figure SVG. Tout vient d'une gamme de 12 gris
+qui s'inverse en mode sombre (elle est dans `app/globals.css`), et chaque token a un rôle :
 
-| Rôle | Token | Utilisé pour |
+| Rôle | Token | Je m'en sers pour |
 |---|---|---|
-| encre | `color-mix(in oklab, var(--gray-12) 35%, var(--gray-11))` | points, lignes pleines |
-| support | `var(--gray-9)` | repères pointillés, contours, lignes de rappel |
-| tertiaire | `var(--text-tertiary)` | libellés |
-| surface | `var(--background-primary)` | halos de texte |
+| encre | `color-mix(in oklab, var(--gray-12) 35%, var(--gray-11))` | les points, les lignes pleines |
+| support | `var(--gray-9)` | les repères pointillés, les contours, les lignes de rappel |
+| tertiaire | `var(--text-tertiary)` | les libellés |
+| surface | `var(--background-primary)` | les halos de texte |
 | accent | `var(--blue)` | un seul élément mis en avant, au maximum |
 
-Utilisez le sélecteur de thème en haut de la page (ou le réglage de votre système) et toutes les
+Change de thème avec le bouton en haut de la page, ou dans les réglages de ton système : toutes les
 figures suivent.
 
 ## 6. Accessibilité
 
-Le SVG est une décoration pour les lecteurs voyants. L'idée elle-même tient en une phrase posée
-sur la figure : `aria-label="Derrière le mur, un sur quatre passe."`. Le `<svg>` et la ligne de
-légendes reçoivent `aria-hidden="true"`.
+Tout le monde ne voit pas la figure. Alors j'écris l'idée en une phrase, posée sur elle :
+`aria-label="Derrière le mur, un sur quatre passe."`. Le `<svg>` et la ligne de légendes reçoivent
+`aria-hidden="true"` : un lecteur d'écran lit la phrase, pas les cercles.
+
+Le cadre est prêt. On peut dessiner.
