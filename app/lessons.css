@@ -42,7 +42,7 @@
     display: grid; grid-template-columns: var(--columns); grid-template-rows: auto 1fr;
   }
   /* where there is more to read than to look at, the text takes the wide side */
-  .lesson--essay .band:not(.band--opening) { --columns: minmax(0, 4fr) minmax(0, 7fr); }
+  .lesson--essay .band:not(.band--opening, .onward) { --columns: minmax(0, 4fr) minmax(0, 7fr); }
 
   .band > :is(.band-text, .band-title, .plan) { grid-column: 1; }
   /* the right column, behind its dashed guide, as tall as the band */
@@ -207,5 +207,15 @@
 /* in a single column there are no neighbours to line up with: each drawing takes the height it needs */
 @media (max-width: 640px) { .picture { height: auto; } .picture img { height: auto; } }
 
-/* ─── The way on ── */
-.course .pager { margin: 0; padding: 28px calc(var(--gutter) + var(--text-x)); border-top-color: var(--rule); line-height: 24px; }
+/* ─── The end ──
+   The next lesson, announced in two tones, beside its drawing. The band is the link. */
+.course .onward h2 { margin: 0 0 16px; font-size: clamp(28px, 3vw, 40px); line-height: 1.1; letter-spacing: -0.03em; color: var(--gray-10); }
+.course .onward h2 a { display: block; text-decoration: none; }
+.onward h2 a::after { content: ""; position: absolute; inset: 0 var(--gutter); }
+.onward h2 + p { max-width: 42ch; }
+.course .onward-back { position: relative; display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 48px; font-size: 14px; line-height: 24px; }
+@media (min-width: 641px) { .onward .picture { height: 280px; } }
+@media (min-width: 1240px) {
+  .onward > .band-text { grid-row: 1 / span 2; align-self: center; }
+  .onward > .band-figure { display: grid; align-content: center; }
+}

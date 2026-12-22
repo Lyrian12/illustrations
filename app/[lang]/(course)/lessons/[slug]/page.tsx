@@ -7,8 +7,8 @@ import { LESSON_CONTENT } from "@/lib/lesson-content";
 import { isLang, localHref, type Lang } from "@/lib/i18n";
 import { figuresIn } from "@/components/figures/registry";
 import CodeBlock from "@/components/lesson/CodeBlock";
+import LessonEnd from "@/components/lesson/LessonEnd";
 import LessonFigure from "@/components/lesson/LessonFigure";
-import { LessonFooter } from "@/components/lesson/LessonNav";
 import { LessonFacts, LessonPlan } from "@/components/lesson/LessonPlan";
 
 export function generateStaticParams() {
@@ -67,7 +67,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lang: s
           LessonPlan: () => <LessonPlan {...at} />,
         }}
       />
-      <LessonFooter slug={slug} lang={l.lang} />
+      <LessonEnd slug={slug} lang={l.lang} />
     </article>
   );
 }

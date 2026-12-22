@@ -96,6 +96,9 @@ export const LESSONS: { slug: string; title: Text; blurb: Text; sources: Source[
     blurb: { en: "A storyboard, two clocks, a virtual camera and synthesised sound: the 404 page, filmed frame by frame.", fr: "Un storyboard, deux horloges, une caméra virtuelle et un son synthétisé : la page 404, filmée image par image." } },
 ];
 
+/** "Round robin, étape par étape" → "Round robin": where sixteen lessons sit side by side, once is enough. */
+export const shortTitle = (l: { title: Text }, lang: Lang) => l.title[lang].replace(/, (step by step|étape par étape)$/, "");
+
 export function neighbours(slug: string) {
   const i = LESSONS.findIndex((l) => l.slug === slug);
   return { index: i, prev: LESSONS[i - 1], next: LESSONS[i + 1] };
