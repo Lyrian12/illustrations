@@ -20,24 +20,24 @@ bun run film -- --lang fr
 
 | # | Lesson | File |
 |---|---|---|
-| 1 | How MDX files are built | `app/lessons/01-how-mdx-works/page.mdx` |
-| 2 | Anatomy of a figure | `app/lessons/02-anatomy-of-a-figure/page.mdx` |
-| 3 | Paywall and Free, step by step | `app/lessons/03-paywall-and-free/page.mdx` |
-| 4 | Copies Spreading, step by step | `app/lessons/04-copies-spreading/page.mdx` |
-| 5 | Wallet States, step by step | `app/lessons/05-wallet-states/page.mdx` |
-| 6 | Extracting from a live site | `app/lessons/06-extracting-from-a-live-site/page.mdx` |
-| 7 | Round Robin — curved routes, `<animateMotion>`, one shared clock (after Sam Rose) | `app/lessons/07-round-robin/page.mdx` |
-| 8 | Hash Buckets — a data-driven grid, slider, two hash functions (after Sam Rose) | `app/lessons/08-hash-buckets/page.mdx` |
-| 9 | Bloom Filter — bits, seeded hashes, live input, checking against theory (after Sam Rose) | `app/lessons/09-bloom-filter/page.mdx` |
-| 10 | Line on a Grid — dragging in SVG, hit areas, keyboard (after Amit Patel) | `app/lessons/10-line-on-a-grid/page.mdx` |
-| 11 | Gears — polar coordinates, meshing, rotation in ratio (after Bartosz Ciechanowski) | `app/lessons/11-gears/page.mdx` |
-| 12 | Shuffle Bias — matrices, seeded randomness, diverging colour (after Mike Bostock) | `app/lessons/12-shuffle-bias/page.mdx` |
-| 13 | Reservoir Sampling — step-through simulation, 10,000-run histogram (after Sam Rose) | `app/lessons/13-reservoir-sampling/page.mdx` |
-| 14 | Segregation — agent-based simulation, metric over time (after Vi Hart & Nicky Case) | `app/lessons/14-segregation/page.mdx` |
-| 15 | Compositing — canvas, devicePixelRatio, offscreen canvases (after Bartosz Ciechanowski) | `app/lessons/15-compositing/page.mdx` |
-| 16 | Image Kernels — convolution, linked hover views (after Victor Powell) | `app/lessons/16-image-kernels/page.mdx` |
-| 17 | Epicycles — requestAnimationFrame, computed traces, pause off-screen (after Ciechanowski & Jack Schaedler) | `app/lessons/17-epicycles/page.mdx` |
-| 18 | 2D Visibility — ray casting, polygons from sorted angles, moving gradients (after Amit Patel) | `app/lessons/18-visibility/page.mdx` |
+| 1 | How MDX files are built | `content/lessons/en/01-how-mdx-works.mdx` |
+| 2 | Anatomy of a figure | `content/lessons/en/02-anatomy-of-a-figure.mdx` |
+| 3 | Paywall and Free, step by step | `content/lessons/en/03-paywall-and-free.mdx` |
+| 4 | Copies Spreading, step by step | `content/lessons/en/04-copies-spreading.mdx` |
+| 5 | Wallet States, step by step | `content/lessons/en/05-wallet-states.mdx` |
+| 6 | Extracting from a live site | `content/lessons/en/06-extracting-from-a-live-site.mdx` |
+| 7 | Round Robin — curved routes, `<animateMotion>`, one shared clock (after Sam Rose) | `content/lessons/en/07-round-robin.mdx` |
+| 8 | Hash Buckets — a data-driven grid, slider, two hash functions (after Sam Rose) | `content/lessons/en/08-hash-buckets.mdx` |
+| 9 | Bloom Filter — bits, seeded hashes, live input, checking against theory (after Sam Rose) | `content/lessons/en/09-bloom-filter.mdx` |
+| 10 | Line on a Grid — dragging in SVG, hit areas, keyboard (after Amit Patel) | `content/lessons/en/10-line-on-a-grid.mdx` |
+| 11 | Gears — polar coordinates, meshing, rotation in ratio (after Bartosz Ciechanowski) | `content/lessons/en/11-gears.mdx` |
+| 12 | Shuffle Bias — matrices, seeded randomness, diverging colour (after Mike Bostock) | `content/lessons/en/12-shuffle-bias.mdx` |
+| 13 | Reservoir Sampling — step-through simulation, 10,000-run histogram (after Sam Rose) | `content/lessons/en/13-reservoir-sampling.mdx` |
+| 14 | Segregation — agent-based simulation, metric over time (after Vi Hart & Nicky Case) | `content/lessons/en/14-segregation.mdx` |
+| 15 | Compositing — canvas, devicePixelRatio, offscreen canvases (after Bartosz Ciechanowski) | `content/lessons/en/15-compositing.mdx` |
+| 16 | Image Kernels — convolution, linked hover views (after Victor Powell) | `content/lessons/en/16-image-kernels.mdx` |
+| 17 | Epicycles — requestAnimationFrame, computed traces, pause off-screen (after Ciechanowski & Jack Schaedler) | `content/lessons/en/17-epicycles.mdx` |
+| 18 | 2D Visibility — ray casting, polygons from sorted angles, moving gradients (after Amit Patel) | `content/lessons/en/18-visibility.mdx` |
 
 Lessons 7–18 build each figure from an empty viewBox to the finished illustration, one `step`
 at a time. Each figure is our own drawing of the technique, credited to the work that inspired it.
