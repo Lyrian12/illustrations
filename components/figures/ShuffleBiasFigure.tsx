@@ -85,7 +85,7 @@ function Matrix({
             <g key={`${before},${after}`}>
               <rect className={s.cell} x={x} y={y} width={C} height={C} />
               {mode === "raw" && <rect className={s.dot} x={x} y={y} width={C} height={C} fillOpacity={(0.85 * n) / max} />}
-              {mode === "bias" && bias !== 0 && (
+              {mode === "bias" && counts && bias !== 0 && (
                 <rect
                   className={bias > 0 ? s.pos : s.neg}
                   x={x} y={y} width={C} height={C}
