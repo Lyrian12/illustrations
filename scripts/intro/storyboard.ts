@@ -101,4 +101,13 @@ export const SHOTS: Shot[] = [
     ],
     clocks: [{ on: ".panel:nth-child(4) svg", keys: [[52, 0]] }],
   },
+  {
+    name: "flight", from: 56, to: 60, page: "/lessons/11-gears",
+    clocks: [{ on: ".band--opening svg", keys: [[52, 0]] }],
+    camera: [
+      { at: 56, on: "opening figure", w: 700 },
+      { at: 57.4, on: "opening", w: 1720, move: 1.4, tilt: [-46, 0, 0], lens: 900 },
+      { at: 60, on: "last figure", dx: -330, w: 1720, move: 2.6, ease: "leave", tilt: [-46, 0, 0], lens: 900 },
+    ],
+  },
 ];

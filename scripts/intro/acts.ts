@@ -163,8 +163,33 @@ function four(): Act {
   };
 }
 
+// ── a lesson ─────────────────────────────────────────────────────────
+const bands = () => all(".band--pair").filter((b) => b.querySelector(".band-figure :is(svg, canvas)"));
+
+function flight(): Act {
+  let bead: HTMLElement;
+  let rail: { x: number; y: number };
+  return {
+    set() {
+      rail = box(".thread");
+      bead = document.querySelector<HTMLElement>(".thread-bead")!;
+      bead.style.position = "absolute"; // on the site it follows the reader's scrolling
+      const [opening, first, last] = [".band--opening", ".band--opening .band-figure svg", bands().at(-1)!.querySelector(".band-figure svg")!];
+      const o = middle(document.querySelector(opening)!);
+      mark("opening", o.x, o.y);
+      const f = middle(document.querySelector(first)!);
+      mark("opening figure", f.x, f.y);
+      const l = middle(last);
+      mark("last figure", l.x, l.y);
+    },
+    /** The bead of the page runs down its wire, a little ahead of us. */
+    play(_, view) { bead.style.top = `${Math.max(0, view.y + 260 - rail.y)}px`; },
+  };
+}
+
 export const ACTS: Record<string, Act> = {
   landing: landing(),
   lessons: lessons(),
   four: four(),
+  flight: flight(),
 };
