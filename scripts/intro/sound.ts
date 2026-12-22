@@ -1,6 +1,6 @@
 import { RATE, soundfont } from "./soundfont";
-import { clamp, compress, crunch, curve, drive, duck, fade, filter, hz, lay, limit, narrow, random, room, track, wav, wow, type Track } from "./studio";
-import { BEATS, seconds } from "./tempo";
+import { clamp, compress, crunch, curve, drive, duck, fade, filter, hz, lay, limit, narrow, random, room, track, wow, type Track } from "./studio";
+import { BEATS, DRUMS, KICK, seconds } from "./tempo";
 import { shout, take, type Take } from "./voice";
 
 /**
@@ -163,7 +163,7 @@ export function soundtrack() {
   const hat = (beat: number, vel: number, open = false) => { if (open) lay(kit, play("128:0", 46, vel, 0.12), seconds(beat), 0.7, 0.3); else lay(kit, play("128:0", 42, vel, 0.05), seconds(beat), 0.4, 0.25); };
   const cymbal = (beat: number, gain = 1) => { lay(kit, play("128:0", 49, 118, 2), seconds(beat), 0.55 * gain, -0.3); lay(kit, play("128:0", 57, 110, 2), seconds(beat), 0.4 * gain, 0.35); };
   const beatbox = (from: number, to: number) => bars(from, to, (b, start) => {
-    for (const i of b % 2 ? [0, 3, 5, 6] : [0, 3, 6]) thump(start + i / 2, i === 0 ? 1 : 0.86);
+    for (const at of KICK[b % 2]) thump(start + at, at === 0 ? 1 : 0.86);
     snap(start + 1); snap(start + 3);
     for (let i = 0; i < 16; i++) {
       const swing = i % 2 ? 0.018 : 0;
@@ -236,7 +236,7 @@ export function soundtrack() {
   breath(38.5, 1.5, 5200, 180, 0.62, 0.92);
   // 40 · there
   impact(40); cymbal(40); brass(seconds(40), [79, 74, 70, 67], 0.7, 122); crowd(40, "ay", 1.1);
-  bass(40, 52, 0.44); congas(10, 14); bell(10, 14); guiro(10, 14); hands(10, 14); maracas(10, 14); beatbox(10, 13); low(40, 52);
+  bass(40, 52, 0.44); congas(10, 14); bell(10, 14); guiro(10, 14); hands(10, 14); maracas(10, 14); beatbox(...DRUMS[0]); low(40, 52);
   phrase(RIFF, 40, 52, (at, [, notes, len]) => brass(at, notes, len, 112, 0.88));
   crowd(43, "yeah", 0.7); crowd(47.5, "ay", 0.9); sing(46.5, 62, 0.8); sing(47, 64, 0.8); crowd(51, "yeah", 0.8);
   // 52 · four lessons, four hits
@@ -246,11 +246,11 @@ export function soundtrack() {
   cymbal(56, 0.8); hands(14, 15, 0.36); melody(56, 72); guiro(14, 18); crowd(59.5, "ay", 0.8);
   breath(56, 3.6, 300, 1500, 0.2, 0.55, [-0.7, 0.7]);
   // 60 · step by step
-  impact(60, 0.7); maracas(15, 24); beatbox(15, 18); low(60, 72); bass(60, 72, 0.44); congas(15, 18); bell(15, 18);
+  impact(60, 0.7); maracas(15, 24); beatbox(...DRUMS[1]); low(60, 72); bass(60, 72, 0.44); congas(15, 18); bell(15, 18);
   for (const [b, w] of [[62, "ay"], [66, "yeah"], [70, "ay"]] as const) crowd(b + 1, w, 0.55);
   brass(seconds(63.5), [74, 70, 64, 60], 0.8); brass(seconds(67.5), [79, 74, 70, 66], 0.8); fill(71);
   // 72 · faster: a step on every beat, everybody plays
-  cymbal(72); impact(72, 0.6); beatbox(18, 24); low(72, 88); bass(72, 88, 0.44); congas(18, 24); bell(18, 24); guiro(18, 24); hands(18, 24);
+  cymbal(72); impact(72, 0.6); beatbox(...DRUMS[2]); low(72, 88); bass(72, 88, 0.44); congas(18, 24); bell(18, 24); guiro(18, 24); hands(18, 24);
   phrase(RIFF, 72, 88, (at, [, notes, len]) => brass(at, notes, len, 108, 0.86));
   melody(72, 88, 0.8);
   for (const b of [75, 79, 83]) crowd(b, b === 79 ? "yeah" : "ay", 0.8);

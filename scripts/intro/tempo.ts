@@ -10,3 +10,7 @@ export const TOTAL = BEATS * BEAT;
 
 /** Beats → seconds. */
 export const seconds = (beat: number) => (beat * BEAT) / FPS;
+
+/** The bass drum: where it falls in even bars and in odd ones, and the bars it plays in. */
+export const KICK = [[0, 1.5, 3], [0, 1.5, 2.5, 3]];
+export const DRUMS: [number, number][] = [[10, 13], [15, 18], [18, 24]];
