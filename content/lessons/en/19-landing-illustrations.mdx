@@ -3,30 +3,31 @@ export const metadata = { title: "The landing page illustrations, step by step" 
 
 # The landing page illustrations, step by step
 
-**The idea to show:** the landing page tells in pictures what the course teaches. Four drawings in the
-hero follow **one single curve** from idea to motion (thought, structure, vector, motion). Then three
-visuals go with the three explanations: an alarm clock built in front of you, a figure that opens into
+My home page tells in pictures what this course teaches you. In the hero, four drawings follow **one
+single curve** from idea to motion: thought, structure, vector, motion. Then three visuals go with
+the three explanations: an alarm clock that builds itself in front of you, a figure that opens into
 layers, and four techniques that combine. The logo completes the set.
 
-This lesson rebuilds each drawing step by step, in the order it was built, and justifies every important
-line of code. The files are in `components/landing/` (the seven drawings and their `*.module.css`
+Here I rebuild each drawing step by step, in the order I built it, and I explain every line of code
+that matters. The files are in `components/landing/` (the seven drawings and their `*.module.css`
 sheets) and `components/site/Logo.tsx`.
 
 <Note title="The figures on this page">
-Each figure is the **real landing page component**, not a copy. When a figure carries a time ("2.2 s"),
-it is frozen at that moment of its cycle. The ones with a slider can be moved through by hand. If your
-system asks for reduced motion, the drawings stay in their still state, and the slider then has no effect.
+Each figure is the **real component** from my home page, not a copy. When a figure carries a time
+("2.2 s"), I froze it at that moment of its cycle. The ones with a slider, you move through by hand.
+If your system asks for reduced motion, the drawings stay in their still state, and the slider then
+has no effect.
 </Note>
 
 ## Part 0: one stroke language
 
-Before the first drawing, we set shared rules. This is why eight drawings made at different times look
-like the work of one hand.
+Before the first drawing, I set some rules. They are the reason eight drawings made at different
+times look like the work of one hand.
 
-**One ink on paper.** Every stroke uses `var(--text-primary)`, the ground uses
-`var(--background-primary)`. No colour: hierarchy comes from **weight** and **transparency**, as on a
-technical drawing. The landing page is always white (lesson 20), so the ink is always black. The drawings
-still read in the dark theme, which is what lets them appear here.
+**One ink on paper.** All my strokes use `var(--text-primary)`, and the ground
+`var(--background-primary)`. No colour: hierarchy comes from **weight** and **transparency**, as on
+a technical drawing. The home page is always white (lesson 20), so the ink there is always black.
+But the drawings still read in the dark theme, and that's what lets them appear here.
 
 **Every shape has a fixed meaning:**
 
@@ -38,10 +39,11 @@ still read in the dark theme, which is what lets them appear here.
 | small square | an anchor (pen tool) | the curve's anchors |
 | thin line + round knob | a Bézier handle | P's handles |
 
-These are the conventions of vector drawing software. Readers know them without having learned them.
+I didn't invent anything: these are the conventions of vector drawing software. You know them
+without having learned them.
 
-**One technique to "draw" a stroke.** Almost everything that appears on this page traces itself in front
-of the reader, always with the same trick:
+**One technique to "draw" a stroke.** Almost everything that appears on this page traces itself in
+front of you, and always the same way:
 
 ```tsx
 <path pathLength={1} d="…" />
@@ -52,26 +54,29 @@ of the reader, always with the same trick:
 @keyframes draw { to { stroke-dashoffset: 0; } }          /* the dash comes back: the stroke draws itself */
 ```
 
-`pathLength={1}` declares that the path's length is 1, whatever its real length. Every dash length is
-then a **fraction of the stroke**: `dasharray: 1 2` is one dash covering the whole stroke, followed by a
-gap twice as long. Without `pathLength`, you would measure every path with `getTotalLength()` in
-JavaScript, and measure again each time the curve changes.
+`pathLength={1}` declares that the path's length is 1, whatever its real length. My dash lengths
+then become **fractions of the stroke**: `dasharray: 1 2` is one dash covering the whole stroke,
+followed by a gap twice as long. Without `pathLength`, I'd have to measure every path with
+`getTotalLength()` in JavaScript, and measure again each time the curve changes.
 
-**Why `1 2` and not `1`?** People often write `stroke-dasharray: 1`, which means "dash 1, gap 1". With an
-offset of 1 (stroke not drawn yet), the *next* dash starts exactly at the end of the path: a dash of zero
-length. With `stroke-linecap: round`, a zero-length dash **is painted as a dot**. We found it while
-writing this lesson: a dot stayed visible at the end of every hero curve during the beats where the slot
-should be empty. With a gap of 2, longer than the path, no dash can land on the end. (The alarm clock
-hides its undrawn strokes with `opacity: 0` instead, which solves the same problem another way.)
+**Why `1 2` and not `1`?** People often write `stroke-dasharray: 1`, which means "dash 1, gap 1".
+With an offset of 1 (stroke not drawn yet), the *next* dash starts exactly at the end of the path: a
+dash of zero length. And with `stroke-linecap: round`, a zero-length dash **is painted as a dot**. I
+found it while writing this lesson: a dot stayed visible at the end of every hero curve, during the
+beats where the slot should be empty. With a gap of 2, longer than the path, no dash can land on the
+end. (The alarm clock hides its undrawn strokes with `opacity: 0` instead, and solves the same
+problem another way.)
 
-To **erase**, we don't go back: we carry on to `dashoffset: -1`. The dash leaves by the far end, and the
-ink goes away in the direction it came, like a pen finishing its gesture. In the very last moments the
-stroke also goes to `opacity: 0`, or its rounded end (`stroke-linecap: round`) would leave a visible dot.
+To **erase**, I don't go back: I carry on to `dashoffset: -1`. The dash leaves by the far end, and
+the ink goes away in the direction it came, like a pen finishing its gesture. In the very last
+moments I also take the stroke to `opacity: 0`, or its rounded end (`stroke-linecap: round`) would
+leave a visible dot.
 
-**One shared clock.** The four hero drawings share an endless **12 s** cycle (`--cycle`), and every beat
-is a percentage of it: `1 % = 0.12 s`, so a moment `t` is written `t / 12 × 100 %`. The gesture starting
-at 0.5 s is `4.17%`, the fade at 10 s is `83.33%`. The four animations start together and last exactly as
-long: they never drift apart, and the four slots read as a single story.
+**One shared clock.** The four hero drawings share an endless **12 s** cycle (`--cycle`), and I
+write every beat as a percentage of it: `1 % = 0.12 s`, so a moment `t` is written `t / 12 × 100 %`.
+The gesture starting at 0.5 s becomes `4.17%`, the fade at 10 s becomes `83.33%`. The four
+animations start together and last exactly as long: they never drift apart, and you read the four
+slots as a single story.
 
 ```css
 .touch, .ink, .ghost, /* … every animated element … */ {
@@ -81,13 +86,14 @@ long: they never drift apart, and the four slots read as a single story.
 }
 ```
 
-**Reduced motion first.** For each drawing we decided what it shows **at rest** before animating it.
-That is the picture readers who turned on "reduce motion" will see.
+**Reduced motion first.** Before animating a drawing, I decided what it shows **at rest**. That's
+the picture you see if you turned on "reduce motion".
 
 ## Hero 01 · Thought
 
-**What it tells:** the idea before any precision. A quick pen gesture, a loose S ending in a small hook.
-The next three drawings **measure, vectorise and animate** this same curve. File: `ThoughtSketch.tsx`.
+**What it tells:** the idea before any precision. A quick pen gesture, a loose S ending in a small
+hook. In the next three drawings, I'm going to **measure, vectorise and animate** this same curve.
+File: `ThoughtSketch.tsx`.
 
 ### Step 1: the canvas
 
@@ -99,11 +105,11 @@ The next three drawings **measure, vectorise and animate** this same curve. File
 .drawing { display: block; width: 100%; height: 100%; overflow: visible; }
 ```
 
-The four hero drawings share **the same square 240 × 240 viewBox**. Their slots are square
-(`aspect-ratio: 1 / 1`, lesson 20), so a coordinate means the same thing in all four: the point
-(120, 120) sits at the same place on screen in every slot. That is what lets one curve "travel" from one
-slot to the next. `aria-hidden`: these drawings illustrate the heading, they say nothing the text
-doesn't already say.
+The four hero drawings share **the same square 240 × 240 viewBox**. Their slots are square too
+(`aspect-ratio: 1 / 1`, lesson 20), so a coordinate means the same thing everywhere: the point (120,
+120) sits at the same place on screen in every slot. That's what lets one curve "travel" from one
+slot to the next. And `aria-hidden`? These drawings illustrate the heading, they say nothing the
+text doesn't already say.
 
 ### Step 2: the gesture
 
@@ -113,10 +119,10 @@ doesn't already say.
 ```
 
 Four cubic Bézier curves (`C`) in a row. Each `C` takes two control points and an end point:
-`C60 152 68 120 96 113` leaves the current point (44, 170), is pulled toward (60, 152) then (68, 120),
-and lands on (96, 113). The first three make the S. The last, tiny one (`C202 69 205 66 208 64`) is the
-**hook**: the hand overshooting the end of the stroke a little. That detail is what makes it read as a
-gesture rather than a plot.
+`C60 152 68 120 96 113` leaves the current point (44, 170), is pulled toward (60, 152) then (68,
+120), and lands on (96, 113). The first three make the S. The last, tiny one
+(`C202 69 205 66 208 64`) is the **hook**: the hand overshooting the end of the stroke a little.
+Look at it closely: it's what makes this a gesture, and not a plot.
 
 ### Step 3: the pen touches down
 
@@ -131,13 +137,13 @@ Before the stroke, a dot. The pen meets the paper.
 }
 ```
 
-In SVG, the origin of a transform defaults to the (0, 0) corner **of the viewBox**. A `scale(0.2)` would
-make the dot slide toward the top-left corner. `transform-box: fill-box` puts the origin in the element's
-own box, and `center` in its middle: the dot grows in place. You will meet this pair on every ring and
-anchor on the page.
+In SVG, the origin of a transform defaults to the (0, 0) corner **of the viewBox**. With a plain
+`scale(0.2)`, my dot would slide toward the top-left corner. `transform-box: fill-box` puts the
+origin in the element's own box, and `center` in its middle: the dot grows in place. You'll meet
+this pair again on every ring and every anchor on the page.
 
 An `animation-timing-function` written **inside** a keyframe applies to the segment leaving that
-keyframe. That is how each piece of the cycle gets its own curve.
+keyframe. That's how I give each piece of the cycle its own curve.
 
 <LandingFigure name="thought" at={0.45} />
 
@@ -153,10 +159,10 @@ keyframe. That is how each piece of the cycle gets its own curve.
 }
 ```
 
-The stroke runs from 0.5 s (`4.17%`) to 1.65 s (`13.75%`). `cubic-bezier(0.22, 0.9, 0.3, 1)` rises very
-fast then flattens: the stroke sets off at once and brakes as it arrives, like a hand. A linear curve
-would give a machine's stroke. It holds until 10 s, then erases with the opposite curve (slow start, fast
-end), like ink being lifted away.
+The stroke runs from 0.5 s (`4.17%`) to 1.65 s (`13.75%`). `cubic-bezier(0.22, 0.9, 0.3, 1)` rises
+very fast, then flattens: the stroke sets off at once and brakes as it arrives, like a hand. With a
+linear curve, I'd get a machine's stroke. It holds until 10 s, then erases with the opposite curve
+(slow start, fast end), like ink being lifted away.
 
 <LandingFigure name="thought" at={1.1} />
 
@@ -171,13 +177,13 @@ end), like ink being lifted away.
 .pass2 { stroke-width: 1; stroke-opacity: 0.35; animation-name: pass2; }   /* from 1.25 s to 2.15 s */
 ```
 
-When you sketch, you go over your line without landing exactly on it. This second path is the first one
-**shifted by a few units**, without the hook, thinner and at 35 % opacity. It starts before the first has
-finished, like a hand already coming back.
+When you sketch, you go over your line without landing exactly on it. So I add a second path: it's
+the first one, **shifted by a few units**, without the hook, thinner and at 35 % opacity. It starts
+before the first has finished, like a hand already coming back.
 
 ### Step 6: the boil
 
-A hand drawing is never quite still. In animation it is called the *boil*: the line trembles very
+A hand drawing is never quite still. In animation, it's called the *boil*: the line trembles very
 slightly, frame after frame.
 
 ```tsx
@@ -189,13 +195,14 @@ slightly, frame after frame.
 </filter>
 ```
 
-`feTurbulence` makes noise (a cloud image). `feDisplacementMap` moves each pixel of the stroke according
-to that noise: red pushes in x, green in y, at most `scale="2.2"` units. The noise's **seed** changes four
-times in 0.6 s (`calcMode="discrete"` jumps from value to value without interpolating), so every 150 ms,
-the pace of hand-drawn animation at 6–7 frames per second. The filter region is enlarged by 10 % on each
-side so the displaced stroke isn't clipped at the edge.
+`feTurbulence` makes noise (a cloud image). `feDisplacementMap` moves each pixel of the stroke
+according to that noise: red pushes in x, green in y. With `scale="2.2"`, a pixel moves by half of
+that at most, 1.1 units, one way or the other. I change the noise's **seed** four times in 0.6 s
+(`calcMode="discrete"` jumps from value to value without interpolating), so every 150 ms: the pace
+of hand-drawn animation at 6–7 frames per second. And I enlarge the filter region by 10 % on each
+side, so the displaced stroke isn't clipped at the edge.
 
-The filter only applies when motion is welcome, from the stylesheet rather than in the SVG:
+I only apply the filter when motion is welcome, from the stylesheet and not in the SVG:
 
 ```css
 @media (prefers-reduced-motion: no-preference) { .boil { filter: url(#thought-boil); } }
@@ -205,7 +212,7 @@ The filter only applies when motion is welcome, from the stylesheet rather than 
 
 ## Hero 02 · Structure
 
-**What it tells:** the idea gets measured. The gesture stays as a ghost, a grid draws in behind it, a
+**What it tells:** I measure the idea. The gesture stays as a ghost, a grid draws in behind it, a
 guide joins three points, and each point gets its coordinates. File: `StructureGrid.tsx`.
 
 ### Step 1: the ghost of the gesture
@@ -219,8 +226,8 @@ const GESTURE = "M44 170C60 152 …";   // the same path as drawing 01's first p
 @keyframes ghost { 0%, 1.67% { opacity: 0; } 5%, 83.33% { opacity: 0.3; } 89.17%, 100% { opacity: 0; } }
 ```
 
-It is **exactly** drawing 01's string, at 30 % opacity. The eye sees that slot 2 is about the same curve.
-The ghost doesn't trace itself, it fades in: it was already there.
+It is **exactly** drawing 01's string, at 30 % opacity. You see at once that slot 2 is about the
+same curve. The ghost doesn't trace itself, it fades in: it was already there.
 
 ### Step 2: a dashed grid… that can't be traced
 
@@ -233,16 +240,18 @@ const lines = [...GRID.map((x) => `M${x} 16V224`), ...GRID.map((y) => `M16 ${y}H
 .gridLine { stroke: color-mix(in oklab, var(--text-primary) 40%, transparent); stroke-dasharray: 2 4; }
 ```
 
-Ten lines, 40 units apart. A grid is a guide, so it is **dashed** (`2 4`: 2 of stroke, 4 of gap).
+Ten lines, 40 units apart. A grid is a guide, so I make it **dashed** (`2 4`: 2 of stroke, 4 of
+gap).
 
-And here is the problem: you can't "draw" a dashed stroke with the Part 0 technique, because
-`stroke-dasharray` is already busy making the dashes. One stroke can't have two dash patterns at once.
+And here I have a problem. I can't "draw" a dashed stroke with the Part 0 technique, because
+`stroke-dasharray` is already busy making the dashes. One stroke can't have two dash patterns at
+once. So how do I do it?
 
 ### Step 3: the mask is what draws
 
-The fix is to separate **the look** (dashes) from **the appearance** (a stroke moving forward). The dashed
-lines don't move. They sit under a **mask** made of the same lines, this time solid, white and thick, and
-it is the mask that gets traced:
+Well, I separate **the look** (dashes) from **the appearance** (a stroke moving forward). The dashed
+lines don't move. I put them under a **mask** made of the same lines, this time solid, white and
+thick, and it's the mask that I trace:
 
 ```tsx
 <mask id={reveal} maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
@@ -260,12 +269,12 @@ it is the mask that gets traced:
 .revealLine { stroke: #fff; stroke-width: 6; stroke-dasharray: 1 2; stroke-dashoffset: 1; animation-name: reveal-line; }
 ```
 
-An SVG mask works by **luminance**: where it is white, what it covers shows; where it is black or empty,
-nothing shows. The white line of the mask moves forward, and the dashed line appears behind it. The mask
-is 6 units thick to cover the 1-unit line generously.
+An SVG mask works by **luminance**: where it is white, what it covers shows; where it is black or
+empty, nothing shows. The white line of the mask moves forward, and the dashed line appears behind
+it. I make it 6 units thick, to cover the 1-unit line generously.
 
-`maskUnits="userSpaceOnUse"` with `x y width height`: by default a mask's region is the masked element's
-box, enlarged by 10 %. Here the region is simply the whole canvas, in viewBox units. It is more
+Why `maskUnits="userSpaceOnUse"`, with `x y width height`? By default a mask's region is the masked
+element's box, enlarged by 10 %. I'd rather take the whole canvas, in viewBox units. It's more
 predictable.
 
 Each line has its own delay (`i × 0.045 s`): the ten lines trace in a cascade.
@@ -281,8 +290,9 @@ Each line has its own delay (`i × 0.045 s`): the ten lines trace in a cascade.
 <path className={s.guide} d="M40 160L120 120L200 80" mask={`url(#${guide})`} />
 ```
 
-The guide (dashes `4 3`, darker than the grid) joins the three points the curve will pass through. It has
-**its own mask**: under the grid's, it would only show where it crosses a grid line, in small pieces.
+The guide (dashes `4 3`, darker than the grid) joins the three points the curve will pass through. I
+give it **its own mask**: under the grid's, you'd only see it where it crosses a line, in small
+pieces.
 
 ### Step 5: the points and their coordinates
 
@@ -303,18 +313,18 @@ const POINTS = [
 @keyframes coord { 0%, 21.67% { fill-opacity: 0; } 25%, 83.33% { fill-opacity: 1; } 89.17%, 100% { fill-opacity: 0; } }
 ```
 
-The three points sit **on grid intersections**: (40, 160), (120, 120), (200, 80). They are real viewBox
-coordinates, the ones drawing 03 will use. Each label's `dx/dy` offset is chosen by hand so it touches
-neither the curve nor the edge (the last point's label goes left: `dx: -44`).
+The three points sit **on grid intersections**: (40, 160), (120, 120), (200, 80). They are real
+viewBox coordinates, the ones drawing 03 will use. I chose each label's `dx/dy` offset by hand, so
+it touches neither the curve nor the edge (the last point's label goes left: `dx: -44`).
 
-`cubic-bezier(0.34, 1.5, 0.64, 1)` has a control point **above 1**: the ring grows a little too far, then
-settles back. That small bounce is what makes it look "placed". The text fades with `fill-opacity`, not
-`opacity`: animating the opacity of a `<text>` or of a parent `<g>` proved unreliable across browsers,
-so each piece handles its own fade.
+`cubic-bezier(0.34, 1.5, 0.64, 1)` has a control point **above 1**: the ring grows a little too far,
+then settles back. That small bounce is what makes it look placed. I fade the text with
+`fill-opacity`, not with `opacity`: animating the opacity of a `<text>` or of a parent `<g>` proved
+unreliable across browsers, so each piece handles its own fade.
 
-One rule in this drawing: **every piece starts and ends its cycle invisible.** With staggered delays,
-each piece restarts at a different moment. If one of them were visible when it restarted, you would see
-it jump.
+In this drawing, I hold to one rule: **every piece starts and ends its cycle invisible.** With
+staggered delays, each one restarts at a different moment. If one of them were visible right then,
+you'd see it jump.
 
 <LandingFigure name="structure" at={3.4} />
 
@@ -325,10 +335,10 @@ const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
 const reveal = `structure-reveal-${uid}`;
 ```
 
-On the landing page this drawing appears once. On this page it appears several times. A `url(#id)`
-targets **the first element in the document** with that id: the second copy would be revealed by the
-first copy's mask, at a different moment of the animation. React's `useId()` gives an id that is unique
-and stable between server and client. We strip the characters that could trouble `url(#…)` (the same
+On the home page this drawing appears once. Here it appears several times. But a `url(#id)` targets **the
+first element in the document** with that id: the second copy would be revealed by the first copy's
+mask, at a different moment of the animation. React's `useId()` gives me a unique id, the same on
+the server and in your browser. I strip the characters that could trouble `url(#…)` (the same
 precaution as in lesson 18).
 
 ## Hero 03 · Vector
@@ -348,10 +358,10 @@ const outEnd = ([dx, dy]: Pt): Pt => [P[0] + dx, P[1] + dy];
 const curve  = (v: Pt) => `M${pt(A)}C${pt(A_OUT)} ${pt(inEnd(v))} ${pt(P)}C${pt(outEnd(v))} ${pt(Z_IN)} ${pt(Z)}`;
 ```
 
-The curve has two cubic segments: A → P, then P → Z. At P the handle is **a single vector `v`**: the
-"in" end is `P − v`, the "out" end is `P + v`. The two ends are symmetric about P, so they line up with
-it. That is the condition for a curve to be **smooth** at a point (no corner). Describing the handle by
-`v` rather than by two points makes it impossible to break that symmetry by mistake.
+The curve has two cubic segments: A → P, then P → Z. At P, I describe the handle with **a single
+vector `v`**: the "in" end is `P − v`, the "out" end is `P + v`. The two ends are symmetric about P,
+so they line up with it. That's the condition for a curve to be **smooth** at a point (no corner). I
+could have written two points. With a single vector, I can't break that symmetry by mistake.
 
 At rest `v = (32, 20)`, and the curve is:
 
@@ -359,8 +369,8 @@ At rest `v = (32, 20)`, and the curve is:
 M40 160 C52 112 88 100 120 120 C152 140 182 110 200 80
 ```
 
-`f = (n) => +n.toFixed(2)` rounds every number to two decimals: the markup stays short, and the server
-render produces exactly the same string as the client.
+`f = (n) => +n.toFixed(2)` rounds every number to two decimals: the markup stays short, and the
+server render produces exactly the same string as your browser.
 
 ### Step 2: pen-tool notation
 
@@ -370,21 +380,22 @@ render produces exactly the same string as the client.
 <circle className={s.knob} cx={to[0]} cy={to[1]} r="2.6" />                            {/* handle end: solid round */}
 ```
 
-A 6-unit square centred on the point (`x - 3`, `y - 3`), filled with the ground to hide the curve running
-underneath. The handle is at 55 % ink, its knob is solid. You can tell at a glance what belongs to the
-drawing and what is there to manipulate it.
+A 6-unit square centred on the point (`x - 3`, `y - 3`), which I fill with the ground to hide the
+curve running underneath. The handle is at 55 % ink, its knob is solid. You can tell at a glance
+what belongs to the drawing, and what is there to manipulate it.
 
 ### Step 3: the building order
 
-Anchors appear at 0.3 s, the curve traces from 0.8 to 2 s, the handles extend at 1.5 s. That is the order
-of someone drawing with the pen tool: place the points, the curve goes through them, then pull the handles.
+Anchors appear at 0.3 s, the curve traces from 0.8 to 2 s, the handles extend at 1.5 s. That's the
+order you work in with the pen tool: you place the points, the curve goes through them, then you
+pull the handles.
 
 <LandingFigure name="vector" at={1.6} />
 
 ### Step 4: the handle moves, the curve follows
 
-This is the drawing's big moment. While the drawing holds, the middle handle **moves on its own**: it tilts
-one way, the other way, stretches, comes back. And the curve reshapes with it, every frame.
+Here's the big moment. While the drawing holds, the middle handle **moves on its own**: it tilts one
+way, the other way, stretches, comes back. And the curve reshapes with it, every frame.
 
 ```tsx
 const POSES: Pt[] = [
@@ -398,9 +409,10 @@ const POSES: Pt[] = [
 ];
 ```
 
-The poses are **rotations and a stretch of the rest vector**, worked out once:
+My poses are **rotations and a stretch of the rest vector**, worked out once:
 
-- rotate (32, 20) by +25°: `x' = 32·cos 25° − 20·sin 25° = 20.55` and `y' = 32·sin 25° + 20·cos 25° = 31.65`;
+- rotate (32, 20) by +25°: `x' = 32·cos 25° − 20·sin 25° = 20.55` and
+  `y' = 32·sin 25° + 20·cos 25° = 31.65`;
 - stretch by 1.6: `(32 × 1.6, 20 × 1.6) = (51.2, 32)`.
 
 ### Step 5: SMIL, one timeline
@@ -421,25 +433,27 @@ const values = (fn: (v: Pt) => string) => POSES.map(fn).join(";");
 </path>
 ```
 
-**Why SMIL and not CSS?** We need to animate the *shape* of a path (its `d` attribute). The CSS `d`
+**Why SMIL and not CSS?** I need to animate the *shape* of a path (its `d` attribute). The CSS `d`
 property isn't recognised everywhere, while `<animate attributeName="d">` is. For a browser to
-interpolate between two `d` values, they must have **the same commands in the same order**. That is
-guaranteed here, because every value comes out of the same `curve(v)` function.
+interpolate between two `d` values, they must have **the same commands in the same order**. Here
+that's guaranteed, because all my values come out of the same `curve(v)` function.
 
-**One timeline.** The curve, the handle and both knobs (`cx` and `cy`) receive the same `timeline` object.
-They can't drift apart: the handle's ends *are* the curve's control points, every frame.
+**One timeline.** I give the same `timeline` object to the curve, to the handle and to both knobs
+(`cx` and `cy`). They can't drift apart: the handle's ends *are* the curve's control points, every
+frame.
 
-**The numbers:** there are 7 poses, so 7 `keyTimes` and 6 intervals, so 6 `keySplines`. `keyTimes` are
-fractions of the cycle: `0.2167 = 2.6 / 12`, when the handle starts moving; `0.7667 = 9.2 / 12`, when it
-stops. The still intervals are linear (`0 0 1 1`), the moving ones ease at both ends (`0.45 0 0.55 1`).
+**The numbers:** I have 7 poses, so 7 `keyTimes` and 6 intervals, so 6 `keySplines`. `keyTimes` are
+fractions of the cycle: `0.2167 = 2.6 / 12`, when the handle starts moving; `0.7667 = 9.2 / 12`,
+when it stops. The still intervals are linear (`0 0 1 1`), the moving ones ease at both ends
+(`0.45 0 0.55 1`).
 
 <LandingFigure name="vector" scrub />
 
 ### Step 6: SMIL ignores reduced motion
 
-`prefers-reduced-motion` is a CSS media query. SMIL doesn't read it, and the `<animate>` elements would
-run anyway. So the drawing exists twice: `.live` (animated) and `.still` (still, at rest). The stylesheet
-picks which one to show:
+`prefers-reduced-motion` is a CSS media query. SMIL doesn't read it, and my `<animate>` elements
+would run anyway. So I made the drawing twice: `.live` (animated) and `.still` (still, at rest). The
+stylesheet picks which one to show you:
 
 ```css
 .still { display: none; }
@@ -451,8 +465,8 @@ picks which one to show:
 
 ## Hero 04 · Motion
 
-**What it tells:** the vector comes alive. The scaffolding is gone; the finished curve remains, and a dot
-that travels it, then celebrates its arrival. File: `MotionPath.tsx`.
+**What it tells:** the vector comes alive. I took the scaffolding away; the finished curve remains,
+and a dot that travels it, then celebrates its arrival. File: `MotionPath.tsx`.
 
 ### Step 1: the same curve, at rest
 
@@ -481,16 +495,18 @@ const travel = {
 </circle>
 ```
 
-`<animateMotion path>` moves the element along a path. So the circle sits at (0, 0), and the animation
-puts it on the curve. `keyPoints` says **where** it is on the path (0 = A, 1 = Z) at each `keyTimes`:
+`<animateMotion path>` moves the element along a path. So I place the circle at (0, 0), and the
+animation puts it on the curve. `keyPoints` says **where** it is on the path (0 = A, 1 = Z) at each
+`keyTimes`:
 
 | keyTimes | 0 | 0.2 | 0.3667 | 0.4083 | 0.575 | 0.6167 | 0.7833 | 1 |
 |---|---|---|---|---|---|---|---|---|
 | seconds | 0 | 2.4 | 4.4 | 4.9 | 6.9 | 7.4 | 9.4 | 12 |
 | position | A | A | Z | Z | A | A | Z | Z |
 
-It waits at A, goes to Z, stops, comes back, stops, sets off again. The pairs of equal values (`0;0`,
-`1;1`) are the **pauses**. Every trip is eased, every pause is linear (nothing moves anyway).
+It waits at A, goes to Z, stops, comes back, stops, sets off again. The pairs of equal values
+(`0;0`, `1;1`) are the **pauses**. Every trip is eased, every pause is linear (nothing moves
+anyway).
 
 ### Step 3: a trail that stays behind
 
@@ -508,18 +524,18 @@ const ECHOES = [
 ```
 
 Three copies of the dot, smaller and fainter, doing **the same motion a few hundredths of a second
-later**. Because they follow the same path late, they are always behind the dot, on the way out and on
-the way back, and they catch up when it stops. A trail drawn "behind" by hand would have to switch sides
-at every turn; this one needs no maths.
+later**. Because they follow the same path late, they are always behind the dot, on the way out and
+on the way back, and they catch up when it stops. A trail drawn "behind" by hand would have to
+switch sides at every turn. This one needs no maths from me.
 
 <LandingFigure name="motion" at={3.2} />
 
 ### Step 4: the handover
 
-At the last arrival (9.4 s), the dot has to **swell with a bounce**. But SMIL already sets its position,
-as a transform. Adding a CSS `transform: scale()` to the same element would conflict with it. So there is
-a handover: at `78.33 %` (= 9.4 / 12), the moving dot disappears (`mover`) and an identical dot, **fixed at
-Z**, appears (`popDot`) at the same instant:
+At the last arrival (9.4 s), the dot has to **swell with a bounce**. But SMIL is what moves it, and
+I'd rather not stack a CSS animation on top: one job each. So I do a handover: at `78.33 %` (= 9.4 /
+12), the moving dot disappears (`mover`) and an identical dot, **fixed at Z**, appears (`popDot`) at
+the same instant:
 
 ```css
 @keyframes mover   { 0%, 17.5% { opacity: 0; } 19.17%, 78.33% { opacity: 1; } 78.34%, 100% { opacity: 0; } }
@@ -546,21 +562,22 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
 });
 ```
 
-- **Eight sparks** around Z, starting 8 units from the centre so they don't touch the dot. They alternate
-  long and short, or the burst looks mechanical. Each traces (`dashoffset 1 → 0`) then retracts
-  **outward** (`0 → −1`): they shoot out.
+- **Eight sparks** around Z, starting 8 units from the centre so they don't touch the dot. I
+  alternate long and short ones, or the burst looks mechanical. Each traces (`dashoffset 1 → 0`)
+  then retracts **outward** (`0 → −1`): they shoot out.
 - **A ripple**: a ring that grows to `scale(3.6)` as it fades.
-- **Four bits of confetti** placed between the sparks (22.5°, 112.5°…). Each gets its direction as CSS
-  variables (`--dx`, `--dy`), and one animation, `translate(var(--dx), var(--dy))`, serves all four.
+- **Four bits of confetti** placed between the sparks (22.5°, 112.5°…). Each gets its direction as
+  CSS variables (`--dx`, `--dy`), and one animation, `translate(var(--dx), var(--dy))`, serves all
+  four.
 
 <LandingFigure name="motion" scrub />
 
 ## Landing step 1 · The alarm clock
 
-**What it tells:** the text says "see how it's made, not just how it looks". So an everyday object is
-built in front of the reader, **in the exact order of the text**: the grid, the guides, the shapes, the
-motion. Once the clock is whole, the grid and guides step away and only the object remains. Files:
-`AlarmClock.tsx`, `clock.module.css`. Cycle: **14 s** (`1 % = 0.14 s`).
+**What it tells:** the heading says "See how it's made, not just how it looks". So I build an
+everyday object in front of you, **in the exact order of the text**: the grid, the guides, the
+shapes, the motion. Once the clock is whole, the grid and guides step away and only the object
+remains. Files: `AlarmClock.tsx`, `clock.module.css`. Cycle: **14 s** (`1 % = 0.14 s`).
 
 ### Step 1: a 4:3 canvas
 
@@ -568,9 +585,9 @@ motion. Once the clock is whole, the grid and guides step away and only the obje
 <svg className={s.drawing} viewBox="0 0 440 330" preserveAspectRatio="xMidYMid meet">
 ```
 
-The three explanation frames are `aspect-ratio: 4 / 3` (lesson 20). `440 / 330 = 4 / 3`, so the viewBox
-fills the frame exactly. `xMidYMid meet` keeps the drawing centred and whole if the frame ever changes
-proportions.
+The three explanation frames are `aspect-ratio: 4 / 3` (lesson 20). `440 / 330 = 4 / 3`, so the
+viewBox fills the frame exactly. `xMidYMid meet` keeps the drawing centred and whole, if I ever
+change the frame's proportions.
 
 ### Step 2: placing things on a dial
 
@@ -583,9 +600,9 @@ const at = (deg: number, r: number) => {
 };
 ```
 
-On a clock, angles start at **twelve** and turn **clockwise**. In maths, they start at three o'clock and
-turn the other way. `at()` converts: `sin` gives x, `−cos` gives y (SVG's y goes down). So `at(0, r)` is
-at the top, `at(90, r)` on the right: angles are written the way you read a clock.
+On a clock, angles start at **twelve** and turn **clockwise**. In maths, they start at three o'clock
+and turn the other way. `at()` converts: `sin` gives x, `−cos` gives y (SVG's y goes down). So
+`at(0, r)` is at the top, `at(90, r)` on the right: I write angles the way you read a clock.
 
 ```tsx
 const TICKS = Array.from({ length: 12 }, (_, k) => {
@@ -595,7 +612,8 @@ const TICKS = Array.from({ length: 12 }, (_, k) => {
 }).join("");
 ```
 
-Twelve ticks in **one path**. A single `pathLength={1}` is enough, and all twelve trace in one gesture.
+Twelve ticks in **one path**. A single `pathLength={1}` is enough, and all twelve trace in one
+gesture.
 
 ### Step 3: the grid, then the guides
 
@@ -611,10 +629,10 @@ for (let y = 5;  y < 330; y += 20) grid.push(`M0 ${y}H440`);
 </g>
 ```
 
-The squared paper is only **a ground**: at 0.35 stroke width, it strengthens for a moment (opacity 0.14 →
-0.3) while it is the subject. The guides, though, **prepare the shapes**: ±40° is where the bells will
-sit, ±145° where the legs go. That is the real method of technical drawing: decide where things go before
-drawing the parts.
+The squared paper is only **a ground**: at 0.35 stroke width, it strengthens for a moment (opacity 0.14
+→ 0.3) while it is the subject. The guides, though, **prepare the shapes**: ±40° is where I'll set
+the bells, and ±145° where the legs go. That's the real method of technical drawing: I decide where
+things go before drawing the parts.
 
 `pathLength={1}` works on `<circle>` too. A circle "draws" from three o'clock, clockwise.
 
@@ -629,9 +647,9 @@ const o = (n: number) => ({ "--o": n }) as CSSProperties;
 .ink, .thin, .pin { animation-name: clock-draw; animation-delay: calc(var(--o) * 0.25s); }
 ```
 
-Each stroke gets its **rank** within its stage (`--o: 0, 1, 2…`), and CSS turns it into a delay of 0.25 s
-per rank. The order reads in the JSX (`style={o(3)}`), the rhythm is set in one place in the CSS. To speed
-up the whole drawing, change `0.25s`.
+I give each stroke its **rank** within its stage (`--o: 0, 1, 2…`), and CSS turns it into a delay of 0.25
+s per rank. The order reads in the JSX (`style={o(3)}`), the rhythm is set in one place in the CSS.
+To speed up the whole drawing, I change `0.25s`.
 
 <LandingFigure name="clock" at={2.4} />
 
@@ -647,12 +665,12 @@ up the whole drawing, change `0.25s`.
 ))}
 ```
 
-A bell is a half-disc on a stem. It is drawn **once, at twelve**, where everything is upright (no
-trigonometry), then rotated around the dial's centre: `rotate(−40 220 158)`. The second bell is the same
-at +40°. The legs use the same trick at ±145°.
+A bell is a half-disc on a stem. I draw it **once, at twelve**, where everything is upright (no
+trigonometry), then I rotate it around the dial's centre: `rotate(−40 220 158)`. The second bell is
+the same at +40°. The legs use the same trick at ±145°.
 
-The arc `A24 24 0 0 1 x y`: radii 24 and 24 (a circle), no rotation, `0` = the small arc, `1` = clockwise.
-The `Z` closes the half-disc along its base.
+The arc `A24 24 0 0 1 x y`: radii 24 and 24 (a circle), no rotation, `0` = the small arc, `1` =
+clockwise. The `Z` closes the half-disc along its base.
 
 ### Step 6: ten past ten
 
@@ -664,11 +682,13 @@ The `Z` closes the half-disc along its base.
 .minute { transform: rotate(60deg); }    /* on the 2 */
 ```
 
-The hands are drawn upright (pointing at twelve) and rotated in CSS. Here it is `transform-box: view-box`
-(not `fill-box`): the origin is written **in viewBox coordinates**, and the dial's centre (220, 158) is
-the same for every rotating part. The hammer pivots on the top of the case: `158 − 74 = 84`.
+I draw the hands upright (pointing at twelve), and I rotate them in CSS. Here it's
+`transform-box: view-box` (not `fill-box`): the origin is written **in viewBox coordinates**, and
+the dial's centre (220, 158) is the same for every rotating part. The hammer pivots on the top of
+the case: `158 − 74 = 84`.
 
-Ten past ten is the pose of watches in adverts: symmetric, hands open in a V, nothing covers the dial.
+Why ten past ten? It's the pose of watches in adverts: symmetric, hands open in a V, nothing covers
+the dial.
 
 <LandingFigure name="clock" at={5.4} />
 
@@ -679,10 +699,10 @@ Ten past ten is the pose of watches in adverts: symmetric, hands open in a V, no
 @keyframes clock-hour   { 0%, 42% { transform: rotate(-60deg); } 83%, 100% { transform: rotate(0deg); } }
 ```
 
-Between 42 % and 83 %, the minute hand turns `780 − 60 = 720°`, **two turns**, and the hour hand `60°`,
-**two hours**. They agree: two turns of the minute hand move the hour hand two hours. An attentive reader
-would notice if they didn't. The motion is linear (`animation-timing-function: linear`), like a real
-mechanism.
+Between 42 % and 83 %, the minute hand turns `780 − 60 = 720°`, **two turns**, and the hour hand
+`60°`, **two hours**. They agree: when the minute hand makes two turns, the hour hand moves two
+hours. If they didn't, you'd end up noticing. The motion is linear
+(`animation-timing-function: linear`), like a real mechanism.
 
 ```css
 @keyframes clock-ring {
@@ -697,9 +717,9 @@ mechanism.
 }
 ```
 
-At 60 % (8.4 s) the alarm rings. The bells shake ±2.5° (one swing per 1 % = 0.14 s) and the hammer beats
-±22° **twice as fast** (every 0.5 %), from one bell to the other. Bells and hammer are in the `.ring`
-group: everything that rings shakes together.
+At 60 % (8.4 s) the alarm rings. The bells shake ±2.5° (they switch sides every 1 %, that is 0.14 s)
+and the hammer beats ±22° **twice as fast** (every 0.5 %), from one bell to the other. Bells and
+hammer are in the `.ring` group: everything that rings shakes together.
 
 ### Step 8: the cycle's choreography
 
@@ -718,22 +738,24 @@ group: everything that rings shakes together.
 }
 ```
 
-Read them together: the grid fades at 44 %, when the clock is finished, and comes back at 90 % to welcome
-it again. The shapes **unbuild** from 83 to 89 %: the offset goes back from 0 to 1, and the clock comes
-apart the way it was built. The jump from `19.9%` to `20%` keeps the stroke hidden while it waits its turn.
+Read them together: the grid fades at 44 %, when the clock is finished, and comes back at 90 % to
+welcome it again. The shapes **unbuild** from 83 to 89 %: the offset goes back from 0 to 1, and the
+clock comes apart in the order it was built. The jump from `19.9%` to `20%` keeps the stroke hidden
+while it waits its turn.
 
-**The rest state.** Outside animation, the base styles are `stroke-opacity: 0` for the grid and
-`opacity: 0` for the guides, and no dash is applied. The finished clock is alone on the page. Every
-animation sits inside `@media (prefers-reduced-motion: no-preference)`, so reduced motion shows that rest
-state directly.
+**The rest state.** Outside animation, my base styles are `stroke-opacity: 0` for the grid and
+`opacity: 0` for the guides, and the shapes have no dash. So the finished clock is alone on the
+page. Every animation sits inside `@media (prefers-reduced-motion: no-preference)`, and reduced
+motion shows you that rest state directly.
 
 <LandingFigure name="clock" scrub />
 
 ## Landing step 2 · The exploded figure
 
-**What it tells:** "the best explanations hide their process". A finished figure, seen in perspective,
-**opens into layers** like an exploded technical drawing: the grid, the guides, the anchors and handles,
-the curve. Then it closes again. Files: `ExplodedLayers.tsx`, `layers.module.css`. Cycle: 10 s.
+**What it tells:** "The best explanations hide their process". So I show mine. A finished figure,
+seen in perspective, **opens into layers** like an exploded technical drawing: the grid, the guides,
+the anchors and handles, the curve. Then it closes again. Files: `ExplodedLayers.tsx`,
+`layers.module.css`. Cycle: 10 s.
 
 ### Step 1: the isometric matrix
 
@@ -748,9 +770,9 @@ the curve. Then it closes again. Files: `ExplodedLayers.tsx`, `layers.module.css
 - the sheet's x axis goes toward `(0.866, 0.5)`, down and right at 30° (cos 30° ≈ 0.866, sin 30° = 0.5);
 - its y axis goes toward `(−0.866, 0.5)`, down and left at 30°.
 
-A square drawn flat becomes a lying diamond: the top face of a cube in isometric view. So **each sheet is
-drawn flat**, in simple coordinates (0…120), and the matrix lays it down. The on-screen corners follow from
-the same formula:
+A square drawn flat becomes a lying diamond: the top face of a cube in isometric view. So I can **draw
+each sheet flat**, in simple coordinates (0…120), and the matrix lays it down. The on-screen corners
+follow from the same formula:
 
 ```tsx
 const CORNERS = [[0, 0], [SIZE * 0.866, SIZE / 2], [0, SIZE], [-SIZE * 0.866, SIZE / 2]];   // (0,0) (103.9,60) (0,120) (−103.9,60)
@@ -762,13 +784,14 @@ const CORNERS = [[0, 0], [SIZE * 0.866, SIZE / 2], [0, SIZE], [-SIZE * 0.866, SI
 const CURVE = "M20 70C26 46 44 40 60 50C76 60 91 45 100 30";
 ```
 
-This is **the hero curve at half scale, raised by 10**: (40, 160) → (20, 80) → (20, 70); (120, 120) →
-(60, 50); (200, 80) → (100, 30). From one section to the next, the reader meets the same curve.
+This is **the hero curve at half scale, raised by 10**: (40, 160) → (20, 80) → (20, 70); (120, 120)
+→ (60, 50); (200, 80) → (100, 30). From one section to the next, you meet the same curve. Here are
+my four sheets, from the bottom up:
 
 1. the grid (every 15);
 2. the guides (a diagonal, the verticals through A and Z, the horizontals, a circle around P);
 3. the anchors and handles, with the curve as a 30 % ghost;
-4. the final curve, the only thing a reader normally sees.
+4. the final curve, the only thing you normally see.
 
 ### Step 3: three nested transforms, in this order
 
@@ -778,9 +801,10 @@ This is **the hero curve at half scale, raised by 10**: (40, 160) → (20, 80) �
     <g transform="matrix(.866 .5 -.866 .5 0 0)">                          {/* 3. lay the sheet down */}
 ```
 
-Order matters. The matrix (3) is **inside**: it only affects the sheet's drawing. The animated move (2) is
-outside it, so it happens **in screen space**: `translateY` lifts the sheet straight up, as in an exploded
-view. Put inside the matrix, the sheets would slide diagonally, within their own plane.
+Order matters. The matrix (3) is **inside**: it only affects the sheet's drawing. The animated move
+(2) is outside it, so it happens **in screen space**: `translateY` lifts the sheet straight up, as
+in an exploded view. If I had put it inside the matrix, the sheets would slide diagonally, within
+their own plane.
 
 ### Step 4: spreading the sheets symmetrically
 
@@ -798,12 +822,12 @@ const dy = (i: number) => (1.5 - i) * GAP;   // i = 0 grid … 3 curve  →  +96
 }
 ```
 
-`1.5 − i` centres the four sheets on the middle position: the stack opens **around its centre** and stays
-in the frame. Closed, the four sheets overlap. The delay `(3 − i) × 0.12 s` makes the top sheet leave
-first: the figure peels open from the surface down.
+`1.5 − i` centres the four sheets on the middle position: the stack opens **around its centre** and
+stays in the frame. Closed, the four sheets overlap. With the delay `(3 − i) × 0.12 s`, the top
+sheet leaves first: the figure peels open from the surface down.
 
-**The rest state is the open one.** The base style is `translateY(var(--dy))`. Without animation, you see
-the layers apart, which is the explanation itself.
+**The rest state is the open one.** The base style is `translateY(var(--dy))`. Without animation,
+you see the layers apart, which is the explanation itself.
 
 <LandingFigure name="layers" at={0.6} />
 
@@ -814,9 +838,9 @@ the layers apart, which is the explanation itself.
 .top   { fill-opacity: 1; }
 ```
 
-Each sheet lets 12 % of what it covers through: the layers beneath stay visible as ghosts, and you feel
-the stack's depth. The top sheet is **opaque**: closed, the figure hides its whole process. That is exactly
-what the step's text says.
+Each sheet lets 12 % of what it covers through: the layers beneath stay visible as ghosts, and you
+feel the stack's depth. The top sheet is **opaque**: closed, the figure hides its whole process.
+That's exactly what the heading beside it says.
 
 ### Step 6: the guides of the exploded view
 
@@ -824,17 +848,17 @@ what the step's text says.
 {CORNERS.map(([x, y]) => <path key={`${x} ${y}`} d={`M${x} ${y + dy(3)}V${y + dy(0)}`} />)}
 ```
 
-Four dashed verticals join each corner of the top sheet to the same corner of the bottom one. It is the
-convention of exploded views: you see where each part comes from. They only appear once the figure is open
-(`opacity` from 0 to 1 between 18 % and 30 %).
+Four dashed verticals join each corner of the top sheet to the same corner of the bottom one. It's
+the convention of exploded views: you see where each part comes from. They only appear once the
+figure is open (`opacity` from 0 to 1 between 18 % and 30 %).
 
 <LandingFigure name="layers" scrub />
 
 ## Landing step 3 · The combination
 
-**What it tells:** "a handful of techniques sit behind almost every illustration". Four small sheets, one
-technique each (a path, dashes, a mask, motion), slide together and become one figure made of all four.
-Files: `Combination.tsx`, `combination.module.css`. Cycle: 10 s.
+**What it tells:** a handful of techniques sit behind almost every illustration. I took four of them
+(a path, dashes, a mask, motion), one per small sheet. They slide together and become one figure
+made of all four. Files: `Combination.tsx`, `combination.module.css`. Cycle: 10 s.
 
 ### Step 1: centring an isometric sheet
 
@@ -848,9 +872,9 @@ function Sheet({ size, top, children }) {
 ```
 
 The centre of a flat sheet is `(size/2, size/2)`. The matrix sends it to
-`(0.866·s/2 − 0.866·s/2, 0.5·s/2 + 0.5·s/2) = (0, s/2)`. Raising the sheet by `size/2` puts its centre
-**exactly on the origin**. So the big sheet (150) and the small ones (64) are all placed by their centre,
-whatever their size.
+`(0.866·s/2 − 0.866·s/2, 0.5·s/2 + 0.5·s/2) = (0, s/2)`. So I raise the sheet by `size/2`, and its
+centre lands **exactly on the origin**. That way, I place the big sheet (150) and the small ones
+(64) by their centre, whatever their size.
 
 ### Step 2: one technique per sheet
 
@@ -879,9 +903,10 @@ The four positions make a diamond around the centre, like the four directions of
 }
 ```
 
-One animation for all four sheets: each brings its position in CSS variables. They leave their places,
-meet in the centre and fade while the big sheet appears (`combine-result`, from 24 % to 31 %), then go back
-to their places **invisible** (87 %) before reappearing. You never see them travel back, only reappear.
+One animation for all four sheets: each brings its position in CSS variables. They leave their
+places, meet in the centre and fade while the big sheet appears (`combine-result`, from 24 % to 31
+%), then go back to their places **invisible** (87 %) before reappearing. You never see them travel
+back, only reappear.
 
 <LandingFigure name="combine" at={2.2} />
 
@@ -901,11 +926,11 @@ to their places **invisible** (87 %) before reappearing. You never see them trav
 @keyframes combine-reveal { 0%, 30% { r: 0px; } 48%, 100% { r: 80px; } }
 ```
 
-A circle's radius `r` is an **SVG 2 geometry property**: it can be animated in CSS like a width. The mask's
-white circle grows from 0 to 80 from the sheet's centre (75, 75), and the curve appears inside a widening
-disc. 80 is more than the useful half-diagonal, so at the end nothing is clipped. A second circle, dashed
-and clipped to the sheet (`clipPath`), draws the mask's edge while it grows, then fades: you watch the
-technique at work.
+A circle's radius `r` is an **SVG 2 geometry property**: I can animate it in CSS like a width. The
+mask's white circle grows from 0 to 80 from the sheet's centre (75, 75), and the curve appears
+inside a widening disc. The curve's far end is 73 units from the centre: at 80, nothing is clipped.
+A second circle, dashed and clipped to the sheet (`clipPath`), draws the mask's edge while it grows,
+then fades: you watch the technique at work.
 
 ### Step 5: dashes that march without a jolt
 
@@ -915,10 +940,10 @@ technique at work.
 .march { animation: combine-march 1.2s linear infinite; }
 ```
 
-The `5 3.5` pattern repeats every **8.5**. Shifting by `−17`, **two whole patterns**, brings back exactly
-the same picture: the loop has no visible seam. With an offset that isn't a multiple of 8.5, the dashes
-would jump on every loop. This animation has its own pace (1.2 s), independent of the cycle: the dashes
-march all the time.
+The `5 3.5` pattern repeats every **8.5**. If I shift by `−17`, **two whole patterns**, I land on
+exactly the same picture: the loop has no visible seam. With an offset that isn't a multiple of 8.5,
+the dashes would jump on every loop. This animation has its own pace (1.2 s), independent of the
+cycle: the dashes march all the time.
 
 ### Step 6: a dot on the curve, in CSS this time
 
@@ -935,20 +960,20 @@ march all the time.
 }
 ```
 
-Hero 04 used `<animateMotion>` (SMIL). Here we use **`offset-path`** (CSS), for two reasons: the animation
-obeys `@media (prefers-reduced-motion)` without a fallback copy, and the rest state
-(`offset-distance: 100%`) is a plain style. The path is read in the circle's local frame, which is inside
-the isometric matrix: the dot follows the curve **lying on the sheet**. `offset-rotate: 0deg` stops it
-turning with the tangent (pointless for a round dot, but explicit).
+In hero 04, I used `<animateMotion>` (SMIL). Here I chose **`offset-path`** (CSS), for two reasons:
+the animation obeys `@media (prefers-reduced-motion)` without a fallback copy, and the rest state
+(`offset-distance: 100%`) is a plain style. The path is read in the circle's local frame, which is
+inside the isometric matrix: the dot follows the curve **lying on the sheet**. `offset-rotate: 0deg`
+stops it turning with the tangent (pointless for a round dot, but explicit).
 
-The final figure really does combine the four techniques: a **path**, in **dashes**, revealed by a
-**mask**, travelled by **motion**.
+Check with me. The final figure really does combine the four techniques: a **path**, in **dashes**,
+revealed by a **mask**, travelled by **motion**.
 
 <LandingFigure name="combine" scrub />
 
 ## The logo
 
-The logo (top of every page) reveals itself on every load, in three beats. File:
+My logo (top of every page) reveals itself on every load, in three beats. File:
 `components/site/Logo.tsx`, styles in `globals.css`, section "Logo".
 
 ```css
@@ -959,29 +984,31 @@ The logo (top of every page) reveals itself on every load, in three beats. File:
 .logo-word { clip-path: inset(0 100% 0 0); animation: logo-write 1.25s cubic-bezier(0.45, 0.05, 0.35, 1) 1.35s forwards; }
 ```
 
-1. **The nib traces** (the same `pathLength` technique as everywhere), then **fills in**. The fill starts
-   at 0.7 s, before the trace ends at 0.9 s, so the two run on without a pause.
+1. **The nib traces** (the same `pathLength` technique as everywhere), then **fills in**. I start
+   the fill at 0.7 s, before the trace ends at 0.9 s, so the two run on without a pause.
 2. **An ink drop falls** from the tip, with a slight bounce (the `1.4` in the curve).
-3. **The word writes itself** left to right: `clip-path: inset(0 100% 0 0)` hides everything from the
-   right, and the animation brings the right edge back to 0.
+3. **The word writes itself** left to right: `clip-path: inset(0 100% 0 0)` hides everything from
+   the right, and the animation brings the right edge back to 0.
 
-The handwritten word is a single 60 KB path: inlining it in every page's HTML would be heavy. So it is a
-**CSS mask** (`mask: url(/brand/logo-word.svg)`) over a block painted with `currentColor`. The browser
+The handwritten word is a single 60 KB path: in every page's HTML, it would be heavy. So I made it a **CSS
+mask** (`mask: url(/brand/logo-word.svg)`) over a block painted with `currentColor`. Your browser
 caches the file once, and the colour follows the theme. These are `forwards` animations (once), not
-`infinite`: a logo that moves all the time would be tiring.
+`infinite`: a logo that moves all the time is tiring.
 
 <LandingFigure name="logo" scrub />
 
-## What you learned
+## What I take away
 
-1. **A fixed stroke language** (solid = drawing, dashed = guide, ring = point, square = anchor) makes
-   drawings made separately consistent.
-2. **`pathLength={1}` and one dash** trace any stroke; use a gap longer than the path (`1 2`) so no dot is
-   left at the end; erase by carrying on to `−1`.
-3. **A shared cycle** (`--cycle`) and computed percentages (`t / duration × 100`) keep several drawings in sync.
-4. **A dashed stroke is revealed through a mask** that traces instead. Mask ids come from `useId`.
-5. **SMIL animates a path's shape** (`d`) and motion along a path (`animateMotion`), but ignores reduced
-   motion: provide a still copy. **CSS** (`offset-path`, `r`, variables) obeys media queries.
-6. **Draw flat, then transform**: at twelve then `rotate`, flat then the isometric matrix. Animated
-   transforms go outside, geometric ones inside.
-7. **Decide the rest state first**: it is what readers without animation see.
+1. **A fixed stroke language** (solid = drawing, dashed = guide, ring = point, square = anchor)
+   makes drawings made separately consistent.
+2. **`pathLength={1}` and one dash** trace any stroke. A gap longer than the path (`1 2`) leaves no
+   dot at the end, and I erase by carrying on to `−1`.
+3. **A shared cycle** (`--cycle`) and computed percentages (`t / duration × 100`) keep several
+   drawings in sync.
+4. **I reveal a dashed stroke through a mask** that traces instead. Mask ids come from `useId`.
+5. **SMIL animates a path's shape** (`d`) and motion along a path (`animateMotion`), but it ignores
+   reduced motion: I provide a still copy. **CSS** (`offset-path`, `r`, variables) obeys media
+   queries.
+6. **I draw flat, then I transform**: at twelve then `rotate`, flat then the isometric matrix.
+   Animated transforms go outside, geometric ones inside.
+7. **I decide the rest state first**: it's what you see without animation.

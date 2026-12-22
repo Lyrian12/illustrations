@@ -3,32 +3,31 @@ export const metadata = { title: "Les illustrations du landing page, étape par 
 
 # Les illustrations du landing page, étape par étape
 
-**L'idée à montrer :** le landing page raconte en images ce que le cours enseigne. Quatre dessins
-dans le hero suivent **une seule courbe** de l'idée au mouvement (la pensée, la structure, le vecteur,
-le mouvement). Ensuite, trois visuels accompagnent les trois explications : un réveil qu'on construit
-sous vos yeux, une figure qu'on ouvre en couches, et quatre techniques qui se combinent. Le logo
-complète l'ensemble.
+Ma page d'accueil raconte en images ce que ce cours t'apprend. Dans le hero, quatre dessins suivent **une
+seule courbe**, de l'idée au mouvement : la pensée, la structure, le vecteur, le mouvement. Ensuite,
+trois visuels accompagnent les trois explications : un réveil qui se construit sous tes yeux, une
+figure qui s'ouvre en couches, et quatre techniques qui se combinent. Le logo complète l'ensemble.
 
-Cette leçon refait chaque dessin pas à pas, dans l'ordre où il a été construit, et justifie chaque
-ligne de code importante. Les fichiers sont dans `components/landing/` (les sept dessins et leurs
+Je refais ici chaque dessin pas à pas, dans l'ordre où je l'ai construit, et je t'explique chaque
+ligne de code qui compte. Les fichiers sont dans `components/landing/` (les sept dessins et leurs
 feuilles `*.module.css`) et `components/site/Logo.tsx`.
 
 <Note title="Les figures de cette page">
-Chaque figure est le **vrai composant** du landing page, pas une copie. Quand une figure porte un temps
-(« 2,2 s »), elle est figée à cet instant de son cycle. Celles qui ont un curseur se parcourent à la main.
-Si votre système demande de réduire les animations, les dessins restent dans leur état fixe, et le
-curseur n'a alors aucun effet.
+Chaque figure est le **vrai composant** de ma page d'accueil, pas une copie. Quand une figure porte
+un temps (« 2,2 s »), je l'ai figée à cet instant de son cycle. Celles qui ont un curseur, tu les
+parcours à la main. Si ton système demande de réduire les animations, les dessins restent dans leur
+état fixe, et le curseur n'a alors aucun effet.
 </Note>
 
 ## Partie 0 : un seul langage de trait
 
-Avant le premier dessin, on a fixé des règles communes. C'est ce qui fait que huit dessins faits à des
+Avant le premier dessin, j'ai fixé des règles. C'est grâce à elles que huit dessins faits à des
 moments différents ont l'air de sortir de la même main.
 
-**Une seule encre sur du papier.** Tous les traits utilisent `var(--text-primary)`, le fond utilise
-`var(--background-primary)`. Pas de couleur : la hiérarchie vient de l'**épaisseur** et de la
-**transparence**, comme sur un dessin technique. Le landing page est toujours blanc (leçon 20), donc
-l'encre est toujours noire. Mais les dessins restent lisibles en thème sombre, ce qui leur permet
+**Une seule encre sur du papier.** Tous mes traits utilisent `var(--text-primary)`, et le fond
+`var(--background-primary)`. Pas de couleur : la hiérarchie vient de l'**épaisseur** et de la **transparence**,
+comme sur un dessin technique. La page d'accueil est toujours blanche (leçon 20), donc l'encre y est
+toujours noire. Mais les dessins restent lisibles en thème sombre, et c'est ce qui leur permet
 d'apparaître ici.
 
 **Chaque forme a un sens fixe :**
@@ -41,10 +40,11 @@ d'apparaître ici.
 | petit carré | une ancre (outil plume) | les ancres de la courbe |
 | trait fin + bouton rond | une poignée de Bézier | les poignées de P |
 
-Ce sont les conventions des logiciels de dessin vectoriel. Le lecteur les connaît sans les avoir apprises.
+Je n'ai rien inventé : ce sont les conventions des logiciels de dessin vectoriel. Tu les connais
+sans les avoir apprises.
 
 **Une technique pour « dessiner » un trait.** Presque tout ce qui apparaît sur cette page se trace
-devant le lecteur, toujours avec le même procédé :
+devant toi, et toujours de la même façon :
 
 ```tsx
 <path pathLength={1} d="…" />
@@ -55,29 +55,30 @@ devant le lecteur, toujours avec le même procédé :
 @keyframes draw { to { stroke-dashoffset: 0; } }          /* le tiret revient : le trait se dessine */
 ```
 
-`pathLength={1}` déclare que la longueur du chemin vaut 1, quelle que soit sa vraie longueur. Toutes les
-longueurs de tirets sont alors des **fractions du trait** : `dasharray: 1 2` est un tiret qui couvre
-tout le trait, suivi d'un vide deux fois plus long. Sans `pathLength`, il faudrait mesurer chaque chemin
-avec `getTotalLength()` en JavaScript, et refaire la mesure à chaque modification de la courbe.
+`pathLength={1}` déclare que la longueur du chemin vaut 1, quelle que soit sa vraie longueur. Mes
+longueurs de tirets deviennent alors des **fractions du trait** : `dasharray: 1 2`, c'est un tiret
+qui couvre tout le trait, suivi d'un vide deux fois plus long. Sans `pathLength`, je devrais mesurer
+chaque chemin avec `getTotalLength()` en JavaScript, et refaire la mesure à chaque modification de
+la courbe.
 
-**Pourquoi `1 2` et pas `1` ?** On écrit souvent `stroke-dasharray: 1`, qui veut dire « tiret de 1, vide
-de 1 ». Avec un décalage de 1 (trait pas encore dessiné), le tiret *suivant* commence pile à la fin du
-chemin : c'est un tiret de longueur zéro. Avec `stroke-linecap: round`, un tiret de longueur zéro
-**se dessine comme un point**. On l'a découvert en écrivant cette leçon : un point restait visible au
-bout de chaque courbe du hero pendant les moments où la case doit être vide. Avec un vide de 2, plus long
-que le chemin, aucun tiret ne peut tomber au bout. (Le réveil, lui, cache ses traits non dessinés avec
-`opacity: 0`, ce qui règle le même problème autrement.)
+**Pourquoi `1 2` et pas `1` ?** On écrit souvent `stroke-dasharray: 1`, qui veut dire « tiret de 1,
+vide de 1 ». Avec un décalage de 1 (trait pas encore dessiné), le tiret *suivant* commence pile à la
+fin du chemin : c'est un tiret de longueur zéro. Et avec `stroke-linecap: round`, un tiret de
+longueur zéro **se dessine comme un point**. Je l'ai découvert en écrivant cette leçon : un point
+restait visible au bout de chaque courbe du hero, aux moments où la case doit être vide. Avec un
+vide de 2, plus long que le chemin, aucun tiret ne peut tomber au bout. (Le réveil, lui, cache ses
+traits non dessinés avec `opacity: 0`, et règle le même problème autrement.)
 
-Pour **effacer**, on ne revient pas en arrière : on continue jusqu'à `dashoffset: -1`. Le tiret repart
-par le bout, et l'encre s'en va dans le sens où elle est arrivée, comme un stylo qui finit son geste.
-Dans les tout derniers instants, le trait passe aussi à `opacity: 0`, sinon son bout arrondi
-(`stroke-linecap: round`) laisserait un point visible.
+Pour **effacer**, je ne reviens pas en arrière : je continue jusqu'à `dashoffset: -1`. Le tiret
+repart par le bout, et l'encre s'en va dans le sens où elle est arrivée, comme un stylo qui finit
+son geste. Dans les tout derniers instants, je passe aussi le trait à `opacity: 0`, sinon son bout
+arrondi (`stroke-linecap: round`) laisserait un point visible.
 
 **Une horloge commune.** Les quatre dessins du hero partagent un cycle infini de **12 s**
-(`--cycle`), et chaque moment est un pourcentage de ce cycle : `1 % = 0,12 s`, donc un instant `t`
-s'écrit `t / 12 × 100 %`. Le tracé du geste à 0,5 s s'écrit `4.17%`, la disparition à 10 s s'écrit
-`83.33%`. Les quatre animations démarrent ensemble et durent exactement autant : elles ne se
-désynchronisent jamais, et les quatre cases se lisent comme une seule histoire.
+(`--cycle`), et j'écris chaque moment en pourcentage de ce cycle : `1 % = 0,12 s`, donc un instant
+`t` s'écrit `t / 12 × 100 %`. Le tracé du geste à 0,5 s devient `4.17%`, la disparition à 10 s
+devient `83.33%`. Les quatre animations démarrent ensemble et durent exactement autant : elles ne se
+désynchronisent jamais, et tu lis les quatre cases comme une seule histoire.
 
 ```css
 .touch, .ink, .ghost, /* … tous les éléments animés … */ {
@@ -87,14 +88,14 @@ désynchronisent jamais, et les quatre cases se lisent comme une seule histoire.
 }
 ```
 
-**Le mouvement réduit d'abord.** Pour chaque dessin, on a décidé de ce qu'il montre **à l'arrêt**
-avant de l'animer. C'est cette image que voient les lecteurs qui ont activé « réduire les animations ».
+**Le mouvement réduit d'abord.** Avant d'animer un dessin, j'ai décidé de ce qu'il montre **à
+l'arrêt**. C'est cette image que tu vois si tu as activé « réduire les animations ».
 
 ## Hero 01 · La pensée
 
 **Ce qu'il raconte :** l'idée avant toute précision. Un geste de stylo rapide, un S souple qui finit
-par un petit crochet. Les trois dessins suivants vont **mesurer, vectoriser et animer** cette même courbe.
-Fichier : `ThoughtSketch.tsx`.
+par un petit crochet. Dans les trois dessins suivants, je vais **mesurer, vectoriser et animer**
+cette même courbe. Fichier : `ThoughtSketch.tsx`.
 
 ### Étape 1 : le canevas
 
@@ -107,9 +108,9 @@ Fichier : `ThoughtSketch.tsx`.
 ```
 
 Les quatre dessins du hero ont **la même viewBox carrée de 240 × 240**. Leurs cases sont carrées
-(`aspect-ratio: 1 / 1`, leçon 20), et une coordonnée a donc le même sens dans les quatre : le point
-(120, 120) est au même endroit à l'écran dans chaque case. C'est ce qui permettra à une courbe de
-« passer » d'une case à la suivante. `aria-hidden` : ces dessins illustrent le titre, ils ne disent
+aussi (`aspect-ratio: 1 / 1`, leçon 20), alors une coordonnée a le même sens partout : le point
+(120, 120) est au même endroit à l'écran dans chaque case. C'est ce qui permettra à une courbe de «
+passer » d'une case à la suivante. Et `aria-hidden` ? Ces dessins illustrent le titre, ils ne disent
 rien que le texte ne dise déjà.
 
 ### Étape 2 : le geste
@@ -122,8 +123,8 @@ rien que le texte ne dise déjà.
 Quatre courbes de Bézier cubiques (`C`) à la suite. Chaque `C` prend deux points de contrôle et une
 arrivée : `C60 152 68 120 96 113` part du point courant (44, 170), est tirée vers (60, 152) puis
 (68, 120), et arrive en (96, 113). Les trois premières forment le S. La dernière, toute petite
-(`C202 69 205 66 208 64`), est le **crochet** : la main qui dépasse un peu la fin du trait. C'est ce
-détail qui fait « geste » et non « tracé ».
+(`C202 69 205 66 208 64`), est le **crochet** : la main qui dépasse un peu la fin du trait.
+Regarde-le bien : c'est lui qui en fait un geste, et pas un tracé.
 
 ### Étape 3 : le stylo se pose
 
@@ -138,13 +139,14 @@ Avant le trait, un point. Le stylo touche le papier.
 }
 ```
 
-En SVG, l'origine d'une transformation est par défaut le coin (0, 0) **de la viewBox**. Un `scale(0.2)`
-ferait donc glisser le point vers le coin en haut à gauche. `transform-box: fill-box` place l'origine
-dans la boîte de l'élément lui-même, et `center` en son milieu : le point grossit sur place. On
-retrouvera ce couple sur chaque anneau et chaque ancre de la page.
+En SVG, l'origine d'une transformation est par défaut le coin (0, 0) **de la viewBox**. Avec un
+simple `scale(0.2)`, mon point glisserait donc vers le coin en haut à gauche.
+`transform-box: fill-box` place l'origine dans la boîte de l'élément lui-même, et `center` en son
+milieu : le point grossit sur place. Tu retrouveras ce couple sur chaque anneau et chaque ancre de
+la page.
 
-`animation-timing-function` écrit **dans** une étape s'applique au trajet qui part de cette étape. On
-peut ainsi donner une courbe différente à chaque morceau du cycle.
+Une `animation-timing-function` écrite **dans** une étape s'applique au trajet qui part de cette
+étape. C'est comme ça que je donne une courbe différente à chaque morceau du cycle.
 
 <LandingFigure name="thought" at={0.45} />
 
@@ -160,10 +162,10 @@ peut ainsi donner une courbe différente à chaque morceau du cycle.
 }
 ```
 
-Le tracé va de 0,5 s (`4.17%`) à 1,65 s (`13.75%`). La courbe `cubic-bezier(0.22, 0.9, 0.3, 1)` monte
-très vite puis s'aplatit : le trait part d'un coup et freine en arrivant, comme une main. Une courbe
-linéaire donnerait un trait de machine. Le trait tient jusqu'à 10 s, puis s'efface avec une courbe
-inverse (lente au départ, rapide à la fin), comme une encre qu'on soulève.
+Le tracé va de 0,5 s (`4.17%`) à 1,65 s (`13.75%`). La courbe `cubic-bezier(0.22, 0.9, 0.3, 1)`
+monte très vite, puis s'aplatit : le trait part d'un coup et freine en arrivant, comme une main.
+Avec une courbe linéaire, j'aurais un trait de machine. Il tient jusqu'à 10 s, puis s'efface avec
+une courbe inverse (lente au départ, rapide à la fin), comme une encre qu'on soulève.
 
 <LandingFigure name="thought" at={1.1} />
 
@@ -178,13 +180,13 @@ inverse (lente au départ, rapide à la fin), comme une encre qu'on soulève.
 .pass2 { stroke-width: 1; stroke-opacity: 0.35; animation-name: pass2; }   /* de 1,25 s à 2,15 s */
 ```
 
-Quand on esquisse, on repasse sur son trait sans tomber exactement dessus. Ce deuxième chemin est le
-premier **décalé de quelques unités**, sans crochet, plus fin et à 35 % d'opacité. Il commence avant la
-fin du premier, comme une main qui revient déjà en arrière.
+Quand tu esquisses, tu repasses sur ton trait sans tomber exactement dessus. Alors j'ajoute un
+deuxième chemin : c'est le premier, **décalé de quelques unités**, sans crochet, plus fin et à 35 %
+d'opacité. Il commence avant la fin du premier, comme une main qui revient déjà en arrière.
 
 ### Étape 6 : le frémissement
 
-Un dessin à la main n'est jamais tout à fait immobile. En animation, on appelle ça le *boil* : la
+Un dessin à la main n'est jamais tout à fait immobile. En animation, ça s'appelle le *boil* : la
 ligne tremble très légèrement, image après image.
 
 ```tsx
@@ -196,13 +198,15 @@ ligne tremble très légèrement, image après image.
 </filter>
 ```
 
-`feTurbulence` fabrique un bruit (une image de nuages). `feDisplacementMap` déplace chaque pixel du trait
-selon ce bruit : le rouge pousse en x, le vert en y, au maximum de `scale="2.2"` unités. On change la
-**graine** (`seed`) du bruit quatre fois en 0,6 s (`calcMode="discrete"` saute d'une valeur à l'autre
-sans interpoler), donc toutes les 150 ms, la cadence d'un dessin animé à 6–7 images par seconde. La
-région du filtre est agrandie de 10 % de chaque côté pour que le trait déplacé ne soit pas rogné au bord.
+`feTurbulence` fabrique un bruit (une image de nuages). `feDisplacementMap` déplace chaque pixel du
+trait selon ce bruit : le rouge pousse en x, le vert en y. Avec `scale="2.2"`, un pixel bouge au
+plus de la moitié, 1,1 unité, dans un sens ou dans l'autre. Je change la **graine** (`seed`) du
+bruit quatre fois en 0,6 s (`calcMode="discrete"` saute d'une valeur à l'autre sans interpoler),
+donc toutes les 150 ms : la cadence d'un dessin animé à 6–7 images par seconde. Et j'agrandis la
+région du filtre de 10 % de chaque côté, pour que le trait déplacé ne soit pas rogné au bord.
 
-Le filtre n'est appliqué que si le mouvement est bienvenu, par la feuille de style et non dans le SVG :
+Je n'applique le filtre que si le mouvement est bienvenu, depuis la feuille de style et pas dans le
+SVG :
 
 ```css
 @media (prefers-reduced-motion: no-preference) { .boil { filter: url(#thought-boil); } }
@@ -212,7 +216,7 @@ Le filtre n'est appliqué que si le mouvement est bienvenu, par la feuille de st
 
 ## Hero 02 · La structure
 
-**Ce qu'il raconte :** l'idée est mesurée. Le geste reste en fantôme, une grille se trace derrière, un
+**Ce qu'il raconte :** je mesure l'idée. Le geste reste en fantôme, une grille se trace derrière, un
 guide relie trois points, et chaque point reçoit ses coordonnées. Fichier : `StructureGrid.tsx`.
 
 ### Étape 1 : le fantôme du geste
@@ -226,8 +230,9 @@ const GESTURE = "M44 170C60 152 …";   // le même chemin que la passe 1 du des
 @keyframes ghost { 0%, 1.67% { opacity: 0; } 5%, 83.33% { opacity: 0.3; } 89.17%, 100% { opacity: 0; } }
 ```
 
-C'est **exactement** la chaîne de caractères du dessin 01, à 30 % d'opacité. L'œil voit que la case 2
-parle de la même courbe. Le fantôme ne se trace pas, il apparaît en fondu : il existait déjà.
+C'est **exactement** la chaîne de caractères du dessin 01, à 30 % d'opacité. Tu vois tout de suite
+que la case 2 parle de la même courbe. Le fantôme ne se trace pas, il apparaît en fondu : il
+existait déjà.
 
 ### Étape 2 : une grille pointillée… qu'on ne peut pas tracer
 
@@ -240,18 +245,18 @@ const lines = [...GRID.map((x) => `M${x} 16V224`), ...GRID.map((y) => `M16 ${y}H
 .gridLine { stroke: color-mix(in oklab, var(--text-primary) 40%, transparent); stroke-dasharray: 2 4; }
 ```
 
-Dix lignes espacées de 40 unités. Une grille est un repère, elle est donc **pointillée** (`2 4` :
+Dix lignes espacées de 40 unités. Une grille est un repère, alors je la fais **pointillée** (`2 4` :
 2 de trait, 4 de vide).
 
-Et voilà le problème : on ne peut pas « dessiner » un trait pointillé avec la technique de la partie 0,
-car `stroke-dasharray` sert déjà à faire les pointillés. Un même trait ne peut pas avoir deux motifs
-de tirets à la fois.
+Et là, j'ai un problème. Je ne peux pas « dessiner » un trait pointillé avec la technique de la
+partie 0, parce que `stroke-dasharray` sert déjà à faire les pointillés. Un même trait ne peut pas
+avoir deux motifs de tirets à la fois. Alors, comment faire ?
 
 ### Étape 3 : c'est le masque qui se dessine
 
-La solution consiste à séparer **l'aspect** (des pointillés) et **l'apparition** (un trait qui avance). Les
-lignes pointillées ne bougent pas. On les place sous un **masque** fait des mêmes lignes, cette fois
-pleines, blanches et épaisses, et c'est le masque qu'on trace :
+Eh bien, je sépare **l'aspect** (des pointillés) et **l'apparition** (un trait qui avance). Les
+lignes pointillées ne bougent pas. Je les place sous un **masque** fait des mêmes lignes, cette fois
+pleines, blanches et épaisses, et c'est le masque que je trace :
 
 ```tsx
 <mask id={reveal} maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
@@ -269,12 +274,13 @@ pleines, blanches et épaisses, et c'est le masque qu'on trace :
 .revealLine { stroke: #fff; stroke-width: 6; stroke-dasharray: 1 2; stroke-dashoffset: 1; animation-name: reveal-line; }
 ```
 
-Un masque SVG fonctionne à la **luminance** : là où il est blanc, ce qu'il couvre se voit ; là où il est
-noir ou vide, rien ne se voit. La ligne blanche du masque avance, et la ligne pointillée apparaît
-derrière elle. Le masque fait 6 unités d'épaisseur pour couvrir largement la ligne de 1 unité.
+Un masque SVG fonctionne à la **luminance** : là où il est blanc, ce qu'il couvre se voit ; là où il
+est noir ou vide, rien ne se voit. La ligne blanche du masque avance, et la ligne pointillée
+apparaît derrière elle. Je lui donne 6 unités d'épaisseur, pour couvrir largement la ligne de 1
+unité.
 
-`maskUnits="userSpaceOnUse"` avec `x y width height` : par défaut, la zone d'un masque est la boîte de
-l'élément masqué, agrandie de 10 %. Ici, la zone est simplement tout le canevas, en unités de la
+Pourquoi `maskUnits="userSpaceOnUse"`, avec `x y width height` ? Par défaut, la zone d'un masque est
+la boîte de l'élément masqué, agrandie de 10 %. Je préfère prendre tout le canevas, en unités de la
 viewBox. C'est plus prévisible.
 
 Chaque ligne a son délai (`i × 0,045 s`) : les dix lignes se tracent en cascade.
@@ -290,9 +296,9 @@ Chaque ligne a son délai (`i × 0,045 s`) : les dix lignes se tracent en cascad
 <path className={s.guide} d="M40 160L120 120L200 80" mask={`url(#${guide})`} />
 ```
 
-Le guide (tirets `4 3`, plus foncé que la grille) relie les trois points où passera la courbe. Il a **son
-propre masque** : placé sous celui de la grille, il ne serait visible que là où il croise une ligne de
-la grille, en petits morceaux.
+Le guide (tirets `4 3`, plus foncé que la grille) relie les trois points où passera la courbe. Je
+lui donne **son propre masque** : sous celui de la grille, tu ne le verrais que là où il croise une
+ligne, en petits morceaux.
 
 ### Étape 5 : les points et leurs coordonnées
 
@@ -313,19 +319,20 @@ const POINTS = [
 @keyframes coord { 0%, 21.67% { fill-opacity: 0; } 25%, 83.33% { fill-opacity: 1; } 89.17%, 100% { fill-opacity: 0; } }
 ```
 
-Les trois points sont **sur des intersections de la grille** : (40, 160), (120, 120), (200, 80). Ce sont
-de vraies coordonnées de la viewBox, celles que le dessin 03 utilisera. Le décalage `dx/dy` de chaque
-étiquette est choisi à la main pour qu'elle ne touche ni la courbe ni le bord (le dernier point
-part vers la gauche : `dx: -44`).
+Les trois points sont **sur des intersections de la grille** : (40, 160), (120, 120), (200, 80). Ce
+sont de vraies coordonnées de la viewBox, celles que le dessin 03 utilisera. J'ai choisi à la main
+le décalage `dx/dy` de chaque étiquette, pour qu'elle ne touche ni la courbe ni le bord (celle du
+dernier point part vers la gauche : `dx: -44`).
 
-`cubic-bezier(0.34, 1.5, 0.64, 1)` a un point de contrôle **au-dessus de 1** : l'anneau grossit un peu
-trop, puis revient à sa taille. C'est le petit rebond qui fait « posé ». Le texte s'efface par
-`fill-opacity` et non par `opacity` : animer l'opacité d'un `<text>` ou d'un `<g>` parent s'est révélé
-peu fiable selon les navigateurs, alors chaque pièce gère son propre fondu.
+`cubic-bezier(0.34, 1.5, 0.64, 1)` a un point de contrôle **au-dessus de 1** : l'anneau grossit un
+peu trop, puis revient à sa taille. C'est ce petit rebond qui te donne l'impression qu'il se pose.
+J'efface le texte avec `fill-opacity` et pas avec `opacity` : animer l'opacité d'un `<text>` ou d'un
+`<g>` parent s'est révélé peu fiable selon les navigateurs, alors chaque pièce gère son propre
+fondu.
 
-Une règle de ce dessin : **chaque pièce commence et finit son cycle invisible.** Avec des délais
-décalés, chaque pièce recommence à un moment différent. Si l'une d'elles était visible au moment de
-recommencer, on la verrait sauter.
+Dans ce dessin, je tiens une règle : **chaque pièce commence et finit son cycle invisible.** Avec
+des délais décalés, chacune recommence à un moment différent. Si l'une d'elles était visible à ce
+moment-là, tu la verrais sauter.
 
 <LandingFigure name="structure" at={3.4} />
 
@@ -336,11 +343,11 @@ const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
 const reveal = `structure-reveal-${uid}`;
 ```
 
-Sur le landing page, ce dessin n'apparaît qu'une fois. Sur cette page, il apparaît plusieurs fois. Un
-`url(#id)` vise **le premier élément du document** qui porte cet id : la deuxième copie serait révélée
-par le masque de la première, donc à un autre moment de l'animation. `useId()` de React donne un id
-unique et stable entre serveur et client. On en retire les caractères qui gêneraient dans `url(#…)`
-(la même précaution qu'à la leçon 18).
+Sur la page d'accueil, ce dessin n'apparaît qu'une fois. Ici, il apparaît plusieurs fois. Or un
+`url(#id)` vise **le premier élément du document** qui porte cet id : la deuxième copie serait
+révélée par le masque de la première, donc à un autre moment de l'animation. Le `useId()` de React
+me donne un id unique, le même sur le serveur et dans ton navigateur. J'en retire les caractères qui
+gêneraient dans `url(#…)` (la même précaution qu'à la leçon 18).
 
 ## Hero 03 · Le vecteur
 
@@ -359,10 +366,10 @@ const outEnd = ([dx, dy]: Pt): Pt => [P[0] + dx, P[1] + dy];
 const curve  = (v: Pt) => `M${pt(A)}C${pt(A_OUT)} ${pt(inEnd(v))} ${pt(P)}C${pt(outEnd(v))} ${pt(Z_IN)} ${pt(Z)}`;
 ```
 
-La courbe a deux segments cubiques : A → P, puis P → Z. En P, la poignée est **un seul vecteur `v`** :
-le bout « entrant » est `P − v`, le bout « sortant » est `P + v`. Les deux bouts sont symétriques par
-rapport à P, donc alignés avec lui. C'est la condition pour qu'une courbe soit **lisse** en un point (pas
-d'angle). En décrivant la poignée par `v` plutôt que par deux points, il devient impossible de
+La courbe a deux segments cubiques : A → P, puis P → Z. En P, je décris la poignée par **un seul
+vecteur `v`** : le bout « entrant » est `P − v`, le bout « sortant » est `P + v`. Les deux bouts
+sont symétriques par rapport à P, donc alignés avec lui. C'est la condition pour qu'une courbe soit **lisse**
+en un point (pas d'angle). J'aurais pu écrire deux points. Avec un seul vecteur, je ne peux pas
 casser cette symétrie par erreur.
 
 Au repos, `v = (32, 20)`, et la courbe vaut :
@@ -372,7 +379,7 @@ M40 160 C52 112 88 100 120 120 C152 140 182 110 200 80
 ```
 
 `f = (n) => +n.toFixed(2)` arrondit chaque nombre à deux décimales : le balisage reste court, et le
-rendu serveur produit exactement la même chaîne que le client.
+rendu serveur produit exactement la même chaîne que ton navigateur.
 
 ### Étape 2 : la notation de l'outil plume
 
@@ -382,22 +389,22 @@ rendu serveur produit exactement la même chaîne que le client.
 <circle className={s.knob} cx={to[0]} cy={to[1]} r="2.6" />                            {/* bout de poignée : rond plein */}
 ```
 
-Un carré de 6 centré sur le point (`x - 3`, `y - 3`), rempli avec le fond pour masquer la courbe qui
-passe dessous. La poignée est à 55 % d'encre, son bouton est plein. On voit tout de suite ce qui fait
-partie du dessin et ce qui sert à le manipuler.
+Un carré de 6 centré sur le point (`x - 3`, `y - 3`), que je remplis avec le fond pour masquer la
+courbe qui passe dessous. La poignée est à 55 % d'encre, son bouton est plein. Tu vois tout de suite
+ce qui fait partie du dessin, et ce qui sert à le manipuler.
 
 ### Étape 3 : l'ordre de construction
 
-Les ancres apparaissent à 0,3 s, la courbe se trace de 0,8 à 2 s, les poignées sortent à 1,5 s. C'est
-l'ordre d'un dessinateur avec la plume : on pose les points, la courbe passe par eux, puis on tire les
-poignées.
+Les ancres apparaissent à 0,3 s, la courbe se trace de 0,8 à 2 s, les poignées sortent à 1,5 s.
+C'est l'ordre du travail à la plume : tu poses les points, la courbe passe par eux, puis tu tires
+les poignées.
 
 <LandingFigure name="vector" at={1.6} />
 
 ### Étape 4 : la poignée bouge, la courbe suit
 
-C'est le moment fort du dessin. Pendant que le dessin tient, la poignée du milieu **bouge toute seule** :
-elle penche d'un côté, de l'autre, s'allonge, revient. Et la courbe se déforme avec elle, à chaque image.
+Voici le moment fort. Pendant que le dessin tient, la poignée du milieu **bouge toute seule** : elle
+penche d'un côté, de l'autre, s'allonge, revient. Et la courbe se déforme avec elle, à chaque image.
 
 ```tsx
 const POSES: Pt[] = [
@@ -411,9 +418,10 @@ const POSES: Pt[] = [
 ];
 ```
 
-Les poses sont des **rotations et un étirement du vecteur de repos**, calculés une fois :
+Mes poses sont des **rotations et un étirement du vecteur de repos**, calculés une fois :
 
-- tourner (32, 20) de +25° : `x' = 32·cos 25° − 20·sin 25° = 20,55` et `y' = 32·sin 25° + 20·cos 25° = 31,65` ;
+- tourner (32, 20) de +25° : `x' = 32·cos 25° − 20·sin 25° = 20,55` et
+  `y' = 32·sin 25° + 20·cos 25° = 31,65` ;
 - étirer de 1,6 : `(32 × 1,6, 20 × 1,6) = (51,2, 32)`.
 
 ### Étape 5 : SMIL, une seule ligne de temps
@@ -434,27 +442,27 @@ const values = (fn: (v: Pt) => string) => POSES.map(fn).join(";");
 </path>
 ```
 
-**Pourquoi SMIL et pas CSS ?** Il faut animer la *forme* d'un chemin (son attribut `d`). La propriété CSS
-`d` n'est pas reconnue partout, alors que `<animate attributeName="d">` l'est. Pour qu'un navigateur
-puisse interpoler deux `d`, ils doivent avoir **les mêmes commandes dans le même ordre**. C'est garanti
-ici, car toutes les valeurs sortent de la même fonction `curve(v)`.
+**Pourquoi SMIL et pas CSS ?** J'ai besoin d'animer la *forme* d'un chemin (son attribut `d`). La
+propriété CSS `d` n'est pas reconnue partout, alors que `<animate attributeName="d">` l'est. Pour
+qu'un navigateur puisse interpoler deux `d`, ils doivent avoir **les mêmes commandes dans le même
+ordre**. Ici c'est garanti, parce que toutes mes valeurs sortent de la même fonction `curve(v)`.
 
-**Une seule ligne de temps.** La courbe, la poignée et les deux boutons (`cx` et `cy`) reçoivent le même
-objet `timeline`. Ils ne peuvent pas se désynchroniser : les bouts de la poignée *sont* les points de
-contrôle de la courbe, à chaque image.
+**Une seule ligne de temps.** Je donne le même objet `timeline` à la courbe, à la poignée et aux
+deux boutons (`cx` et `cy`). Ils ne peuvent pas se désynchroniser : les bouts de la poignée *sont*
+les points de contrôle de la courbe, à chaque image.
 
-**Les nombres :** il y a 7 poses, donc 7 `keyTimes` et 6 intervalles, donc 6 `keySplines`. Les
-`keyTimes` sont des fractions du cycle : `0.2167 = 2,6 / 12`, le moment où la poignée commence à bouger ;
-`0.7667 = 9,2 / 12`, le moment où elle s'arrête. Les intervalles immobiles sont linéaires (`0 0 1 1`),
-ceux qui bougent sont adoucis aux deux bouts (`0.45 0 0.55 1`).
+**Les nombres :** j'ai 7 poses, donc 7 `keyTimes` et 6 intervalles, donc 6 `keySplines`. Les
+`keyTimes` sont des fractions du cycle : `0.2167 = 2,6 / 12`, le moment où la poignée commence à
+bouger ; `0.7667 = 9,2 / 12`, le moment où elle s'arrête. Les intervalles immobiles sont linéaires
+(`0 0 1 1`), ceux qui bougent sont adoucis aux deux bouts (`0.45 0 0.55 1`).
 
 <LandingFigure name="vector" scrub />
 
 ### Étape 6 : SMIL ignore le mouvement réduit
 
-`prefers-reduced-motion` est une requête média CSS. SMIL ne la lit pas, et les `<animate>` tourneraient
-quand même. Le dessin est donc fait en deux exemplaires : `.live` (animé) et `.still` (immobile, au repos).
-La feuille de style choisit lequel afficher :
+`prefers-reduced-motion` est une requête média CSS. SMIL ne la lit pas, et mes `<animate>`
+tourneraient quand même. Alors j'ai fait le dessin en deux exemplaires : `.live` (animé) et `.still`
+(immobile, au repos). La feuille de style choisit lequel te montrer :
 
 ```css
 .still { display: none; }
@@ -466,8 +474,8 @@ La feuille de style choisit lequel afficher :
 
 ## Hero 04 · Le mouvement
 
-**Ce qu'il raconte :** le vecteur prend vie. Les échafaudages ont disparu ; il reste la courbe finie et un
-point qui la parcourt, puis fête son arrivée. Fichier : `MotionPath.tsx`.
+**Ce qu'il raconte :** le vecteur prend vie. J'ai retiré les échafaudages ; il reste la courbe finie
+et un point qui la parcourt, puis fête son arrivée. Fichier : `MotionPath.tsx`.
 
 ### Étape 1 : la même courbe, au repos
 
@@ -496,9 +504,9 @@ const travel = {
 </circle>
 ```
 
-`<animateMotion path>` déplace l'élément le long d'un chemin. Le cercle est donc placé en (0, 0), et c'est
-l'animation qui le pose sur la courbe. `keyPoints` dit **où** il se trouve sur le chemin (0 = A, 1 = Z) à
-chaque `keyTimes` :
+`<animateMotion path>` déplace l'élément le long d'un chemin. Je place donc le cercle en (0, 0), et
+c'est l'animation qui le pose sur la courbe. `keyPoints` dit **où** il se trouve sur le chemin (0 =
+A, 1 = Z) à chaque `keyTimes` :
 
 | keyTimes | 0 | 0,2 | 0,3667 | 0,4083 | 0,575 | 0,6167 | 0,7833 | 1 |
 |---|---|---|---|---|---|---|---|---|
@@ -506,8 +514,8 @@ chaque `keyTimes` :
 | position | A | A | Z | Z | A | A | Z | Z |
 
 Il attend en A, va à Z, s'arrête, revient, s'arrête, repart. Les paires de valeurs égales (`0;0`,
-`1;1`) sont les **pauses**. Chaque trajet est adouci, chaque pause est linéaire (de toute façon, rien
-ne bouge).
+`1;1`) sont les **pauses**. Chaque trajet est adouci, chaque pause est linéaire (de toute façon,
+rien ne bouge).
 
 ### Étape 3 : une traîne qui reste derrière
 
@@ -524,19 +532,20 @@ const ECHOES = [
 ))}
 ```
 
-Trois copies du point, plus petites et plus pâles, qui font **le même mouvement quelques centièmes de
-seconde plus tard**. Comme elles suivent le même chemin en retard, elles sont toujours derrière le
-point, à l'aller comme au retour, et elles le rejoignent quand il s'arrête. Une traîne dessinée
-« derrière » à la main devrait changer de côté à chaque demi-tour ; celle-ci n'a besoin d'aucun calcul.
+Trois copies du point, plus petites et plus pâles, qui font **le même mouvement quelques centièmes
+de seconde plus tard**. Comme elles suivent le même chemin en retard, elles sont toujours derrière
+le point, à l'aller comme au retour, et elles le rejoignent quand il s'arrête. Une traîne dessinée «
+derrière » à la main devrait changer de côté à chaque demi-tour. Celle-ci ne me demande aucun
+calcul.
 
 <LandingFigure name="motion" at={3.2} />
 
 ### Étape 4 : le relais
 
-À la dernière arrivée (9,4 s), le point doit **grossir avec un rebond**. Mais sa position est déjà gérée
-par SMIL, sous forme d'une transformation. Ajouter un `transform: scale()` en CSS sur le même élément
-entrerait en conflit avec elle. On fait donc un relais : à `78.33 %` (= 9,4 / 12), le point mobile
-disparaît (`mover`) et un point identique, **fixé en Z**, apparaît (`popDot`) au même instant :
+À la dernière arrivée (9,4 s), le point doit **grossir avec un rebond**. Mais c'est SMIL qui le
+déplace, et je préfère ne pas lui superposer une animation CSS : chacun son rôle. Alors je fais un
+relais : à `78.33 %` (= 9,4 / 12), le point mobile disparaît (`mover`) et un point identique, **fixé
+en Z**, apparaît (`popDot`) au même instant :
 
 ```css
 @keyframes mover   { 0%, 17.5% { opacity: 0; } 19.17%, 78.33% { opacity: 1; } 78.34%, 100% { opacity: 0; } }
@@ -564,20 +573,22 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
 ```
 
 - **Huit étincelles** autour de Z, qui commencent à 8 unités du centre pour ne pas toucher le point.
-  Elles sont alternativement longues et courtes, sinon l'éclat paraît mécanique. Chacune se trace
+  J'alterne les longues et les courtes, sinon l'éclat paraît mécanique. Chacune se trace
   (`dashoffset 1 → 0`) puis se retire **vers l'extérieur** (`0 → −1`) : elles jaillissent.
 - **Une onde** : un anneau qui grandit jusqu'à `scale(3.6)` en s'effaçant.
 - **Quatre confettis** placés entre les étincelles (22,5°, 112,5°…). Chacun reçoit sa direction en
-  variables CSS (`--dx`, `--dy`), et une seule animation `translate(var(--dx), var(--dy))` sert aux quatre.
+  variables CSS (`--dx`, `--dy`), et une seule animation `translate(var(--dx), var(--dy))` sert aux
+  quatre.
 
 <LandingFigure name="motion" scrub />
 
 ## Étape 1 du landing · Le réveil
 
-**Ce qu'il raconte :** le texte dit « voyez comment c'est fait, pas seulement à quoi ça ressemble ». On
-construit donc un objet du quotidien devant le lecteur, **dans l'ordre exact du texte** : la grille,
-les guides, les formes, le mouvement. Une fois le réveil entier, la grille et les guides se retirent, et
-il ne reste que l'objet. Fichiers : `AlarmClock.tsx`, `clock.module.css`. Cycle : **14 s** (`1 % = 0,14 s`).
+**Ce qu'il raconte :** le titre dit « Voir comment c'est fait, pas seulement à quoi ça ressemble ».
+Alors je construis un objet du quotidien devant toi, **dans l'ordre exact du texte** : la grille,
+les guides, les formes, le mouvement. Une fois le réveil entier, la grille et les guides se
+retirent, et il ne reste que l'objet. Fichiers : `AlarmClock.tsx`, `clock.module.css`. Cycle : **14
+s** (`1 % = 0,14 s`).
 
 ### Étape 1 : un canevas 4:3
 
@@ -585,9 +596,9 @@ il ne reste que l'objet. Fichiers : `AlarmClock.tsx`, `clock.module.css`. Cycle 
 <svg className={s.drawing} viewBox="0 0 440 330" preserveAspectRatio="xMidYMid meet">
 ```
 
-Les cadres des trois explications sont en `aspect-ratio: 4 / 3` (leçon 20). `440 / 330 = 4 / 3`, donc
-la viewBox remplit le cadre exactement. `xMidYMid meet` garde le dessin centré et entier si le cadre
-change un jour de proportions.
+Les cadres des trois explications sont en `aspect-ratio: 4 / 3` (leçon 20). `440 / 330 = 4 / 3`,
+donc la viewBox remplit le cadre exactement. `xMidYMid meet` garde le dessin centré et entier, si un
+jour je change les proportions du cadre.
 
 ### Étape 2 : placer des choses sur un cadran
 
@@ -600,10 +611,10 @@ const at = (deg: number, r: number) => {
 };
 ```
 
-Sur une horloge, les angles partent de **midi** et tournent **dans le sens des aiguilles**. En maths, ils
-partent de 3 h et tournent dans l'autre sens. `at()` fait la conversion : `sin` donne le x, `−cos` donne
-le y (le y du SVG descend). Ainsi `at(0, r)` est en haut, `at(90, r)` à droite : on écrit les angles
-comme on lit une horloge.
+Sur une horloge, les angles partent de **midi** et tournent **dans le sens des aiguilles**. En
+maths, ils partent de 3 h et tournent dans l'autre sens. `at()` fait la conversion : `sin` donne le
+x, `−cos` donne le y (le y du SVG descend). Ainsi `at(0, r)` est en haut, `at(90, r)` à droite :
+j'écris les angles comme tu lis une horloge.
 
 ```tsx
 const TICKS = Array.from({ length: 12 }, (_, k) => {
@@ -613,8 +624,8 @@ const TICKS = Array.from({ length: 12 }, (_, k) => {
 }).join("");
 ```
 
-Douze graduations dans **un seul chemin**. Un seul `pathLength={1}` suffit, et les douze se tracent
-d'un même geste.
+Douze graduations dans **un seul chemin**. Un seul `pathLength={1}` me suffit, et les douze se
+tracent d'un même geste.
 
 ### Étape 3 : la grille, puis les guides
 
@@ -630,13 +641,13 @@ for (let y = 5;  y < 330; y += 20) grid.push(`M0 ${y}H440`);
 </g>
 ```
 
-Le papier quadrillé n'est qu'**un fond** : à 0,35 d'épaisseur, il s'accentue un instant (opacité 0,14 →
-0,3) pendant qu'il est le sujet. Les guides, eux, **préparent les formes** : ±40° est l'angle où se
-poseront les cloches, ±145° celui des pieds. C'est la vraie méthode du dessin technique : on décide
-des emplacements avant de dessiner les pièces.
+Le papier quadrillé n'est qu'**un fond** : à 0,35 d'épaisseur, il s'accentue un instant (opacité
+0,14 → 0,3) pendant qu'il est le sujet. Les guides, eux, **préparent les formes** : ±40°, c'est
+l'angle où je poserai les cloches, et ±145°, celui des pieds. C'est la vraie méthode du dessin
+technique : je décide des emplacements avant de dessiner les pièces.
 
-`pathLength={1}` fonctionne aussi sur `<circle>`. Un cercle « se dessine » depuis 3 h, dans le sens des
-aiguilles.
+`pathLength={1}` fonctionne aussi sur `<circle>`. Un cercle « se dessine » depuis 3 h, dans le sens
+des aiguilles.
 
 ### Étape 4 : ordonner les traits avec une variable
 
@@ -649,9 +660,9 @@ const o = (n: number) => ({ "--o": n }) as CSSProperties;
 .ink, .thin, .pin { animation-name: clock-draw; animation-delay: calc(var(--o) * 0.25s); }
 ```
 
-Chaque trait reçoit son **rang** dans son étape (`--o: 0, 1, 2…`), et le CSS le convertit en délai de
-0,25 s par rang. L'ordre se lit dans le JSX (`style={o(3)}`), le rythme se règle à un seul endroit
-dans le CSS. Pour accélérer tout le dessin, on change `0.25s`.
+Je donne à chaque trait son **rang** dans son étape (`--o: 0, 1, 2…`), et le CSS le convertit en
+délai de 0,25 s par rang. L'ordre se lit dans le JSX (`style={o(3)}`), le rythme se règle à un seul
+endroit dans le CSS. Pour accélérer tout le dessin, je change `0.25s`.
 
 <LandingFigure name="clock" at={2.4} />
 
@@ -667,12 +678,13 @@ dans le CSS. Pour accélérer tout le dessin, on change `0.25s`.
 ))}
 ```
 
-Une cloche est un demi-disque posé sur une tige. On la dessine **une seule fois, à midi**, là où tout est
-droit (pas de trigonométrie), puis on la fait tourner autour du centre du cadran :
-`rotate(−40 220 158)`. La deuxième cloche est la même à +40°. Les pieds utilisent le même procédé à ±145°.
+Une cloche, c'est un demi-disque posé sur une tige. Je la dessine **une seule fois, à midi**, là où
+tout est droit (pas de trigonométrie), puis je la fais tourner autour du centre du cadran :
+`rotate(−40 220 158)`. La deuxième cloche est la même à +40°. Les pieds utilisent le même procédé à
+±145°.
 
-L'arc `A24 24 0 0 1 x y` : rayons 24 et 24 (un cercle), pas de rotation, `0` = le petit arc, `1` = dans
-le sens des aiguilles. Le `Z` ferme le demi-disque par sa base.
+L'arc `A24 24 0 0 1 x y` : rayons 24 et 24 (un cercle), pas de rotation, `0` = le petit arc, `1` =
+dans le sens des aiguilles. Le `Z` ferme le demi-disque par sa base.
 
 ### Étape 6 : dix heures dix
 
@@ -684,13 +696,13 @@ le sens des aiguilles. Le `Z` ferme le demi-disque par sa base.
 .minute { transform: rotate(60deg); }    /* sur 2 */
 ```
 
-Les aiguilles sont dessinées verticales (vers midi) et tournées en CSS. Ici, `transform-box: view-box`
-(et non `fill-box`) : l'origine s'écrit **en coordonnées de la viewBox**, et le centre du cadran
-(220, 158) est le même pour toutes les pièces qui tournent. Le marteau tourne autour du haut du boîtier :
-`158 − 74 = 84`.
+Je dessine les aiguilles verticales (vers midi), et je les tourne en CSS. Ici, c'est
+`transform-box: view-box` (et non `fill-box`) : l'origine s'écrit **en coordonnées de la viewBox**,
+et le centre du cadran (220, 158) est le même pour toutes les pièces qui tournent. Le marteau tourne
+autour du haut du boîtier : `158 − 74 = 84`.
 
-10 h 10 est la pose des montres dans les publicités : symétrique, les aiguilles ouvertes en V, rien ne
-cache le cadran.
+Pourquoi 10 h 10 ? C'est la pose des montres dans les publicités : symétrique, les aiguilles
+ouvertes en V, rien ne cache le cadran.
 
 <LandingFigure name="clock" at={5.4} />
 
@@ -702,8 +714,8 @@ cache le cadran.
 ```
 
 Entre 42 % et 83 %, la grande aiguille fait `780 − 60 = 720°`, soit **deux tours**, et la petite
-`60°`, soit **deux heures**. Les deux sont cohérentes : deux tours de la grande aiguille font avancer la
-petite de deux heures. Un lecteur attentif le remarquerait si ce n'était pas le cas. Le mouvement est
+`60°`, soit **deux heures**. Les deux sont cohérentes : quand la grande fait deux tours, la petite
+avance de deux heures. Si ce n'était pas le cas, tu finirais par le remarquer. Le mouvement est
 linéaire (`animation-timing-function: linear`), comme un vrai mécanisme.
 
 ```css
@@ -719,9 +731,9 @@ linéaire (`animation-timing-function: linear`), comme un vrai mécanisme.
 }
 ```
 
-À 60 % (8,4 s), le réveil sonne. Les cloches tremblent de ±2,5° (un aller-retour par 1 % = 0,14 s) et le
-marteau bat de ±22° **deux fois plus vite** (tous les 0,5 %), d'une cloche à l'autre. Les cloches et le
-marteau sont dans le groupe `.ring` : tout ce qui sonne tremble ensemble.
+À 60 % (8,4 s), le réveil sonne. Les cloches tremblent de ±2,5° (elles changent de côté tous les 1
+%, soit 0,14 s) et le marteau bat de ±22° **deux fois plus vite** (tous les 0,5 %), d'une cloche à
+l'autre. Les cloches et le marteau sont dans le groupe `.ring` : tout ce qui sonne tremble ensemble.
 
 ### Étape 8 : la chorégraphie du cycle
 
@@ -740,24 +752,24 @@ marteau sont dans le groupe `.ring` : tout ce qui sonne tremble ensemble.
 }
 ```
 
-Lisez les deux à la suite : la grille s'efface à 44 % au moment où le réveil est fini, et revient à
+Lis les deux à la suite : la grille s'efface à 44 %, au moment où le réveil est fini, et revient à
 90 % pour l'accueillir à nouveau. Les formes se **défont** de 83 à 89 % : l'offset repasse de 0 à 1,
-et le réveil se démonte dans le sens où il s'est construit. Le saut de `19.9%` à `20%` sert à cacher
-le trait tant qu'il attend son tour.
+et le réveil se démonte dans l'ordre où il s'est construit. Le saut de `19.9%` à `20%` cache le
+trait tant qu'il attend son tour.
 
-**Le repos.** Hors animation, les styles de base sont `stroke-opacity: 0` pour la grille et `opacity: 0`
-pour les guides, et aucun tiret n'est appliqué. Le réveil fini est donc seul sur la page. Toutes les
-animations sont dans `@media (prefers-reduced-motion: no-preference)`, et le mouvement réduit montre
-directement ce repos.
+**Le repos.** Hors animation, mes styles de base sont `stroke-opacity: 0` pour la grille et
+`opacity: 0` pour les guides, et les formes n'ont aucun tiret. Le réveil fini est donc seul sur la
+page. Toutes les animations sont dans `@media (prefers-reduced-motion: no-preference)`, et le
+mouvement réduit te montre directement ce repos.
 
 <LandingFigure name="clock" scrub />
 
 ## Étape 2 du landing · La figure éclatée
 
-**Ce qu'il raconte :** « les meilleures explications cachent leur processus ». Une figure finie, vue en
-perspective, **s'ouvre en couches** comme une vue éclatée de dessin technique : la grille, les guides,
-les ancres et les poignées, la courbe. Puis elle se referme. Fichiers : `ExplodedLayers.tsx`,
-`layers.module.css`. Cycle : 10 s.
+**Ce qu'il raconte :** « Les meilleures explications cachent leur méthode ». Alors je montre la
+mienne. Une figure finie, vue en perspective, **s'ouvre en couches** comme une vue éclatée de dessin
+technique : la grille, les guides, les ancres et les poignées, la courbe. Puis elle se referme.
+Fichiers : `ExplodedLayers.tsx`, `layers.module.css`. Cycle : 10 s.
 
 ### Étape 1 : la matrice isométrique
 
@@ -769,12 +781,13 @@ les ancres et les poignées, la courbe. Puis elle se referme. Fichiers : `Explod
 
 `matrix(a b c d e f)` envoie le point (x, y) en `(a·x + c·y + e, b·x + d·y + f)`. Ici :
 
-- l'axe x de la feuille part vers `(0,866 ; 0,5)`, en bas à droite, à 30° (cos 30° ≈ 0,866, sin 30° = 0,5) ;
+- l'axe x de la feuille part vers `(0,866 ; 0,5)`, en bas à droite, à 30° (cos 30° ≈ 0,866, sin 30° =
+  0,5) ;
 - l'axe y part vers `(−0,866 ; 0,5)`, en bas à gauche, à 30°.
 
 Un carré dessiné à plat devient un losange couché : la face supérieure d'un cube en perspective
-isométrique. On peut donc **dessiner chaque feuille à plat**, dans des coordonnées simples (0…120), et la
-matrice la couche. Les coins à l'écran se calculent avec la même formule :
+isométrique. Je peux donc **dessiner chaque feuille à plat**, dans des coordonnées simples (0…120),
+et la matrice la couche. Les coins à l'écran se calculent avec la même formule :
 
 ```tsx
 const CORNERS = [[0, 0], [SIZE * 0.866, SIZE / 2], [0, SIZE], [-SIZE * 0.866, SIZE / 2]];   // (0,0) (103.9,60) (0,120) (−103.9,60)
@@ -786,13 +799,14 @@ const CORNERS = [[0, 0], [SIZE * 0.866, SIZE / 2], [0, SIZE], [-SIZE * 0.866, SI
 const CURVE = "M20 70C26 46 44 40 60 50C76 60 91 45 100 30";
 ```
 
-C'est **la courbe du hero à demi-échelle, remontée de 10** : (40, 160) → (20, 80) → (20, 70) ;
-(120, 120) → (60, 50) ; (200, 80) → (100, 30). D'une section à l'autre, le lecteur retrouve la même courbe.
+C'est **la courbe du hero à demi-échelle, remontée de 10** : (40, 160) → (20, 80) → (20, 70) ; (120,
+120) → (60, 50) ; (200, 80) → (100, 30). D'une section à l'autre, tu retrouves la même courbe. Voici
+mes quatre feuilles, du bas vers le haut :
 
 1. la grille (tous les 15) ;
 2. les guides (une diagonale, les verticales de A et Z, les horizontales, un cercle autour de P) ;
 3. les ancres et les poignées, avec la courbe en fantôme à 30 % ;
-4. la courbe finale, la seule chose que le lecteur voit d'habitude.
+4. la courbe finale, la seule chose que tu vois d'habitude.
 
 ### Étape 3 : trois transformations imbriquées, dans cet ordre
 
@@ -802,10 +816,10 @@ C'est **la courbe du hero à demi-échelle, remontée de 10** : (40, 160) → (2
     <g transform="matrix(.866 .5 -.866 .5 0 0)">                          {/* 3. coucher la feuille */}
 ```
 
-L'ordre compte. La matrice (3) est **à l'intérieur** : elle ne touche que le dessin de la feuille. Le
-déplacement animé (2) est à l'extérieur, donc **dans l'espace de l'écran** : `translateY` fait monter la
-feuille tout droit, comme dans une vue éclatée. Si on l'avait mis à l'intérieur de la matrice, les feuilles
-glisseraient en biais, dans leur propre plan.
+L'ordre compte. La matrice (3) est **à l'intérieur** : elle ne touche que le dessin de la feuille.
+Le déplacement animé (2) est à l'extérieur, donc **dans l'espace de l'écran** : `translateY` fait
+monter la feuille tout droit, comme dans une vue éclatée. Si je l'avais mis à l'intérieur de la
+matrice, les feuilles glisseraient en biais, dans leur propre plan.
 
 ### Étape 4 : écarter les feuilles symétriquement
 
@@ -823,12 +837,13 @@ const dy = (i: number) => (1.5 - i) * GAP;   // i = 0 grille … 3 courbe  →  
 }
 ```
 
-`1.5 − i` centre les quatre feuilles sur la position du milieu : la pile s'ouvre **autour de son centre**
-et reste dans le cadre. Fermée, les quatre feuilles sont superposées. Le délai `(3 − i) × 0,12 s` fait
-partir la feuille du dessus en premier : la figure s'ouvre en se décollant de la surface vers le fond.
+`1.5 − i` centre les quatre feuilles sur la position du milieu : la pile s'ouvre **autour de son
+centre** et reste dans le cadre. Fermée, les quatre feuilles sont superposées. Avec le délai
+`(3 − i) × 0,12 s`, la feuille du dessus part en premier : la figure s'ouvre en se décollant de la
+surface vers le fond.
 
-**Le repos est l'état ouvert.** Le style de base est `translateY(var(--dy))`. Sans animation, on voit
-les couches écartées, c'est-à-dire l'explication elle-même.
+**Le repos, c'est l'état ouvert.** Le style de base est `translateY(var(--dy))`. Sans animation, tu
+vois les couches écartées, c'est-à-dire l'explication elle-même.
 
 <LandingFigure name="layers" at={0.6} />
 
@@ -840,8 +855,8 @@ les couches écartées, c'est-à-dire l'explication elle-même.
 ```
 
 Chaque feuille laisse passer 12 % de ce qu'elle couvre : les couches du dessous restent visibles en
-fantômes, et on sent l'épaisseur de la pile. La feuille du dessus est **opaque** : fermée, la figure
-cache tout son processus. C'est exactement ce que dit le texte de l'étape.
+fantômes, et tu sens l'épaisseur de la pile. La feuille du dessus est **opaque** : fermée, la figure
+cache toute sa méthode. C'est exactement ce que dit le titre à côté.
 
 ### Étape 6 : les guides de la vue éclatée
 
@@ -849,18 +864,18 @@ cache tout son processus. C'est exactement ce que dit le texte de l'étape.
 {CORNERS.map(([x, y]) => <path key={`${x} ${y}`} d={`M${x} ${y + dy(3)}V${y + dy(0)}`} />)}
 ```
 
-Quatre verticales pointillées relient chaque coin de la feuille du haut au même coin de celle du bas.
-C'est la convention des vues éclatées : on voit d'où vient chaque pièce. Elles n'apparaissent qu'une fois
-la figure ouverte (`opacity` de 0 à 1 entre 18 % et 30 %).
+Quatre verticales pointillées relient chaque coin de la feuille du haut au même coin de celle du
+bas. C'est la convention des vues éclatées : tu vois d'où vient chaque pièce. Elles n'apparaissent
+qu'une fois la figure ouverte (`opacity` de 0 à 1 entre 18 % et 30 %).
 
 <LandingFigure name="layers" scrub />
 
 ## Étape 3 du landing · La combinaison
 
-**Ce qu'il raconte :** « une poignée de techniques se cache derrière presque toutes les illustrations ».
-Quatre petites feuilles, une technique chacune (un chemin, des tirets, un masque, un mouvement),
-glissent ensemble et deviennent une seule figure faite des quatre. Fichiers : `Combination.tsx`,
-`combination.module.css`. Cycle : 10 s.
+**Ce qu'il raconte :** une poignée de techniques se cachent derrière presque toutes les
+illustrations. J'en ai pris quatre (un chemin, des tirets, un masque, un mouvement), une par petite
+feuille. Elles glissent ensemble et deviennent une seule figure faite des quatre. Fichiers :
+`Combination.tsx`, `combination.module.css`. Cycle : 10 s.
 
 ### Étape 1 : centrer une feuille isométrique
 
@@ -874,9 +889,9 @@ function Sheet({ size, top, children }) {
 ```
 
 Le centre d'une feuille à plat est `(size/2, size/2)`. La matrice l'envoie en
-`(0,866·s/2 − 0,866·s/2 ; 0,5·s/2 + 0,5·s/2) = (0, s/2)`. Remonter la feuille de `size/2` place donc
-son centre **exactement à l'origine**. Ainsi, la grande feuille (150) et les petites (64) se
-positionnent toutes par leur centre, quelle que soit leur taille.
+`(0,866·s/2 − 0,866·s/2 ; 0,5·s/2 + 0,5·s/2) = (0, s/2)`. Je remonte donc la feuille de `size/2`, et
+son centre tombe **exactement à l'origine**. Comme ça, je place la grande feuille (150) et les
+petites (64) par leur centre, quelle que soit leur taille.
 
 ### Étape 2 : une technique par feuille
 
@@ -906,10 +921,10 @@ isométrique.
 }
 ```
 
-Une seule animation pour les quatre feuilles : chacune apporte sa position dans des variables CSS. Elles
-partent de leur place, se rejoignent au centre en s'effaçant pendant que la grande feuille apparaît
-(`combine-result`, de 24 % à 31 %), puis reviennent **invisibles** à leur place (87 %) avant de
-réapparaître. On ne les voit jamais revenir en arrière, seulement réapparaître.
+Une seule animation pour les quatre feuilles : chacune apporte sa position dans des variables CSS.
+Elles partent de leur place, se rejoignent au centre en s'effaçant pendant que la grande feuille
+apparaît (`combine-result`, de 24 % à 31 %), puis reviennent **invisibles** à leur place (87 %)
+avant de réapparaître. Tu ne les vois jamais revenir en arrière, seulement réapparaître.
 
 <LandingFigure name="combine" at={2.2} />
 
@@ -929,11 +944,11 @@ réapparaître. On ne les voit jamais revenir en arrière, seulement réapparaî
 @keyframes combine-reveal { 0%, 30% { r: 0px; } 48%, 100% { r: 80px; } }
 ```
 
-Le rayon `r` d'un cercle est une **propriété de géométrie SVG 2** : on peut l'animer en CSS comme une
-largeur. Le cercle blanc du masque grandit de 0 à 80 depuis le centre de la feuille (75, 75), et la
-courbe apparaît dans un disque qui s'élargit. 80 est plus que la demi-diagonale utile, donc à la fin
-rien n'est rogné. Un second cercle, pointillé et découpé aux bords de la feuille (`clipPath`), dessine
-le bord du masque pendant qu'il grandit, puis s'efface : on voit la technique travailler.
+Le rayon `r` d'un cercle est une **propriété de géométrie SVG 2** : je peux l'animer en CSS comme
+une largeur. Le cercle blanc du masque grandit de 0 à 80 depuis le centre de la feuille (75, 75), et
+la courbe apparaît dans un disque qui s'élargit. Le bout de la courbe est à 73 unités du centre : à
+80, rien n'est rogné. Un second cercle, pointillé et découpé aux bords de la feuille (`clipPath`),
+dessine le bord du masque pendant qu'il grandit, puis s'efface : tu vois la technique travailler.
 
 ### Étape 5 : des tirets qui défilent sans à-coup
 
@@ -943,10 +958,10 @@ le bord du masque pendant qu'il grandit, puis s'efface : on voit la technique tr
 .march { animation: combine-march 1.2s linear infinite; }
 ```
 
-Le motif `5 3.5` se répète tous les **8,5**. Décaler de `−17`, soit **deux motifs entiers**, ramène
-exactement le même dessin : la boucle n'a pas de raccord visible. Avec un décalage qui ne serait pas un
-multiple de 8,5, les tirets sauteraient à chaque tour. Cette animation a son propre rythme (1,2 s),
-indépendant du cycle : les tirets défilent en permanence.
+Le motif `5 3.5` se répète tous les **8,5**. Si je décale de `−17`, soit **deux motifs entiers**, je
+retombe exactement sur le même dessin : la boucle n'a pas de raccord visible. Avec un décalage qui
+n'est pas un multiple de 8,5, les tirets sauteraient à chaque tour. Cette animation a son propre
+rythme (1,2 s), indépendant du cycle : les tirets défilent en permanence.
 
 ### Étape 6 : un point sur la courbe, en CSS cette fois
 
@@ -963,20 +978,21 @@ indépendant du cycle : les tirets défilent en permanence.
 }
 ```
 
-Le hero 04 utilisait `<animateMotion>` (SMIL). Ici on utilise **`offset-path`** (CSS), pour deux raisons :
-l'animation obéit à `@media (prefers-reduced-motion)` sans exemplaire de secours, et le repos
-(`offset-distance: 100%`) est un simple style. Le chemin est lu dans le repère local du cercle, qui est à
-l'intérieur de la matrice isométrique : le point suit la courbe **couchée sur la feuille**.
-`offset-rotate: 0deg` l'empêche de tourner avec la tangente (inutile pour un rond, mais explicite).
+Dans le hero 04, j'ai utilisé `<animateMotion>` (SMIL). Ici, j'ai choisi **`offset-path`** (CSS),
+pour deux raisons : l'animation obéit à `@media (prefers-reduced-motion)` sans exemplaire de
+secours, et le repos (`offset-distance: 100%`) est un simple style. Le chemin est lu dans le repère
+local du cercle, qui est à l'intérieur de la matrice isométrique : le point suit la courbe **couchée
+sur la feuille**. `offset-rotate: 0deg` l'empêche de tourner avec la tangente (inutile pour un rond,
+mais explicite).
 
-La figure finale combine bien les quatre techniques : un **chemin**, en **tirets**, révélé par un
-**masque**, parcouru par un **mouvement**.
+Vérifie avec moi. La figure finale combine bien les quatre techniques : un **chemin**, en **tirets**,
+révélé par un **masque**, parcouru par un **mouvement**.
 
 <LandingFigure name="combine" scrub />
 
 ## Le logo
 
-Le logo (en haut de chaque page) se révèle à chaque chargement, en trois temps. Fichier :
+Mon logo (en haut de chaque page) se révèle à chaque chargement, en trois temps. Fichier :
 `components/site/Logo.tsx`, styles dans `globals.css`, section « Logo ».
 
 ```css
@@ -987,30 +1003,34 @@ Le logo (en haut de chaque page) se révèle à chaque chargement, en trois temp
 .logo-word { clip-path: inset(0 100% 0 0); animation: logo-write 1.25s cubic-bezier(0.45, 0.05, 0.35, 1) 1.35s forwards; }
 ```
 
-1. **La plume se trace** (la même technique `pathLength` que partout), puis **se remplit**. Le
-   remplissage commence à 0,7 s, avant la fin du tracé à 0,9 s, pour que les deux s'enchaînent sans pause.
+1. **La plume se trace** (la même technique `pathLength` que partout), puis **se remplit**. Je lance
+   le remplissage à 0,7 s, avant la fin du tracé à 0,9 s, pour que les deux s'enchaînent sans pause.
 2. **Une goutte d'encre tombe** de la pointe, avec un léger rebond (`1.4` dans la courbe).
-3. **Le mot s'écrit** de gauche à droite : `clip-path: inset(0 100% 0 0)` cache tout depuis la droite,
-   et l'animation ramène le bord droit à 0.
+3. **Le mot s'écrit** de gauche à droite : `clip-path: inset(0 100% 0 0)` cache tout depuis la
+   droite, et l'animation ramène le bord droit à 0.
 
-Le mot manuscrit est un seul chemin de 60 Ko : l'intégrer dans le HTML de chaque page serait lourd. Il est
-donc un **masque CSS** (`mask: url(/brand/logo-word.svg)`) posé sur un bloc peint en `currentColor`. Le
-navigateur met le fichier en cache une fois, et la couleur suit le thème. Ce sont des animations
-`forwards` (une seule fois) et non `infinite` : un logo qui bouge en permanence fatiguerait.
+Le mot manuscrit est un seul chemin de 60 Ko : dans le HTML de chaque page, il serait lourd. J'en ai
+donc fait un **masque CSS** (`mask: url(/brand/logo-word.svg)`), posé sur un bloc peint en
+`currentColor`. Ton navigateur met le fichier en cache une fois, et la couleur suit le thème. Ce
+sont des animations `forwards` (une seule fois) et pas `infinite` : un logo qui bouge en permanence,
+ça fatigue.
 
 <LandingFigure name="logo" scrub />
 
-## Ce que vous avez appris
+## Ce que je retiens
 
 1. **Un langage de trait fixe** (plein = dessin, pointillé = repère, anneau = point, carré = ancre)
    rend cohérents des dessins faits séparément.
-2. **`pathLength={1}` et un tiret** tracent n'importe quel trait ; un vide plus long que le chemin
-   (`1 2`) évite le point au bout ; on efface en continuant jusqu'à `−1`.
-3. **Un cycle commun** (`--cycle`) et des pourcentages calculés (`t / durée × 100`) gardent plusieurs
-   dessins synchronisés.
-4. **Un trait pointillé se révèle par un masque** qui, lui, se trace. Les id de masque viennent de `useId`.
-5. **SMIL anime la forme d'un chemin** (`d`) et le long d'un chemin (`animateMotion`), mais ignore le
-   mouvement réduit : prévoyez une copie fixe. **CSS** (`offset-path`, `r`, variables) obéit aux requêtes média.
-6. **Dessiner à plat puis transformer** : à midi puis `rotate`, à plat puis matrice isométrique. Les
-   transformations animées vont à l'extérieur, celles de la géométrie à l'intérieur.
-7. **Décidez du repos d'abord** : c'est ce que voient les lecteurs sans animation.
+2. **`pathLength={1}` et un tiret** tracent n'importe quel trait. Un vide plus long que le chemin
+   (`1 2`) évite le point au bout, et j'efface en continuant jusqu'à `−1`.
+3. **Un cycle commun** (`--cycle`) et des pourcentages calculés (`t / durée × 100`) gardent
+   plusieurs dessins synchronisés.
+4. **Je révèle un trait pointillé par un masque** qui, lui, se trace. Les id de masque viennent de
+   `useId`.
+5. **SMIL anime la forme d'un chemin** (`d`) et le long d'un chemin (`animateMotion`), mais il
+   ignore le mouvement réduit : je prévois une copie fixe. **Le CSS** (`offset-path`, `r`,
+   variables) obéit aux requêtes média.
+6. **Je dessine à plat, puis je transforme** : à midi puis `rotate`, à plat puis matrice
+   isométrique. Les transformations animées vont à l'extérieur, celles de la géométrie à
+   l'intérieur.
+7. **Je décide du repos d'abord** : c'est ce que tu vois sans animation.
