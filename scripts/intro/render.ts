@@ -152,7 +152,7 @@ try {
       "-r", String(FPS / every), "-f", "concat", "-safe", "0", "-i", join(tmp, "takes.txt"), "-ss", String(start), "-i", sound,
       // yuv420p + bt709: what every player expects; faststart: plays before it is fully downloaded
       "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-      "-c:v", "libx264", "-preset", draft ? "veryfast" : "slow", "-crf", draft ? "24" : "17", "-tune", "animation",
+      "-c:v", "libx264", "-preset", draft ? "veryfast" : "slow", "-crf", "23", "-tune", "animation",
       "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out,
     ]);
     if (POSTER >= from && POSTER < to) encode(["-ss", String(((POSTER - from) * BEAT) / FPS), "-i", out, "-frames:v", "1", "-q:v", "3", out.replace(/\.mp4$/, ".jpg")]);
