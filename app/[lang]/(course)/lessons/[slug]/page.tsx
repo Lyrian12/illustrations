@@ -6,6 +6,7 @@ import { LESSONS } from "@/lib/lessons";
 import { LESSON_CONTENT } from "@/lib/lesson-content";
 import { isLang, localHref, type Lang } from "@/lib/i18n";
 import { figuresIn } from "@/components/figures/registry";
+import CodeBlock from "@/components/lesson/CodeBlock";
 import LessonFigure from "@/components/lesson/LessonFigure";
 import { LessonFooter } from "@/components/lesson/LessonNav";
 import { LessonFacts, LessonPlan } from "@/components/lesson/LessonPlan";
@@ -59,6 +60,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lang: s
           // props.components wins over mdx-components.tsx: figures and links that know the language…
           ...figuresIn(l.lang),
           a: linkIn(l.lang),
+          pre: CodeBlock,
           // …and the three parts of the opening the plugin leaves to the page
           LessonFacts: () => <LessonFacts {...at} />,
           LessonFigure: ({ children }: { children?: ReactNode }) => <LessonFigure {...at}>{children}</LessonFigure>,

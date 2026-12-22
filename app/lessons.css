@@ -143,10 +143,23 @@
 .course table { margin: 0 0 18px; font-size: 15px; line-height: 24px; }
 .course :is(th, td) { padding: 9px 16px 9px 0; }
 
-/* ─── Code ── */
+/* ─── Code ──
+   A line too long for its block wraps under the code it belongs to (each line brings its indent:
+   lib/mdx/rehype-lesson.mjs). Only diagrams drawn in text scroll sideways. */
 .course :not(pre) > code { font-size: 0.85em; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .course pre { margin: 0 0 18px; padding: 16px 18px; border-radius: 5px; font-size: 13px; line-height: 21px; scrollbar-width: thin; }
 .course pre code { font-size: inherit; }
+.course pre:not([data-diagram]) code { display: grid; }
+.course pre:not([data-diagram]) .line {
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  padding-left: calc((var(--indent, 0) + 2) * 1ch); text-indent: calc((var(--indent, 0) + 2) * -1ch);
+}
+.course .line:empty::before { content: "\200b"; }
+
+/* a diagram is as large as its column allows (--cols: its longest line), down to about 11px */
+.diagram { container-type: inline-size; margin: 0 0 18px; }
+.course .diagram pre { margin: 0; font-size: clamp(10.8px, (100cqi - 38px) / (var(--cols) * 0.605), 13px); }
+.course .diagram pre[data-diagram="lines"] { line-height: 1.17; } /* so that the vertical strokes meet */
 
 /* ─── Links between sections ── */
 .course .band-parts { margin: 20px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 21px; }

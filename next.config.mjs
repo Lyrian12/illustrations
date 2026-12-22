@@ -38,7 +38,8 @@ const withMDX = createMDX({
     rehypePlugins: [
       // Syntax colours, computed at build time. Both palettes are written as CSS variables
       // (--shiki-light / --shiki-dark) and globals.css picks one to follow the theme switch.
-      ["@shikijs/rehype", { themes: { light: "github-light", dark: "github-dark" }, colorReplacements, defaultColor: false }],
+      // The language class tells the next plugin code from diagrams drawn in text.
+      ["@shikijs/rehype", { themes: { light: "github-light", dark: "github-dark" }, colorReplacements, defaultColor: false, addLanguageClass: true }],
       [lesson, { fingerprint }], // group each lesson into bands: a step beside its figure
     ],
   },
