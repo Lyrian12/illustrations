@@ -3,25 +3,27 @@ export const metadata = { title: "Round Robin, step by step" };
 
 # Round Robin, step by step
 
-**The idea to show:** a load balancer hands requests to servers *in turn*: A, B, C, A, B, C.
-It's the same kind of figure as Paywall and Free: dots travelling along lanes. This time the
-lanes curve, so we can't move dots with a plain `translate()` any more.
+Round robin is dealing cards: A, B, C, and start again. **A load balancer hands requests to servers
+the same way, in turn.** That's what I want to show.
 
-**Inspired by** Sam Rose's [Load Balancing](https://samwho.dev/load-balancing/), a far richer
-interactive essay ([catalog entry](/catalog/sam-load-balancing)). This figure is our own drawing,
-made to isolate one technique: **moving things along curved paths at a constant speed.**
-Code: `components/figures/RoundRobinFigure.tsx`.
+Once more, dots travel along lanes, as in Paywall and Free. So what changes? This time the lanes
+curve, and a plain `translate()` isn't enough any more.
 
-<Note title="New tool in this lesson">
-`<animateMotion>` is SVG's built-in animation element (SMIL). It moves an element along any
-path, curves included, with no JavaScript running in the browser. We also compute a few numbers
-with JavaScript *at render time*, so the browser gets plain markup.
+I started from Sam Rose's [Load Balancing](https://samwho.dev/load-balancing/), a far richer
+interactive essay ([catalog entry](/catalog/sam-load-balancing)). I keep a single technique from it,
+with my own drawing: **moving things along curved paths at a constant speed.** The code is in
+`components/figures/RoundRobinFigure.tsx`.
+
+<Note title="A new tool">
+`<animateMotion>` is SVG's built-in animation element (SMIL). It moves an element along any path,
+curves included, with no JavaScript running in the browser. I still compute a few numbers with
+JavaScript, but *at render time*: the browser gets plain markup.
 </Note>
 
 ## Step 1: Lane, balancer, servers
 
-Same canvas habits as lesson 3: a 480-wide viewBox cropped to `0 6 480 148`, content starting
-at x = 24, positions on a grid of 4.
+I keep the habits of lesson 3: a 480-wide viewBox cropped to `0 6 480 148`, content starting at x =
+24, positions on a grid of 4.
 
 ```tsx
 const IN     = { x: 24, y: 80 };                // where requests enter
@@ -30,37 +32,37 @@ const SERVER = { x: 360, w: 96, h: 24 };        // all servers share x and size
 const SERVERS = [{ name: "server A", y: 40 }, { name: "server B", y: 80 }, { name: "server C", y: 120 }];
 ```
 
-- The **balancer** and the **middle server** sit on the same line, y = 80. The incoming lane runs
-  along it, so the eye reads left to right without a jump.
-- The servers are **40 units apart** (40, 80, 120), symmetric around 80. The figure is balanced
-  before anything moves.
-- Boxes use the `plate` style from Wallet States (a 0.75px outline, `rx={6}` corners) plus an
-  `opaque` class that fills them with the page colour. Opaque matters in step 3: anything drawn
-  *before* a box disappears behind it.
+- I put the **balancer** and the **middle server** on the same line, y = 80. The incoming lane runs
+  along it: the eye goes from left to right without a jump.
+- I space the **servers 40 units apart** (40, 80, 120), on both sides of 80. The figure is balanced
+  before anything even moves.
+- The boxes use the `plate` style from Wallet States (a 0.75px outline, `rx={6}` corners), plus an
+  `opaque` class that fills them with the page colour. You'll see why in step 3: anything I draw *before*
+  a box disappears behind it.
 
 <RoundRobinFigure step={1} />
 
 ## Step 2: Routes
 
-Each server gets a route out of the balancer's right edge (144, 80). We reuse the S-curve from
-Copies Spreading: a cubic Bézier with **both control points at the horizontal midpoint**,
-one at the start's height and one at the end's.
+Each server has its own route, starting from the balancer's right edge (144, 80). I take the S-curve
+from Copies Spreading again: a cubic Bézier with **both control points at the horizontal midpoint**,
+one at the start's height, the other at the end's.
 
 ```tsx
 const mid = (EXIT.x + SERVER.x) / 2;     // (144 + 360) / 2 = 252
 const curve = `M144 80 C${mid} 80 ${mid} ${y} 360 ${y}`;
 ```
 
-The curve leaves the balancer horizontally and arrives at the server horizontally, like a cable.
-The blue dots are the control points. Notice that the middle route is a straight line: when
-start and end share a height, both control points sit on that line.
+The curve leaves the balancer horizontally and reaches the server horizontally, like a cable. The
+blue dots are the control points. Look at the middle route: it's a straight line. Its start and its
+end are at the same height, so both control points sit on that line.
 
 <RoundRobinFigure step={2} />
 
 ## Step 3: One request
 
-`<animateMotion>` goes *inside* the element it moves. The dot is drawn at the origin (`cx` and
-`cy` default to 0), and the animation translates it onto the path:
+`<animateMotion>` goes *inside* the element it moves. I draw the dot at the origin (`cx` and `cy`
+default to 0), and the animation walks it along the path:
 
 ```tsx
 <circle className={s.dot} r={3} opacity={0}>
@@ -74,20 +76,21 @@ start and end share a height, both control points sit on that line.
 </circle>
 ```
 
-- **One path for the whole trip.** The request goes along the lane, *under* the balancer (the dot
-  is drawn before the box, so the box covers it), then along the curve. That reads as
+- **One path for the whole trip.** The request follows the lane, goes *under* the balancer (I draw
+  the dot before the box, so the box covers it), then follows the curve. You read it without a word:
   "the balancer took it and sent it on".
-- **`opacity={0}` on the circle** hides the dot at its resting place (0, 0) before the animation starts.
+- **`opacity={0}` on the circle** hides the dot at its resting place (0, 0), before the animation
+  starts.
 - **The fade** uses `<animate>` on `opacity`: `values` lists the states and `keyTimes` says when, as
-  fractions of `dur`. 0.4s of fade each way ÷ 4.264s ≈ 0.094.
+  fractions of `dur`. I want 0.4s of fade on each side, and 0.4s ÷ 4.264s ≈ 0.094.
 
 <RoundRobinFigure step={3} />
 
 ## Step 4: Same speed everywhere
 
-The rule from lesson 3 still applies: **everything that travels moves at one speed**, or the
-figure looks wrong. Routes have different lengths, so we measure them, at render time, by
-sampling each curve 64 times (`lib/geometry.ts`):
+The rule from lesson 3 still holds: **everything that travels moves at the same speed**, or the
+figure looks wrong. The issue is that the routes don't have the same length. So I measure them at
+render time, by sampling each curve 64 times (`lib/geometry.ts`):
 
 ```ts
 const { length } = measure(IN, [
@@ -103,28 +106,28 @@ const travel = length / SPEED;   // SPEED = 80 units per second
 | to B (y = 80) | 336.0 | 4.200 s |
 | to C (y = 120) | 341.2 | 4.264 s |
 
-Now make every loop the **same length, T = 6 s**, so requests can be scheduled on a shared
-clock. Each dot travels for `travel` seconds, then stays hidden for the rest of the loop:
+Then I give every loop the **same length, T = 6 s**: all the requests now follow the same clock.
+Each dot travels for `travel` seconds, then stays hidden until the end of the loop:
 
 ```tsx
 <animateMotion path={d} dur="6s" repeatCount="indefinite"
   calcMode="linear" keyPoints="0;1;1" keyTimes={`0;${travel / 6};1`} />
 ```
 
-`keyPoints` are **fractions of the path's length** and `keyTimes` are **fractions of `dur`**. So
-"0;1;1" at "0; 0.711; 1" means: go from the start to the end in the first 71.1% of the loop
-(linear, so constant speed), then stay at the end. `calcMode="linear"` is required here, because
-the default `paced` mode ignores `keyTimes`.
+`keyPoints` are **fractions of the path's length**, and `keyTimes` are **fractions of `dur`**. So
+"0;1;1" at "0; 0.711; 1" means: go from the start to the end in the first 71.1% of the loop (linear,
+so constant speed), then stay at the end. `calcMode="linear"` is required here, because the default
+mode, `paced`, ignores `keyTimes`.
 
-In the figure, all three dots leave at the same moment. The middle one arrives 0.064 s earlier: same
+In the figure, the three dots leave at the same moment. The middle one arrives 0.064 s earlier: same
 speed, shorter road.
 
 <RoundRobinFigure step={4} />
 
 ## Step 5: Round robin
 
-Six requests, one per second, on the 6 s loop. Request `i` goes to server `i % 3`, which is the
-whole algorithm:
+Six requests, one per second, on the 6 s loop. Request `i` goes to server `i % 3`. That's the whole
+algorithm.
 
 ```tsx
 {Array.from({ length: 6 }, (_, i) => (
@@ -132,22 +135,22 @@ whole algorithm:
 ))}
 ```
 
-`begin="-3s"` is the SMIL version of `animation-delay: -3s` from lesson 3. The animation starts
-**as if it had already been running for 3 seconds**, so on first paint the lanes are already
-busy instead of empty. Because every request shares the same 6 s loop, the six negative offsets
-space them exactly one second apart, forever.
+`begin="-3s"` is the SMIL version of `animation-delay: -3s` from lesson 3. The animation starts **as
+if it had already been running for 3 seconds**: from the very first paint the lanes are busy, not
+empty. And since every request shares the same 6 s loop, their six offsets keep them one second
+apart, forever.
 
 <RoundRobinFigure step={5} />
 
 ## Step 6: Arrivals
 
-A server should **pulse** when a request lands. You don't need events for this, only arithmetic
+I want a server to **pulse** when a request lands. I don't need events for that, only a calculation
 on the shared clock:
 
-- Request `i` started `i` seconds ago, so at page time `t` it has been travelling `t + i` seconds.
-- It lands when `t + i = travel`, i.e. at `t = travel − i` (mod 6).
-- Server `s` receives requests `s` and `s + 3`, three seconds apart. So the pulse repeats every **3 s**,
-  and it begins at `(travel − s) mod 3`.
+- Request `i` left `i` seconds ago: at page time `t`, it has been travelling for `t + i` seconds.
+- It lands when `t + i = travel`, so at `t = travel − i` (mod 6).
+- Server `s` receives requests `s` and `s + 3`, three seconds apart. So it pulses every **3 s**,
+  starting at `(travel − s) mod 3`.
 
 ```tsx
 <rect className={s.pulse} … opacity={0}>
@@ -156,16 +159,16 @@ on the shared clock:
 </rect>
 ```
 
-`values="1;0;0"` flashes to full immediately and fades over the first 30% (0.9 s). Subtracting 3
-makes the `begin` negative, so the pulse is in phase from the first frame, like the dots.
+`values="1;0;0"` lights up at once and fades over the first 30% (0.9 s). I subtract 3 to make the
+`begin` negative: the pulse is in phase from the first frame, like the dots.
 
 <RoundRobinFigure step={6} />
 
 ## Step 7: Still frame and polish
 
-For reduced motion we need a still frame that tells the same story. Here's a trick: **the still
-frame is the animation sampled at t = 0.** Request `i` has been travelling for `i` seconds, so
-it's `i × 80` units along its route:
+For people who reduce motion, I need a still frame that tells the same story. In lesson 3 I placed
+it by hand. Here I can do better: **the still frame is the animation stopped at t = 0.** Request `i`
+has been travelling for `i` seconds, so it's `i × 80` units along its route:
 
 ```tsx
 {Array.from({ length: 6 }, (_, i) => {
@@ -176,18 +179,16 @@ it's `i × 80` units along its route:
 })}
 ```
 
-As in lesson 3, the animated group is `.moving` and the still group is `.still`, switched by
-`prefers-reduced-motion`. A hidden `<g>` also hides the SMIL animations inside it. Then the grid
-goes, and labels get their halos.
+As in lesson 3, the animated group is `.moving`, the still group is `.still`, and
+`prefers-reduced-motion` chooses between the two. A hidden `<g>` also hides the SMIL animations
+inside it. Then the grid goes away, and the labels get their halo back.
 
 <RoundRobinFigure />
 
-## What you learned
+## What I take away
 
-1. **`<animateMotion>`** moves anything along any path, with `keyPoints`/`keyTimes` controlling *where*
-   it is *when*.
-2. **Measure paths at render time** so every mover shares one speed.
-3. **One shared loop (T)** plus negative `begin` offsets lets you schedule many movers and reason about
-   arrivals with plain arithmetic.
-4. **The still frame is the animation at t = 0**: compute it, don't hand-place it.
-
+1. **`<animateMotion>`** moves anything along any path. `keyPoints` says *where*, `keyTimes` says *when*.
+2. **I measure the paths at render time**, so everything that moves goes at the same speed.
+3. **One shared loop (T)** and negative `begin` offsets are enough to schedule many things, and I
+   can predict the arrivals with a little arithmetic.
+4. **The still frame is the animation at t = 0**: I compute it, I don't place it by hand.

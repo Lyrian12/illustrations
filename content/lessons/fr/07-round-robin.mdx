@@ -3,25 +3,30 @@ export const metadata = { title: "Round robin, étape par étape" };
 
 # Round robin, étape par étape
 
-**L'idée à montrer :** un répartiteur de charge confie les requêtes aux serveurs *à tour de rôle* :
-A, B, C, A, B, C. C'est le même genre de figure que Payant et gratuit, des points qui avancent dans
-des couloirs. Mais cette fois les couloirs sont courbes, et un simple `translate()` ne suffit plus.
+Round robin, c'est distribuer comme on distribue des cartes : A, B, C, et on recommence. **Un
+répartiteur de charge confie les requêtes aux serveurs de la même façon, à tour de rôle.** C'est ce
+que je veux montrer.
 
-**Inspiré de** [Load Balancing](https://samwho.dev/load-balancing/) de Sam Rose, un essai interactif
-bien plus riche ([fiche du catalogue](/catalog/sam-load-balancing)). Cette figure est notre propre
-dessin, pensé pour isoler une technique : **déplacer des éléments le long de trajets courbes à vitesse
-constante.** Code : `components/figures/RoundRobinFigure.tsx`.
+On retrouve des points qui avancent dans des couloirs, comme dans Payant et gratuit. Alors,
+qu'est-ce qui change ? Cette fois les couloirs sont courbes, et un simple `translate()` ne suffit
+plus.
 
-<Note title="Nouvel outil dans cette leçon">
+Je suis parti de [Load Balancing](https://samwho.dev/load-balancing/) de Sam Rose, un essai
+interactif bien plus riche ([fiche du catalogue](/catalog/sam-load-balancing)). J'en garde une seule
+technique, avec mon propre dessin : **déplacer des éléments le long de trajets courbes à vitesse
+constante.** Le code est dans `components/figures/RoundRobinFigure.tsx`.
+
+<Note title="Un nouvel outil">
 `<animateMotion>` est l'élément d'animation intégré au SVG (SMIL). Il déplace un élément le long de
-n'importe quel tracé, courbes comprises, sans JavaScript dans le navigateur. Nous calculons aussi
-quelques nombres en JavaScript *au moment du rendu* : le navigateur reçoit un balisage tout simple.
+n'importe quel tracé, courbes comprises, sans JavaScript dans le navigateur. Je calcule quand même
+quelques nombres en JavaScript, mais *au moment du rendu* : le navigateur reçoit un balisage tout
+simple.
 </Note>
 
 ## Étape 1 : couloir, répartiteur, serveurs
 
-Mêmes habitudes qu'à la leçon 3 : une viewBox de 480 de large recadrée en `0 6 480 148`, un contenu
-qui commence à x = 24, des positions sur une grille de 4.
+Je garde les habitudes de la leçon 3 : une viewBox de 480 de large recadrée en `0 6 480 148`, un
+contenu qui commence à x = 24, des positions sur une grille de 4.
 
 ```tsx
 const IN     = { x: 24, y: 80 };                // là où entrent les requêtes
@@ -30,37 +35,38 @@ const SERVER = { x: 360, w: 96, h: 24 };        // tous les serveurs partagent x
 const SERVERS = [{ name: "server A", y: 40 }, { name: "server B", y: 80 }, { name: "server C", y: 120 }];
 ```
 
-- Le **répartiteur** et le **serveur du milieu** sont sur la même ligne, y = 80. Le couloir d'entrée
-  la suit : l'œil lit de gauche à droite sans à-coup.
-- Les serveurs sont **espacés de 40** (40, 80, 120), symétriques autour de 80. La figure est
-  équilibrée avant même que quoi que ce soit bouge.
+- Je mets le **répartiteur** et le **serveur du milieu** sur la même ligne, y = 80. Le couloir
+  d'entrée la suit : l'œil va de gauche à droite sans à-coup.
+- J'**espace les serveurs de 40** (40, 80, 120), de part et d'autre de 80. La figure est équilibrée
+  avant même que quelque chose bouge.
 - Les boîtes reprennent le style `plate` des États du portefeuille (contour de 0,75 px, coins
-  `rx={6}`) plus une classe `opaque` qui les remplit de la couleur de la page. L'opacité compte à
-  l'étape 3 : tout ce qui est dessiné *avant* une boîte disparaît derrière elle.
+  `rx={6}`), plus une classe `opaque` qui les remplit de la couleur de la page. Tu vas voir pourquoi
+  à l'étape 3 : tout ce que je dessine *avant* une boîte disparaît derrière elle.
 
 <RoundRobinFigure step={1} />
 
 ## Étape 2 : les trajets
 
-Chaque serveur reçoit un trajet qui part du bord droit du répartiteur (144, 80). On reprend la
-courbe en S des Copies qui se propagent : une Bézier cubique dont **les deux points de contrôle sont
-au milieu horizontal**, l'un à la hauteur du départ, l'autre à celle de l'arrivée.
+Chaque serveur a son trajet, qui part du bord droit du répartiteur (144, 80). Je reprends la courbe
+en S des Copies qui se propagent : une Bézier cubique avec **les deux points de contrôle au milieu
+horizontal**, l'un à la hauteur du départ, l'autre à celle de l'arrivée.
 
 ```tsx
 const mid = (EXIT.x + SERVER.x) / 2;     // (144 + 360) / 2 = 252
 const curve = `M144 80 C${mid} 80 ${mid} ${y} 360 ${y}`;
 ```
 
-La courbe quitte le répartiteur à l'horizontale et arrive au serveur à l'horizontale, comme un câble.
-Les points bleus sont les points de contrôle. Remarquez que le trajet du milieu est une droite :
-quand départ et arrivée sont à la même hauteur, les deux points de contrôle sont sur cette ligne.
+La courbe quitte le répartiteur à l'horizontale et arrive au serveur à l'horizontale, comme un
+câble. Les points bleus sont les points de contrôle. Regarde le trajet du milieu : c'est une droite.
+Le départ et l'arrivée sont à la même hauteur, donc les deux points de contrôle sont sur cette
+ligne.
 
 <RoundRobinFigure step={2} />
 
 ## Étape 3 : une requête
 
-`<animateMotion>` se place *à l'intérieur* de l'élément qu'il déplace. Le point est dessiné à
-l'origine (`cx` et `cy` valent 0 par défaut), et l'animation le translate sur le tracé :
+`<animateMotion>` se place *à l'intérieur* de l'élément qu'il déplace. Je dessine le point à
+l'origine (`cx` et `cy` valent 0 par défaut), et l'animation le promène sur le tracé :
 
 ```tsx
 <circle className={s.dot} r={3} opacity={0}>
@@ -74,20 +80,21 @@ l'origine (`cx` et `cy` valent 0 par défaut), et l'animation le translate sur l
 </circle>
 ```
 
-- **Un seul tracé pour tout le trajet.** La requête suit le couloir, passe *sous* le répartiteur (le
-  point est dessiné avant la boîte, qui le recouvre), puis suit la courbe. On lit : « le répartiteur
-  l'a prise et l'a envoyée plus loin ».
-- **`opacity={0}` sur le cercle** cache le point à sa position de repos (0, 0) avant le début de l'animation.
+- **Un seul tracé pour tout le trajet.** La requête suit le couloir, passe *sous* le répartiteur (je
+  dessine le point avant la boîte, qui le recouvre), puis suit la courbe. Tu lis sans un mot : « le
+  répartiteur l'a prise et l'a envoyée plus loin ».
+- **`opacity={0}` sur le cercle** cache le point à sa position de repos (0, 0), avant le début de
+  l'animation.
 - **Le fondu** utilise `<animate>` sur `opacity` : `values` liste les états et `keyTimes` dit quand,
-  en fractions de `dur`. 0,4 s de fondu de chaque côté ÷ 4,264 s ≈ 0,094.
+  en fractions de `dur`. Je veux 0,4 s de fondu de chaque côté, et 0,4 s ÷ 4,264 s ≈ 0,094.
 
 <RoundRobinFigure step={3} />
 
 ## Étape 4 : même vitesse partout
 
-La règle de la leçon 3 tient toujours : **tout ce qui se déplace avance à la même vitesse**, sinon la
-figure sonne faux. Les trajets n'ont pas la même longueur, alors on les mesure au moment du rendu, en
-échantillonnant chaque courbe 64 fois (`lib/geometry.ts`) :
+La règle de la leçon 3 tient toujours : **tout ce qui se déplace avance à la même vitesse**, sinon
+la figure sonne faux. Le problème, c'est que les trajets n'ont pas la même longueur. Alors je les
+mesure au moment du rendu, en échantillonnant chaque courbe 64 fois (`lib/geometry.ts`) :
 
 ```ts
 const { length } = measure(IN, [
@@ -103,18 +110,19 @@ const travel = length / SPEED;   // SPEED = 80 unités par seconde
 | vers B (y = 80) | 336,0 | 4,200 s |
 | vers C (y = 120) | 341,2 | 4,264 s |
 
-Donnez maintenant à chaque boucle **la même durée, T = 6 s**, pour planifier les requêtes sur une
-horloge commune. Chaque point voyage pendant `travel` secondes, puis reste caché jusqu'à la fin de la boucle :
+Je donne ensuite à chaque boucle **la même durée, T = 6 s** : toutes les requêtes suivent alors la
+même horloge. Chaque point voyage pendant `travel` secondes, puis reste caché jusqu'à la fin de la
+boucle :
 
 ```tsx
 <animateMotion path={d} dur="6s" repeatCount="indefinite"
   calcMode="linear" keyPoints="0;1;1" keyTimes={`0;${travel / 6};1`} />
 ```
 
-Les `keyPoints` sont des **fractions de la longueur du tracé** et les `keyTimes` des **fractions de
-`dur`**. Donc « 0;1;1 » à « 0; 0,711; 1 » signifie : aller du début à la fin pendant les premiers
-71,1 % de la boucle (en linéaire, donc à vitesse constante), puis rester au bout. `calcMode="linear"`
-est obligatoire ici, car le mode par défaut `paced` ignore les `keyTimes`.
+Les `keyPoints` sont des **fractions de la longueur du tracé**, et les `keyTimes` des **fractions de
+`dur`**. Donc « 0;1;1 » à « 0; 0,711; 1 » veut dire : va du début à la fin pendant les premiers 71,1
+% de la boucle (en linéaire, donc à vitesse constante), puis reste au bout. `calcMode="linear"` est
+obligatoire ici, parce que le mode par défaut, `paced`, ignore les `keyTimes`.
 
 Dans la figure, les trois points partent au même instant. Celui du milieu arrive 0,064 s plus tôt :
 même vitesse, route plus courte.
@@ -123,7 +131,7 @@ même vitesse, route plus courte.
 
 ## Étape 5 : round robin
 
-Six requêtes, une par seconde, sur la boucle de 6 s. La requête `i` va au serveur `i % 3` : c'est
+Six requêtes, une par seconde, sur la boucle de 6 s. La requête `i` va au serveur `i % 3`. C'est
 tout l'algorithme.
 
 ```tsx
@@ -132,22 +140,23 @@ tout l'algorithme.
 ))}
 ```
 
-`begin="-3s"` est la version SMIL de `animation-delay: -3s` vue à la leçon 3. L'animation démarre
-**comme si elle tournait déjà depuis 3 secondes** : dès le premier affichage, les couloirs sont
-animés au lieu d'être vides. Comme toutes les requêtes partagent la même boucle de 6 s, les six
-décalages négatifs les espacent d'exactement une seconde, pour toujours.
+`begin="-3s"` est la version SMIL de `animation-delay: -3s`, vue à la leçon 3. L'animation démarre **comme
+si elle tournait déjà depuis 3 secondes** : dès le premier affichage, les couloirs sont animés, pas
+vides. Et comme toutes les requêtes partagent la même boucle de 6 s, leurs six décalages les gardent
+à une seconde l'une de l'autre, pour toujours.
 
 <RoundRobinFigure step={5} />
 
 ## Étape 6 : les arrivées
 
-Un serveur doit **clignoter** quand une requête arrive. Pas besoin d'événements, juste de calcul sur
-l'horloge commune :
+Je veux qu'un serveur **clignote** quand une requête arrive. Je n'ai pas besoin d'événements pour
+ça, juste d'un calcul sur l'horloge commune :
 
-- La requête `i` est partie il y a `i` secondes : au temps `t` de la page, elle voyage depuis `t + i` secondes.
+- La requête `i` est partie il y a `i` secondes : au temps `t` de la page, elle voyage depuis
+  `t + i` secondes.
 - Elle arrive quand `t + i = travel`, soit à `t = travel − i` (modulo 6).
-- Le serveur `s` reçoit les requêtes `s` et `s + 3`, à trois secondes d'écart. Le clignotement se
-  répète donc toutes les **3 s**, et commence à `(travel − s) mod 3`.
+- Le serveur `s` reçoit les requêtes `s` et `s + 3`, à trois secondes d'écart. Il clignote donc
+  toutes les **3 s**, à partir de `(travel − s) mod 3`.
 
 ```tsx
 <rect className={s.pulse} … opacity={0}>
@@ -156,16 +165,18 @@ l'horloge commune :
 </rect>
 ```
 
-`values="1;0;0"` s'allume d'un coup et s'éteint pendant les premiers 30 % (0,9 s). Soustraire 3 rend
-le `begin` négatif : le clignotement est en phase dès la première image, comme les points.
+`values="1;0;0"` s'allume d'un coup et s'éteint pendant les premiers 30 % (0,9 s). Je soustrais 3
+pour rendre le `begin` négatif : le clignotement est en phase dès la première image, comme les
+points.
 
 <RoundRobinFigure step={6} />
 
 ## Étape 7 : image fixe et finitions
 
-Pour la réduction des animations, il faut une image fixe qui raconte la même histoire. Une astuce :
-**l'image fixe, c'est l'animation échantillonnée à t = 0.** La requête `i` voyage depuis `i` secondes,
-elle est donc à `i × 80` unités sur son trajet :
+Pour ceux qui réduisent les animations, il me faut une image fixe qui raconte la même histoire. À la
+leçon 3, je l'ai placée à la main. Ici, je peux faire mieux : **l'image fixe, c'est l'animation
+arrêtée à t = 0.** La requête `i` voyage depuis `i` secondes, elle est donc à `i × 80` unités sur
+son trajet :
 
 ```tsx
 {Array.from({ length: 6 }, (_, i) => {
@@ -176,17 +187,17 @@ elle est donc à `i × 80` unités sur son trajet :
 })}
 ```
 
-Comme à la leçon 3, le groupe animé est `.moving` et le groupe fixe `.still`, basculés par
-`prefers-reduced-motion`. Un `<g>` masqué masque aussi les animations SMIL qu'il contient. Puis la
-grille disparaît, et les libellés retrouvent leur halo.
+Comme à la leçon 3, le groupe animé est `.moving`, le groupe fixe est `.still`, et
+`prefers-reduced-motion` choisit entre les deux. Un `<g>` masqué masque aussi les animations SMIL
+qu'il contient. Puis la grille s'en va, et les libellés retrouvent leur halo.
 
 <RoundRobinFigure />
 
-## Ce que vous avez appris
+## Ce que je retiens
 
-1. **`<animateMotion>`** déplace n'importe quoi le long de n'importe quel tracé, `keyPoints`/`keyTimes`
-   décidant *où* il est *quand*.
-2. **Mesurez les tracés au moment du rendu** pour que tout ce qui bouge partage une vitesse.
-3. **Une boucle commune (T)** et des `begin` négatifs permettent de planifier de nombreux éléments et de
-   raisonner sur les arrivées avec de l'arithmétique simple.
-4. **L'image fixe est l'animation à t = 0** : calculez-la, ne la placez pas à la main.
+1. **`<animateMotion>`** déplace n'importe quoi le long de n'importe quel tracé. `keyPoints` dit *où*,
+   `keyTimes` dit *quand*.
+2. **Je mesure les tracés au moment du rendu**, pour que tout ce qui bouge aille à la même vitesse.
+3. **Une boucle commune (T)** et des `begin` négatifs suffisent pour planifier beaucoup d'éléments,
+   et je prévois les arrivées avec un peu d'arithmétique.
+4. **L'image fixe est l'animation à t = 0** : je la calcule, je ne la place pas à la main.
