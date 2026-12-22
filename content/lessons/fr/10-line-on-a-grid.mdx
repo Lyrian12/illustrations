@@ -3,20 +3,22 @@ export const metadata = { title: "Ligne sur une grille, étape par étape" };
 
 # Ligne sur une grille, étape par étape
 
-**L'idée à montrer :** quelles cases une droite traverse-t-elle ? Échantillonnez la droite
-régulièrement, arrondissez chaque échantillon à une case, et c'est fini, *à condition* de prendre le
-bon nombre d'échantillons.
+Tu traces une droite sur un quadrillage. Quelles cases traverse-t-elle ? **Je prends des
+échantillons réguliers le long de la droite, j'arrondis chacun à une case, et c'est fini.** À une
+condition : en prendre le bon nombre.
 
-**Inspiré de** [Line drawing on a grid](https://www.redblobgames.com/grids/line-drawing/) d'Amit Patel
-et de son [Making of](https://www.redblobgames.com/making-of/line-drawing/)
-([catalogue](/catalog/amit-making-of-line-drawing-tutorial)), le meilleur récit public de la
-construction d'un schéma interactif. Il utilise D3 ; voici notre version en React. La nouvelle
-compétence de cette leçon est la **manipulation directe** : faire glisser des éléments dans un SVG.
-Code : `components/figures/GridLineFigure.tsx`.
+Je suis parti de [Line drawing on a grid](https://www.redblobgames.com/grids/line-drawing/) d'Amit
+Patel, et surtout du [Making of](https://www.redblobgames.com/making-of/line-drawing/) qui
+l'accompagne ([catalogue](/catalog/amit-making-of-line-drawing-tutorial)). C'est pour moi le
+meilleur récit public de la construction d'un schéma interactif. Le sien est en D3, le mien en
+React.
+
+Ce que cette leçon apporte de nouveau, c'est la **manipulation directe** : tu vas attraper des
+éléments dans un SVG et les faire glisser. Le code est dans `components/figures/GridLineFigure.tsx`.
 
 ## Étape 1 : les cases
 
-La grille fait 22 × 10 cases de 20 unités, à partir de (20, 20) :
+Ma grille fait 22 × 10 cases de 20 unités, à partir de (20, 20) :
 
 ```tsx
 const COLS = 22, ROWS = 10, S = 20, OX = 20, OY = 20;   // 440 × 200 dans une viewBox de 480 × 244
@@ -27,35 +29,35 @@ const COLS = 22, ROWS = 10, S = 20, OX = 20, OY = 20;   // 440 × 200 dans une v
   )))}
 ```
 
-- **Les cases se désignent par (colonne, ligne)**, jamais en pixels. Tous les calculs qui suivent se
-  font en unités de case, et ne passent en unités SVG qu'au moment de dessiner.
-- Cela fait 220 `<rect>`, ce qui n'est rien pour le SVG. On ne passerait au canvas qu'à partir de
+- **Je désigne une case par (colonne, ligne)**, jamais en pixels. Tous les calculs qui suivent se
+  font en cases. Je ne passe en unités SVG qu'au moment de dessiner.
+- Ça fait 220 `<rect>`. Pour le SVG, ce n'est rien : je ne passerais au canvas qu'à partir de
   dizaines de milliers.
-- Le style `.cell` est une teinte de 3 % avec un contour de 0,5 px. La grille doit s'effacer pour que
-  la droite prenne le premier plan.
+- Le style `.cell` est une teinte de 3 % avec un contour de 0,5 px. La grille s'efface, la droite
+  passe devant.
 
 <GridLineFigure step={1} />
 
 ## Étape 2 : deux extrémités
 
-Une extrémité est une case ; elle est *dessinée* au centre de la case :
+Une extrémité est une case. Je la *dessine* au centre de cette case :
 
 ```tsx
 const center = (c: Cell) => ({ x: OX + (c.x + 0.5) * S, y: OY + (c.y + 0.5) * S });
 ```
 
-La droite idéale entre les deux centres est dessinée avec un **trait large (6 px), translucide, aux
-extrémités arrondies**. Il est volontairement doux : c'est la « vérité » que les cases vont
-approcher, et elle doit rester visible *à travers* elles.
+Entre les deux centres, je trace la droite idéale d'un **trait large (6 px), translucide, aux bouts
+arrondis**. Elle est douce exprès : c'est la « vérité » que les cases vont approcher, et je veux que
+tu la voies encore *à travers* elles.
 
 <GridLineFigure step={2} />
 
 ## Étape 3 : des échantillons réguliers
 
-Combien d'échantillons ? Trop peu laissent des trous ; trop font du travail inutile. Le bon nombre est
-la **distance diagonale** : la plus grande des deux distances sur les axes, car une droite ne peut pas
-sauter de colonne ou de ligne si l'on prend un échantillon par colonne (ou par ligne) le long de son
-axe le plus long.
+Combien d'échantillons faut-il ? S'il y en a trop peu, la ligne a des trous. S'il y en a trop, on
+travaille pour rien. Le bon nombre, c'est la **distance diagonale** : la plus grande des deux
+distances, en colonnes ou en lignes. Avec un échantillon par colonne (ou par ligne) le long du plus
+grand côté, la droite ne peut rien sauter.
 
 ```ts
 const N = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y));
@@ -65,39 +67,43 @@ const samples = Array.from({ length: N + 1 }, (_, i) => {
 });
 ```
 
-- `lerp(a, b, t) = a + (b − a)·t` est l'*interpolation linéaire* : t = 0 donne `a`, t = 1 donne `b`.
-- `N + 1` échantillons, car les deux extrémités comptent. De (2, 7) à (17, 2) : N = max(15, 5) = 15,
-  donc 16 échantillons.
-- La figure affiche sa propre formule, avec les valeurs en direct, sous la grille.
+- `lerp(a, b, t) = a + (b − a)·t`, c'est l'*interpolation linéaire* : t = 0 donne `a`, t = 1 donne
+  `b`.
+- Il faut `N + 1` échantillons, parce que les deux extrémités comptent. De (2, 7) à (17, 2), N =
+  max(15, 5) = 15, donc 16 échantillons.
+- J'écris la formule sous la grille, avec ses valeurs en direct.
 
 <GridLineFigure step={3} />
 
 ## Étape 4 : arrondir aux cases
 
+Une seule ligne de code, et chaque échantillon trouve sa case :
+
 ```ts
 const cells = samples.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) }));
 ```
 
-Pour allumer les cases, mettez-les dans un `Set` de chaînes `"x,y"` : chacun des 220 rects peut
-demander `lit.has(key)` en temps constant. Les cases allumées passent de `.cell` à `.cellOn` (encre à
-22 %). Les échantillons rétrécissent à 1,5 unité : ils se lisent comme « là où on a mesuré », sous le résultat.
+Pour allumer les cases, je les mets dans un `Set` de chaînes `"x,y"` : chacun des 220 rects demande
+`lit.has(key)`, et la réponse arrive en temps constant. Une case allumée passe de `.cell` à
+`.cellOn` (encre à 22 %). Je réduis les échantillons à 1,5 unité : ils disent seulement « c'est ici
+que j'ai mesuré ».
 
 <GridLineFigure step={4} />
 
 ## Étape 5 : déplacer les extrémités
 
-Trois éléments font fonctionner le glisser-déposer dans un SVG :
+Pour faire glisser un élément dans un SVG, il me faut trois choses.
 
-**1. La capture du pointeur.** Au `pointerdown`, capturez le pointeur : les mouvements continuent
-d'arriver même quand le curseur quitte la petite poignée (ce qui arrive dès qu'on va vite) :
+**1. Capturer le pointeur.** Au `pointerdown`, je capture le pointeur : les mouvements continuent
+d'arriver même quand le curseur quitte la petite poignée. Et il la quitte, dès que tu vas vite :
 
 ```tsx
 onPointerDown: (e) => { e.currentTarget.setPointerCapture(e.pointerId); dragging.current = i; }
 ```
 
-**2. Écran → coordonnées SVG.** Le pointeur donne des pixels d'écran, mais la figure suit l'échelle de
-la page. `getScreenCTM()` est la matrice des unités SVG vers les pixels d'écran ; son **inverse** fait
-le chemin retour :
+**2. Passer de l'écran au SVG.** Le pointeur donne des pixels d'écran, mais la figure change
+d'échelle avec la page. `getScreenCTM()` est la matrice qui va des unités SVG aux pixels d'écran.
+Son **inverse** fait le chemin retour :
 
 ```ts
 const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
@@ -105,50 +111,54 @@ const cell = { x: clamp(Math.floor((p.x - OX) / S), 0, COLS - 1),
                y: clamp(Math.floor((p.y - OY) / S), 0, ROWS - 1) };
 ```
 
-`Math.floor` choisit la case sous le pointeur ; `clamp` garde l'extrémité sur la grille même si vous
-glissez en dehors.
+`Math.floor` choisit la case sous le pointeur, et `clamp` garde l'extrémité sur la grille même si tu
+glisses en dehors.
 
-**3. Ne mettre à jour que quand la case change.** Les mouvements du pointeur se déclenchent de
-nombreuses fois par case. Renvoyer le *même* objet d'état dit à React d'éviter le rendu :
+**3. Ne réagir que quand la case change.** Le pointeur envoie beaucoup de mouvements pour une seule
+case. Tant qu'elle n'a pas changé, je renvoie le *même* objet d'état, et React comprend qu'il n'y a
+rien à réafficher :
 
 ```ts
 setEnds((prev) => (prev[i].x === c.x && prev[i].y === c.y ? prev : /* nouveau tableau */));
 ```
 
-Et aussi : `touch-action: none` sur la poignée, sinon les écrans tactiles font défiler la page au lieu
-de déplacer. À cette étape, la poignée visible de 6 unités est la cible du glisser. Essayez, et
-remarquez à quel point c'est délicat.
+N'oublie pas `touch-action: none` sur la poignée, sinon un écran tactile fait défiler la page au
+lieu de déplacer l'extrémité. À cette étape, c'est la poignée visible, 6 unités, qu'il faut
+attraper. Essaie. C'est délicat, non ?
 
 <GridLineFigure step={5} />
 
 ## Étape 6 : des zones de saisie généreuses, et le clavier
 
-**Un grand cercle invisible pour attraper.** La poignée reste petite (r = 6), mais elle est posée sur
-un cercle transparent de r = 16 qui reçoit les événements du pointeur. La poignée visible reçoit
-`pointer-events: none`. Amit Patel le souligne dans
+**Un grand cercle invisible.** Je garde la poignée petite (r = 6), mais je la pose sur un cercle
+transparent de r = 16, et c'est lui qui reçoit le pointeur. La poignée visible reçoit
+`pointer-events: none`. Amit Patel l'explique très bien dans
 [Little Design Things](https://www.redblobgames.com/making-of/little-things/) : petit à regarder,
 grand à attraper.
 
-**Le clavier.** Le cercle de saisie peut recevoir le focus (`tabIndex={0}`), s'annonce comme un
-curseur et avance d'une case par flèche :
+**Le clavier.** Tout le monde n'a pas de souris. Le cercle de saisie peut recevoir le focus
+(`tabIndex={0}`), s'annonce comme un curseur et avance d'une case par flèche :
 
 ```tsx
 const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
 if (d) { e.preventDefault(); move(i, (c) => ({ x: clamp(c.x + d[0], …), y: clamp(c.y + d[1], …) })); }
 ```
 
-`move` prend une **fonction de la case actuelle**, pas une case. Une flèche maintenue envoie des
-événements plus vite que React ne réaffiche ; avec une valeur fixe, chaque événement partirait de la
-même case périmée et l'extrémité bougerait une fois au lieu de trois (nous l'avons découvert en
-testant). `preventDefault` empêche les flèches de faire défiler la page. Une règle `:focus-visible`
-épaissit le contour de la poignée dans la couleur d'accent : les utilisateurs du clavier voient quelle
-extrémité ils déplacent. La grille de repère disparaît ; la grille de cases est désormais la seule grille.
+`move` prend une **fonction de la case actuelle**, pas une case. Pourquoi ? Une flèche maintenue
+envoie des événements plus vite que React ne réaffiche. Avec une valeur fixe, chaque événement
+repartirait de la même case périmée, et l'extrémité avancerait une fois au lieu de trois. Je l'ai vu
+en testant.
+
+`preventDefault` empêche les flèches de faire défiler la page. Une règle `:focus-visible` épaissit
+le contour de la poignée dans la couleur d'accent : au clavier, tu vois quelle extrémité tu
+déplaces. Je retire enfin la grille de repère, et il ne reste que la grille de cases.
 
 <GridLineFigure />
 
-## Ce que vous avez appris
+## Ce que je retiens
 
-1. **Travaillez en unités du domaine** (les cases), ne passez en unités SVG que pour dessiner.
-2. **Choisissez N d'après la géométrie** : la distance diagonale donne des lignes sans trous.
-3. **Glisser dans un SVG** = capture du pointeur + inverse de la matrice d'écran + floor + clamp.
-4. **Petit à voir, grand à attraper**, et les flèches du clavier pour tous les autres.
+1. **Je calcule dans les unités du sujet** (ici, les cases), et je ne passe en unités SVG que pour
+   dessiner.
+2. **C'est la géométrie qui choisit N** : la distance diagonale donne une ligne sans trous.
+3. **Glisser dans un SVG** = capturer le pointeur + inverser la matrice d'écran + floor + clamp.
+4. **Petit à voir, grand à attraper**, et les flèches du clavier pour ceux qui n'ont pas de souris.
