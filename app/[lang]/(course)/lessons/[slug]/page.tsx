@@ -57,10 +57,10 @@ export default async function LessonPage({ params }: { params: Promise<{ lang: s
     <article className={`prose lesson lesson--${outline.kind}`}>
       <Content
         components={{
-          // props.components wins over mdx-components.tsx: figures and links that know the language…
+          // props.components wins over mdx-components.tsx: figures, links and code that know the language…
           ...figuresIn(l.lang),
           a: linkIn(l.lang),
-          pre: CodeBlock,
+          pre: (props: ComponentProps<"pre">) => <CodeBlock {...props} lang={l.lang} />,
           // …and the three parts of the opening the plugin leaves to the page
           LessonFacts: () => <LessonFacts {...at} />,
           LessonFigure: ({ children }: { children?: ReactNode }) => <LessonFigure {...at}>{children}</LessonFigure>,

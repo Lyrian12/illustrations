@@ -161,6 +161,17 @@
 .course .diagram pre { margin: 0; font-size: clamp(10.8px, (100cqi - 38px) / (var(--cols) * 0.605), 13px); }
 .course .diagram pre[data-diagram="lines"] { line-height: 1.17; } /* so that the vertical strokes meet */
 
+.code { position: relative; margin: 0 0 18px; }
+.course .code pre { margin: 0; }
+.course .code .line:nth-child(-n + 2) { padding-right: 28px; } /* the button's place */
+.code .command-copy {
+  position: absolute; top: 8px; right: 8px; opacity: 0;
+  background: var(--background-secondary); border-color: var(--border-primary);
+  transition: opacity 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.code:hover .command-copy, .code .command-copy:is(:focus-visible, [data-copied]) { opacity: 1; }
+@media (hover: none) { .code .command-copy { opacity: 1; } }
+
 /* ─── Links between sections ── */
 .course .band-parts { margin: 20px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 21px; }
 .course .band-parts li { margin: 9px 0; }
