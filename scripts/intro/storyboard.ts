@@ -34,4 +34,50 @@ export type Shot = {
   steps?: { at: number; step: number }[];
 };
 
-export const SHOTS: Shot[] = [];
+const slot = (n: number) => `.hero-slot[data-slot="${n}"]`;
+const step = (n: number) => `.step:nth-of-type(${n})`;
+const system = (n: number) => `.system[data-step="${n}"]`;
+
+const EXPLORE = ".site-header a.button--primary";
+
+/** The record is spun back: what was shown from `back` to `from` goes by in reverse. */
+export const REWIND = { from: 28, to: 29.75, back: 13.5 };
+
+export const SHOTS: Shot[] = [
+  {
+    name: "landing", from: 0, to: 40, page: "",
+    camera: [
+      { at: 0, on: slot(1), w: 250, push: -0.12 },
+      { at: 2, on: slot(2), w: 470, move: 0.5, ease: "whip", push: 0.03 },
+      { at: 4, on: slot(3), w: 470, move: 0.5, ease: "whip", push: 0.03 },
+      { at: 6, on: slot(4), w: 470, move: 0.5, ease: "whip", push: 0.03 },
+      { at: 8.75, on: ".hero", dy: -32, w: 1440, move: 1.75, push: 0.008 },
+      { at: 16, on: step(1), w: 1200, move: 0.8, ease: "whip", push: 0.03 },
+      { at: 19, on: system(1), w: 660, move: 0.7, ease: "punch" },
+      { at: 20, on: step(2), w: 1200, move: 0.5, ease: "whip", push: 0.03 },
+      { at: 22.5, on: system(2), w: 760, move: 1.2, push: 0.02 },
+      { at: 24, on: step(3), w: 1200, move: 0.5, ease: "whip", push: 0.03 },
+      { at: 27, on: system(3), w: 760, move: 1.5, push: 0.03 },
+      // after the rewind
+      { at: 38, on: EXPLORE, w: 80, move: 6, ease: "soft" },
+      { at: 40, on: "o", w: 0.9, move: 1.72, ease: "dive" },
+    ],
+    clocks: [
+      { on: slot(1), keys: [[0, 0.35], [2, 1.65]] },
+      { on: slot(2), keys: [[1.8, 0.6], [4, 3]] },
+      { on: slot(3), keys: [[3.8, 0.7], [6, 3]] },
+      { on: slot(4), keys: [[5.8, 8.1], [8, 9.9], [8.6, 10.2], [8.61, 4.4]] }, // before it leaves, back to where it is at rest
+      { on: ".site-header .logo", keys: [[8, 0]] },
+      { on: system(1), keys: [[16, 2.4], [18.5, 6.4], [19, 8.4]] },
+      { on: system(2), keys: [[20, 0.9], [23, 3.2]] },
+      { on: system(3), keys: [[24, 1.2], [28, 6.5]] },
+    ],
+    hand: [
+      { at: 30.25, on: EXPLORE, dx: -340, dy: 900 },
+      { at: 33, on: EXPLORE, dx: -300, dy: 420 },
+      { at: 37.4, on: EXPLORE, dx: 170, dy: 90 },
+      { at: 38, on: EXPLORE, dx: 170, dy: 90, down: true },
+      { at: 38.28, on: EXPLORE, dx: 170, dy: 90, out: true },
+    ],
+  },
+];
