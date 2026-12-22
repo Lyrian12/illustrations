@@ -10,6 +10,13 @@ const nextConfig = {
   experimental: { globalNotFound: true },
 };
 
+// The few colours of these two themes that are too pale to read on our code blocks (under 4.5:1),
+// replaced by the same hues in GitHub's newer palette. Comments matter most: here they explain.
+const colorReplacements = {
+  "github-light": { "#d73a49": "#cf222e", "#e36209": "#bc4c00", "#22863a": "#1a7f37" },
+  "github-dark": { "#6a737d": "#8b949e" },
+};
+
 const withMDX = createMDX({
   options: {
     // Plugins are passed as strings (and options as plain data) so Turbopack (Rust) can load them;
@@ -21,7 +28,7 @@ const withMDX = createMDX({
     rehypePlugins: [
       // Syntax colours, computed at build time. Both palettes are written as CSS variables
       // (--shiki-light / --shiki-dark) and globals.css picks one to follow the theme switch.
-      ["@shikijs/rehype", { themes: { light: "github-light", dark: "github-dark" }, defaultColor: false }],
+      ["@shikijs/rehype", { themes: { light: "github-light", dark: "github-dark" }, colorReplacements, defaultColor: false }],
     ],
   },
 });
