@@ -5,6 +5,7 @@ import { LESSONS, PARTS, shortTitle } from "@/lib/lessons";
 import { getCatalog } from "@/lib/catalog";
 import LessonFigure, { LessonPicture } from "@/components/lesson/LessonFigure";
 import LessonSources from "@/components/lesson/LessonSources";
+import { ReadCheck, StartButton } from "@/components/lesson/Progress";
 import { UI, isLang, localHref } from "@/lib/i18n";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -30,7 +31,7 @@ export default async function LessonsIndex({ params }: { params: Promise<{ lang:
         <div className="band-text">
           <h1>{t.lessons}</h1>
           <p>{t.intro}</p>
-          <p><Link href={localHref(lang, `/lessons/${LESSONS[0].slug}`)} className="button button--primary">{t.lesson.start}</Link></p>
+          <p><StartButton slugs={LESSONS.map((l) => l.slug)} lang={lang} /></p>
         </div>
         <div className="band-figure"><LessonFigure slug="17-epicycles" lang={lang} /></div>
       </header>
@@ -49,6 +50,7 @@ export default async function LessonsIndex({ params }: { params: Promise<{ lang:
                 <h3>
                   <span className="card-n">{LESSONS.indexOf(l) + 1}</span>
                   <Link href={localHref(lang, `/lessons/${l.slug}`)}>{shortTitle(l, lang)}</Link>
+                  <ReadCheck slug={l.slug} lang={lang} />
                 </h3>
                 <p>{l.blurb[lang]}</p>
                 <LessonSources className="source" sources={l.sources} lang={lang} />

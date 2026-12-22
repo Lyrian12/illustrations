@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LessonPicture } from "./LessonFigure";
+import { Remember } from "./Progress";
 import { neighbours, shortTitle } from "@/lib/lessons";
 import { UI, localHref, type Lang } from "@/lib/i18n";
 
@@ -18,6 +19,7 @@ export default function LessonEnd({ slug, lang }: { slug: string; lang: Lang }) 
     <footer className="onward band" data-wakes>
       <span className="joint joint--top joint--start" aria-hidden="true" />
       <span className="joint joint--top joint--end" aria-hidden="true" />
+      <Remember slug={slug} />
       <div className="band-text">
         <h2>{before} <Link href={localHref(lang, href)}>{title}</Link></h2>
         <p>{body}</p>

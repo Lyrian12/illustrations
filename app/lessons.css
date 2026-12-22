@@ -246,6 +246,8 @@
 .card h3 a::after { content: ""; position: absolute; inset: 0; } /* the whole cell is the link */
 .course .card h3 a:hover { text-decoration: underline; text-decoration-color: var(--rule-strong); }
 .card-n { margin-right: 10px; color: var(--gray-10); font-variant-numeric: tabular-nums; }
+/* read to the end: out of the line, so that nothing moves when it appears */
+.card-read { position: absolute; width: 16px; height: 16px; margin: 5px 0 0 8px; fill: none; stroke: var(--green); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .course .card p { margin: 0; font-size: 15px; line-height: 24px; }
 .course .card .source { position: relative; width: fit-content; margin-top: 10px; font-size: 13px; line-height: 20px; color: var(--text-tertiary); }
 .course .card .source a { color: inherit; }
