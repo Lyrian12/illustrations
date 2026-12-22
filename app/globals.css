@@ -156,12 +156,11 @@ body { margin: 0; background: var(--background-primary); }
 .lessons li { display: grid; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--border-primary); counter-increment: lesson; }
 .lessons li > a::before { content: counter(lesson, decimal-leading-zero) "  "; color: var(--text-tertiary); }
 .lessons li span { font-size: 13px; color: var(--text-tertiary); }
-/* the credit to the original work: on the list, and closing each lesson */
-.lessons li .source, .lesson-source { margin: 0; font-size: 13px; line-height: 20px; color: var(--text-tertiary); }
-.lessons li .source span, .lesson-source span { color: inherit; }
-.lessons li .source a, .lesson-source a { color: var(--text-secondary); text-decoration: underline; text-decoration-color: var(--border-primary); text-underline-offset: 3px; }
-.lessons li .source a:hover, .lesson-source a:hover { color: var(--text-primary); }
-.lesson-source { margin-top: 48px !important; padding-top: 16px; border-top: 1px solid var(--border-primary); }
+/* the credit to the original work */
+.lessons li .source { margin: 0; font-size: 13px; line-height: 20px; color: var(--text-tertiary); }
+.lessons li .source span { color: inherit; }
+.lessons li .source a { color: var(--text-secondary); text-decoration: underline; text-decoration-color: var(--border-primary); text-underline-offset: 3px; }
+.lessons li .source a:hover { color: var(--text-primary); }
 
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--border-primary); font-size: 13px; }
 
@@ -257,6 +256,9 @@ body { margin: 0; background: var(--background-primary); }
 .site-header .site-name { display: inline-flex; color: var(--text-primary); text-decoration: none; border-radius: 6px; }
 .site-header .site-name:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 .site-header nav { display: flex; align-items: center; gap: 8px; }
+.site-link { padding: 6px; border-radius: 6px; color: var(--text-tertiary); text-decoration: none; transition: color 150ms ease; }
+.site-link:hover { color: var(--text-primary); }
+.site-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 0; }
 
 /* Landing: fixed, full width, part of the frame. */
 .site-header--framed {
@@ -270,6 +272,9 @@ body { margin: 0; background: var(--background-primary); }
   margin: 0 var(--gutter); padding: 0 var(--frame-pad);
 }
 .site-header--framed .logo { --logo-mark-h: 30px; --logo-word-h: 20px; }
+/* Lessons: the same frame, but the header leaves with the page. */
+.site-header--course { position: absolute; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (max-width: 350px) { .site-header--course .logo-word { display: none; } }
 @media (max-width: 480px) {
   .site-header nav { gap: 4px; }
   .site-header .logo { --logo-mark-h: 26px; --logo-word-h: 16px; gap: 6px; }

@@ -23,7 +23,7 @@ export default async function LessonsIndex({ params }: { params: Promise<{ lang:
   const catalog = getCatalog(lang);
 
   return (
-    <article className="prose">
+    <article className="page prose">
       <h1 className="visually-hidden">{t.lessons}</h1>
       <ol className="lessons">
         {LESSONS.map((l) => (

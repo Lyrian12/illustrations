@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import "../globals.css";
+import "../lessons.css";
 import SiteHeader from "@/components/site/SiteHeader";
 import { THEME_SCRIPT } from "@/components/site/ThemeSwitch";
 import { allo } from "@/lib/fonts";

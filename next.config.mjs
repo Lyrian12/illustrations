@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import createMDX from "@next/mdx";
 
@@ -9,6 +11,14 @@ const nextConfig = {
   // the root layout lives under [lang], so there is no layout above it to render the 404 in.
   experimental: { globalNotFound: true },
 };
+
+const [prettier, lesson] = ["remark-prettier.mjs", "rehype-lesson.mjs"].map((file) =>
+  fileURLToPath(new URL(`./lib/mdx/${file}`, import.meta.url)),
+);
+// Turbopack keeps compiled lessons on disk, and can't tell that these two files are part of the
+// recipe. Their fingerprint, passed as an option, makes it compile the lessons again once a plugin
+// has changed (restart `next dev` to see it).
+const fingerprint = [prettier, lesson].reduce((hash, file) => hash.update(readFileSync(file)), createHash("sha256")).digest("hex").slice(0, 12);
 
 // The few colours of these two themes that are too pale to read on our code blocks (under 4.5:1),
 // replaced by the same hues in GitHub's newer palette. Comments matter most: here they explain.
@@ -23,12 +33,13 @@ const withMDX = createMDX({
     // a local plugin is named by its absolute path.
     remarkPlugins: [
       "remark-gfm", // tables, strikethrough, task lists
-      fileURLToPath(new URL("./lib/mdx/remark-prettier.mjs", import.meta.url)), // format code blocks with Prettier
+      prettier, // format code blocks with Prettier
     ],
     rehypePlugins: [
       // Syntax colours, computed at build time. Both palettes are written as CSS variables
       // (--shiki-light / --shiki-dark) and globals.css picks one to follow the theme switch.
       ["@shikijs/rehype", { themes: { light: "github-light", dark: "github-dark" }, colorReplacements, defaultColor: false }],
+      [lesson, { fingerprint }], // group each lesson into bands: a step beside its figure
     ],
   },
 });

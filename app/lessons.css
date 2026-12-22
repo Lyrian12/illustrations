@@ -1,0 +1,135 @@
+/* ─── The course ─────────────────────────────────────────────────────
+   The lessons are drawn inside the landing page's frame (see "Frame" in globals.css):
+   the same rails, rules and rings, only wider, because a step and its figure sit side by side.
+
+   A figure can't be narrower than 528px without its labels dropping under 11px (lesson 02), so two
+   columns need 1240px of window. Below that the frame closes in on a single column, and everything
+   reads top to bottom in the order it was written.
+
+   Loaded right after globals.css: at equal weight, `.course p` wins over `.prose p`. */
+:root:has(.course) { --content: 1344px; }
+@media (max-width: 1239px) { :root:has(.course) { --content: 760px; } }
+
+.course {
+  --rule-dashed: color-mix(in oklab, var(--text-primary) 14%, transparent);
+  --band-y: 88px;   /* space above and below what a band holds */
+  --cell-x: 40px;   /* space between a column's edges and what it holds */
+  --text-x: 64px;   /* …more on the left, where the rail and its rings are */
+  min-height: 100vh;
+  padding-top: var(--nav-h);
+}
+/* the frame goes on a little after the last band, and stops */
+.course::after { content: ""; display: block; height: 120px; border-top: 1px solid var(--rule); }
+@media (max-width: 1239px) { .course { --band-y: 72px; --cell-x: 48px; --text-x: 48px; } }
+@media (max-width: 640px) {
+  .course { --band-y: 52px; --cell-x: var(--frame-pad); --text-x: var(--frame-pad); }
+  .course::after { height: 72px; }
+}
+
+/* ─── Bands ──
+   Full width, closed by a rule with a ring on each rail. Wide screens split them in two columns with
+   a dashed guide, as on the landing page. */
+.band { position: relative; padding: var(--band-y) var(--gutter); border-top: 1px solid var(--rule); }
+.band--opening { border-top: 0; } /* the header's own rule is above it */
+.band-text, .band-title { padding-inline: var(--text-x) var(--cell-x); min-width: 0; }
+.band-figure { padding-inline: var(--cell-x); min-width: 0; }
+
+@media (min-width: 1240px) {
+  .band {
+    --columns: minmax(0, 1fr) minmax(624px, 50%);
+    display: grid; grid-template-columns: var(--columns); grid-template-rows: auto 1fr;
+  }
+  /* where there is more to read than to look at, the text takes the wide side */
+  .lesson--essay .band:not(.band--opening) { --columns: minmax(0, 4fr) minmax(0, 7fr); }
+
+  .band > :is(.band-text, .band-title) { grid-column: 1; }
+  /* the right column, behind its dashed guide, as tall as the band */
+  .band > :is(.band-figure, .band-title + *) {
+    grid-column: 2; grid-row: 1 / span 2;
+    margin-block: calc(-1 * var(--band-y)); padding-block: var(--band-y);
+    border-left: 1px dashed var(--rule-dashed);
+  }
+  .band > .band-title + .band-text { padding-left: var(--cell-x); }
+
+  /* What you need in sight stays there while the rest goes by: a step's figure, at eye level; in
+     the essays, the section's title. */
+  .band--pair > .band-figure > * { position: sticky; top: clamp(48px, calc(50vh - 280px), 200px); }
+  .band > .band-title:not(:last-child) { position: sticky; top: 64px; align-self: start; }
+}
+@media (max-width: 1239px) {
+  .band-text + .band-figure, .band-figure + .band-text { margin-top: 40px; }
+  .band-title + .band-text { margin-top: 20px; }
+}
+
+/* ─── Figures ──
+   A figure beside its step needs no title of its own: the heading already names it. */
+.course .band-figure [data-chart] { margin: 0; border-bottom: 0; }
+.course .band-figure [data-chart] > :last-child { margin-inline: 0; padding: 0; }
+.band--opening [data-chart] { counter-increment: none; }
+.band--opening [data-chart] > :first-child:not(:last-child) { display: none; }
+@media (min-width: 1240px) {
+  .band--pair > .band-figure > [data-chart] > :first-child:not(:last-child) { display: none; }
+  .band-figure svg { min-width: min(100%, 528px); }
+}
+/* On a phone a drawing scrolls sideways rather than shrink (lesson 02); let it run to the rails, so
+   that it is seen to go on. The one in the opening is there to be seen whole. */
+@media (max-width: 640px) {
+  .course .bands [data-chart] > :last-child { margin-inline: calc(-1 * var(--cell-x)); padding-inline: var(--cell-x); }
+  .course .band--pair [data-chart] > :last-child { padding-top: 16px; }
+  .stage :is([data-chart] > div, [data-chart] > div > div, svg, canvas) { min-width: 0; }
+}
+
+/* ─── Text ── */
+.course .prose { font-size: 16px; line-height: 28px; }
+.course :is(p, ul, ol) { margin: 0 0 18px; text-wrap: pretty; }
+.course li { margin: 10px 0; }
+.course li::marker { color: var(--gray-9); }
+.course :is(h1, h2) { display: block; font-weight: 500; text-wrap: balance; }
+.course h2::after { content: none; }
+.course h1 { margin: 0 0 24px; font-size: clamp(34px, 3.5vw, 50px); line-height: 1.06; letter-spacing: -0.035em; }
+.course h2 { margin: 0 0 20px; font-size: clamp(23px, 2vw, 28px); line-height: 1.2; letter-spacing: -0.022em; }
+.course h3 { margin: 56px 0 14px; font-size: 18px; line-height: 26px; letter-spacing: -0.01em; }
+.course h3[id] { scroll-margin-top: 40px; }
+.course :is(.band-text, .band-title) > :first-child { margin-top: 0; }
+.course :is(.band-text, .band-title) > :last-child { margin-bottom: 0; }
+
+/* essays: a line of text stops around 75 characters; code and figures use the whole column */
+.lesson--essay .bands .band-text > :is(p, ul, ol, h3) { max-width: 660px; }
+
+.course .band--opening p { font-size: 18px; line-height: 30px; letter-spacing: -0.005em; }
+@media (max-width: 640px) { .course .band--opening p { font-size: 17px; line-height: 28px; } }
+@media (min-width: 1240px) {
+  .band--opening { min-height: min(640px, calc(100vh - 220px)); }
+  .band--opening > .band-text { grid-row: 1 / span 2; align-self: center; }
+  .band--opening > .band-figure { display: grid; align-content: center; }
+}
+.band--opening > .band-figure > * { min-width: 0; }
+.lesson-facts { margin-top: 28px; }
+.course .lesson-facts p { margin: 0; font-size: 14px; line-height: 24px; letter-spacing: 0; color: var(--text-tertiary); }
+.lesson-facts p:first-child { display: flex; flex-wrap: wrap; gap: 0 20px; }
+
+/* a note is an aside: dashed, like every guide in the drawing */
+.course .note {
+  gap: 4px; margin: 0 0 18px; padding: 18px 22px;
+  border: 1px dashed var(--rule-strong); border-radius: 5px; background: none;
+  font-size: 15px; line-height: 25px;
+}
+.course .note strong:first-child { font-size: inherit; }
+
+.course table { margin: 0 0 18px; font-size: 15px; line-height: 24px; }
+.course :is(th, td) { padding: 9px 16px 9px 0; }
+
+/* ─── Code ── */
+.course :not(pre) > code { font-size: 0.85em; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.course pre { margin: 0 0 18px; padding: 16px 18px; border-radius: 5px; font-size: 13px; line-height: 21px; scrollbar-width: thin; }
+.course pre code { font-size: inherit; }
+
+/* ─── Links between sections ── */
+.course .band-parts { margin: 20px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 21px; }
+.course .band-parts li { margin: 9px 0; }
+.course .band-parts a { color: var(--text-tertiary); text-decoration: none; transition: color 150ms ease; }
+.course .band-parts a:hover { color: var(--text-primary); }
+@media (max-width: 1239px) { .course .band-parts { display: none; } }
+
+/* ─── The way on ── */
+.course .pager { margin: 0; padding: 28px calc(var(--gutter) + var(--text-x)); border-top-color: var(--rule); line-height: 24px; }

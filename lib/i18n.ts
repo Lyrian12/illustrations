@@ -68,6 +68,12 @@ export const UI = {
     },
     catalog: "Catalog",
     lessonOf: (i: number, n: number) => `Lesson ${i} of ${n}`,
+    lesson: {
+      length: {
+        steps: (n: number, min: number) => `${n} steps, about ${min} minutes`,
+        essay: (n: number, min: number) => `${n} parts, about ${min} minutes`,
+      },
+    },
     theme: { label: "Theme", toggle: "Switch between light and dark mode" },
     github: "Source code on GitHub",
     language: "Language",
@@ -163,6 +169,12 @@ export const UI = {
     },
     catalog: "Catalogue",
     lessonOf: (i: number, n: number) => `Leçon ${i} sur ${n}`,
+    lesson: {
+      length: {
+        steps: (n: number, min: number) => `${n} étapes, ${min} minutes environ`,
+        essay: (n: number, min: number) => `${n} parties, ${min} minutes environ`,
+      },
+    },
     theme: { label: "Thème", toggle: "Basculer entre mode clair et mode sombre" },
     github: "Code source sur GitHub",
     language: "Langue",

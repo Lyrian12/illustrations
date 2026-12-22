@@ -1,4 +1,4 @@
-/** Every lesson gets prose styling and its own figure numbering. */
+/** The lessons are drawn in the landing page's frame, wider (see "The course" in lessons.css). */
 export default function LessonsLayout({ children }: { children: React.ReactNode }) {
-  return <article className="prose lesson">{children}</article>;
+  return <div className="course framed">{children}</div>;
 }

@@ -10,26 +10,35 @@ export const REPO_URL = "https://github.com/Lyrian12/illustrations";
 
 /**
  * Top bar: the logo on the left; on the right the language, GitHub, then Explore on the landing page
- * or the theme toggle everywhere else (the lessons don't need a way into the lessons).
+ * or the theme toggle everywhere else. The lessons add a link back to their list.
  *
  * On the landing page it is "framed": fixed to the top, full width, and part of the page's
  * construction drawing — the two rails run through it, its bottom rule crosses them, and a small
- * ring marks each crossing (see "Frame" in globals.css). Elsewhere it sits above the reading column.
+ * ring marks each crossing (see "Frame" in globals.css). The lessons are drawn in the same frame, but
+ * there the header scrolls away: the page belongs to the reading. In the catalog it sits above the
+ * column.
  */
 export default function SiteHeader({ lang }: { lang: Lang }) {
   const t = UI[lang];
   const pathname = usePathname() ?? `/${lang}`;
   // Same page, other language: swap the first path segment.
   const inLang = (l: Lang) => pathname.replace(/^\/(en|fr)(?=\/|$)/, `/${l}`);
-  const framed = pathname === `/${lang}`;
+  const landing = pathname === `/${lang}`;
+  const course = pathname.startsWith(`/${lang}/lessons/`);
+  const framed = landing || course;
 
   return (
-    <header className={framed ? "site-header site-header--framed" : "site-header"}>
+    <header className={`site-header${framed ? " site-header--framed" : ""}${course ? " site-header--course" : ""}`}>
       <div className="site-header-inner">
         <Link href={localHref(lang, "/")} className="site-name">
           <Logo />
         </Link>
         <nav>
+          {course && (
+            <Link href={localHref(lang, "/lessons")} className="site-link">
+              {t.lessons}
+            </Link>
+          )}
           <div className="segmented" role="group" aria-label={t.language}>
             {LANGS.map((l) => (
               <Link
@@ -51,13 +60,13 @@ export default function SiteHeader({ lang }: { lang: Lang }) {
             </svg>
           </a>
           {/* Explore leads into the lessons: only the landing page needs it */}
-          {framed && (
+          {landing && (
             <Link href={localHref(lang, "/lessons")} className="button button--primary button--small">
               {t.explore}
             </Link>
           )}
           {/* the landing page is always white; the toggle lives in the tutorials */}
-          {!framed && <ThemeSwitch label={t.theme.toggle} />}
+          {!landing && <ThemeSwitch label={t.theme.toggle} />}
         </nav>
       </div>
       {framed && (
