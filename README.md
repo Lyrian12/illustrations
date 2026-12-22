@@ -1,5 +1,9 @@
 # Illustrations
 
+[![Watch the introduction film: from the home page to the lessons, in 55 seconds](public/films/intro-en.jpg)](https://illustrationsgallery.vercel.app/films/intro-en.mp4)
+
+*Click the picture to watch the film, with sound. It also exists [in French](https://illustrationsgallery.vercel.app/films/intro-fr.mp4).*
+
 The best explanations hide their process. Interactive essays show the finished figure, and the
 decisions that made it clear are buried in minified code. I read the real SVG, take it apart, and
 write every step down in plain words.
