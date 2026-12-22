@@ -148,7 +148,8 @@ try {
     mkdirSync(join(out, ".."), { recursive: true });
     const start = (from * BEAT) / FPS;
     encode([
-      "-f", "concat", "-safe", "0", "-i", join(tmp, "takes.txt"), "-ss", String(start), "-i", sound,
+      // -r: count the images instead of trusting the takes, whose length is stored in whole milliseconds
+      "-r", String(FPS / every), "-f", "concat", "-safe", "0", "-i", join(tmp, "takes.txt"), "-ss", String(start), "-i", sound,
       // yuv420p + bt709: what every player expects; faststart: plays before it is fully downloaded
       "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
       "-c:v", "libx264", "-preset", draft ? "veryfast" : "slow", "-crf", draft ? "24" : "17", "-tune", "animation",
