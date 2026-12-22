@@ -15,7 +15,7 @@ export const UI = {
     site: "Illustrations",
     siteDescription: "Learning how MDX works and how to build animated SVG figures, step by step.",
     intro:
-      "A small course: how MDX files are compiled, then how to build quiet, animated SVG figures, one step at a time. Every figure on these pages is plain SVG, CSS or canvas.",
+      "In this course, I show you how MDX files are compiled, then how I build my animated SVG figures, one step at a time. Every figure on these pages is plain SVG, CSS or canvas.",
     catalogCta: (n: number) => `How ${n} illustrations were built →`,
     catalogCtaText: "Breakdowns of work by design and software engineers, step by step, each with references to the original.",
     lessons: "Lessons",
@@ -23,7 +23,7 @@ export const UI = {
     lessonsCatalog: {
       title: "Catalog",
       intro:
-        "The lessons rebuild a handful of figures. The catalog goes wider: explanatory illustrations by design and software engineers, each broken down into the steps you would take to build it, with links to the original.",
+        "In the lessons, I rebuild a handful of figures. The catalog goes wider: explanatory illustrations by design and software engineers, each broken down into the steps you would take to build it, with links to the original.",
       all: (n: number) => `Explore the ${n} illustrations →`,
     },
     explore: "Explore",
@@ -126,7 +126,7 @@ export const UI = {
     site: "Illustrations",
     siteDescription: "Comprendre comment fonctionne MDX et construire des figures SVG animées, étape par étape.",
     intro:
-      "Un petit cours : comment les fichiers MDX sont compilés, puis comment construire des figures SVG animées et sobres, une étape à la fois. Chaque figure de ces pages est faite en SVG, en CSS ou sur un canvas, rien de plus.",
+      "Dans ce cours, je te montre comment les fichiers MDX sont compilés, puis comment je construis mes figures SVG animées, une étape à la fois. Chaque figure de ces pages est faite en SVG, en CSS ou sur un canvas, rien de plus.",
     catalogCta: (n: number) => `Comment ${n} illustrations ont été construites →`,
     catalogCtaText: "Le travail de design engineers et de développeurs décortiqué étape par étape, avec à chaque fois les références vers l'original.",
     lessons: "Leçons",
@@ -134,7 +134,7 @@ export const UI = {
     lessonsCatalog: {
       title: "Catalogue",
       intro:
-        "Les leçons reconstruisent quelques figures. Le catalogue voit plus large : des illustrations explicatives de design engineers et de développeurs, chacune décomposée en étapes de construction, avec les liens vers l'original.",
+        "Dans les leçons, je refais quelques figures. Le catalogue voit plus large : des illustrations explicatives de design engineers et de développeurs, chacune décomposée en étapes de construction, avec les liens vers l'original.",
       all: (n: number) => `Explorer les ${n} illustrations →`,
     },
     explore: "Explorer",
