@@ -19,8 +19,9 @@ import EpicyclesFigure from "./EpicyclesFigure";
 import VisibilityFigure from "./VisibilityFigure";
 import LandingFigure from "./LandingFigure";
 import FrameFigure from "./FrameFigure";
+import FilmFigure from "./FilmFigure";
 
-// a figure may take more props than these (LandingFigure: name, at, scrub); MDX passes them through
+// a figure may take more props than these (LandingFigure: name, at, scrub; FilmFigure: view); MDX passes them through
 type Figure = ComponentType<{ step?: number; lang?: Lang }>;
 
 /** Every figure a lesson can use by name, without importing it. */
@@ -28,7 +29,7 @@ export const FIGURES: Record<string, Figure> = {
   PaywallFigure, CopiesFigure, WalletStatesFigure, HaloDemo, PipelineFigure,
   RoundRobinFigure, HashBucketsFigure, BloomFilterFigure, GridLineFigure, GearsFigure, ShuffleBiasFigure,
   ReservoirFigure, SegregationFigure, CompositingFigure, KernelFigure, EpicyclesFigure, VisibilityFigure,
-  LandingFigure: LandingFigure as Figure, FrameFigure,
+  LandingFigure: LandingFigure as Figure, FrameFigure, FilmFigure: FilmFigure as Figure,
 };
 
 /** The same figures with `lang` filled in — passed to MDX as `components`. */

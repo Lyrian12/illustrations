@@ -1,0 +1,308 @@
+export const metadata = { title: "Un film de motion design à partir d'une vraie page" };
+
+
+# Un film de motion design à partir d'une vraie page
+
+**L'idée à montrer :** la page 404 raconte déjà une histoire, mais il faut y rester trente secondes et
+regarder au bon endroit. Un film choisit pour vous **où regarder, quand, et de combien se rapprocher**.
+C'est tout le métier du motion design. Le reste est de la technique, et cette leçon la détaille.
+
+<FilmFigure />
+
+Rien n'a été redessiné dans un logiciel de montage. C'est **la vraie page** qui tourne, avec sa vraie
+perle et ses vrais confettis, et un script qui la photographie 2 163 fois. Les fichiers sont dans
+`scripts/film/` :
+
+| Fichier | Rôle |
+|---|---|
+| `storyboard.ts` | ce qui se passe et quand : plans, textes, couleurs, sons |
+| `camera.ts` | les maths : ce que la caméra cadre à un instant donné |
+| `stage.ts` | le plateau, injecté dans la page : il tient l'horloge et la caméra |
+| `sound.ts` | la bande-son, calculée |
+| `render.ts` | le tournage : ouvre Chrome, prend les images, les assemble |
+
+## Pourquoi ne pas simplement enregistrer l'écran ?
+
+| Méthode | Bien pour | Limite |
+|---|---|---|
+| Enregistrer l'écran | montrer un vrai usage, vite | images sautées, zoom flou, une erreur = tout refaire |
+| After Effects, Rive, etc. | un film sans rapport avec du code | il faut tout redessiner, et recommencer si la page change |
+| **Filmer la page par script** | un film sur une interface qui existe déjà | il faut écrire du code |
+
+Avec la dernière, un zoom reste net : le SVG est redessiné à chaque taille, on n'agrandit pas des
+pixels. Et si la page change, on relance une commande. La version anglaise de ce film n'a rien coûté de plus.
+
+## Étape 1 : écrire avant de filmer
+
+Un film court a besoin d'une phrase, puis d'une suite de plans. Notre phrase : *« quelqu'un tombe dans un
+trou, sa famille cherche une solution, et c'est vous qui réparez »*.
+
+| Temps | Plan | Ce qu'on doit comprendre |
+|---|---|---|
+| 0 s | une adresse tapée | on va au mauvais endroit |
+| 3 s | le 404 se dessine | c'est une page d'erreur |
+| 5 s | on suit la perle | on s'attache à elle |
+| 10 s | gros plan, chute au ralenti | le tracé est cassé |
+| 14 s | quatre portraits rapides | chacun cherche à sa façon |
+| 24 s | le bébé, puis la main | voilà le geste |
+| 28 s | tout le monde saute | c'est réparé |
+| 32 s | le vert remplit l'image | où aller voir la page |
+
+Trois règles nous ont servi :
+
+- **Une idée par plan.** Si un plan dit deux choses, il en faut deux.
+- **Alterner large et serré.** Le large dit où l'on est, le serré dit ce que l'on ressent.
+- **Varier le rythme.** La chute est lente, les portraits sont rapides. Un film à vitesse constante endort.
+
+Dans le code, le storyboard est une simple liste de données. On peut le relire et le corriger sans
+toucher à la technique :
+
+```ts
+{ at: 6.7,  x: 8,   y: 4,  w: 112, move: 1.3, follow: 1, ease: "soft" }, // le bord, de près
+{ at: 11.9, x: 146, y: 18, w: 150, move: 0.5, ease: "whip" },            // le père
+```
+
+`x, y` est le point visé et `w` la largeur du cadre, dans les unités du dessin (480 de large). Un petit
+`w` est un gros plan.
+
+## Étape 2 : prendre le contrôle du temps
+
+Une page web avance avec la vraie horloge. Si une photo met 80 ms à être prise, l'animation a avancé de
+80 ms entre-temps, et le film saccade. Il faut donc **que le temps n'avance que quand on le dit**.
+
+Trois choses font bouger notre page, et chacune se contrôle différemment :
+
+```ts
+// 1. le JavaScript de la perle : on remplace l'horloge qu'il lit
+performance.now = () => now;
+window.requestAnimationFrame = (cb) => { queue.set(nextId, cb); return nextId++; };
+
+// 2. les animations CSS : on les met en pause, et on les place à la main
+for (const a of document.getAnimations()) {
+  if (!born.has(a)) { born.set(a, now); a.pause(); }
+  a.currentTime = now - born.get(a);
+}
+
+// 3. React : on lui laisse un instant pour afficher ce qui a changé
+await settle();
+```
+
+Ce code est injecté **avant** les scripts de la page
+(`Page.addScriptToEvaluateOnNewDocument`). Sinon, la perle garderait une référence à la vraie horloge.
+
+`born` retient le moment où chaque animation est apparue. Les confettis naissent à la 25ᵉ seconde : leur
+temps zéro est là, pas au début du film.
+
+Pour faire une image, on avance l'horloge de 1/60 s et on prend la photo. Elle peut mettre une seconde à
+arriver, la page l'attend.
+
+## Étape 3 : deux horloges, et le ralenti est gratuit
+
+Puisque c'est nous qui avançons le temps de la page, rien n'oblige à l'avancer de 1/60 s à chaque image.
+Avec 1/180 s, tout va trois fois moins vite. On a donc deux temps :
+
+- le **temps de la scène** : celui de la page. La perle tombe toujours à 7,67 s ;
+- le **temps du film** : celui du spectateur.
+
+```ts
+export const SPEED = [
+  [3, 1.3], [5, 1.3],                          // la marche, un peu plus vite que la vie
+  [7.6, 1], [7.85, 0.32], [8.1, 0.32], [8.35, 1], // la chute, au ralenti
+];
+
+if (i / FPS >= OPENING) scene += speedAt(scene) / FPS;
+```
+
+<FilmFigure view="clocks" />
+
+La pente de la courbe est la vitesse. À plat au début : l'adresse s'écrit, la scène n'a pas commencé. Elle
+s'aplatit de nouveau autour de 10 s : c'est le ralenti, juste au moment où la perle comprend.
+
+Tous les repères du storyboard sont écrits en temps de **scène**. Ainsi, on peut rallonger le ralenti
+sans décaler un seul texte ni un seul son.
+
+## Étape 4 : la caméra
+
+Il n'y a pas de caméra. Il y a le dessin, qu'on déplace et qu'on agrandit derrière une fenêtre fixe :
+
+```ts
+const zoom = 480 / f.w;
+svg.style.transform = `translate(${W / 2 - f.x * K * zoom}px, …) scale(${zoom})`;
+```
+
+<FilmFigure view="camera" />
+
+Déplacez le curseur : le cadre bleu est ce que la caméra vise, et le film montre le résultat au même instant.
+
+**Le zoom se calcule sur son logarithme.** Passer de 500 à 250, c'est « deux fois plus près ». Passer de
+250 à 125 aussi. Si l'on interpole les largeurs directement, le zoom semble accélérer brutalement à la fin.
+
+```ts
+w: Math.exp(Math.log(a.w) + (Math.log(b.w) - Math.log(a.w)) * u)
+```
+
+**Elle suit la perle avec du retard.** Collée à elle, la caméra tremblerait quand la perle tremble. À
+chaque image, elle ne rattrape que 14 % de l'écart :
+
+```ts
+eye.x += (bead.x - eye.x) * 0.14;
+```
+
+**Chaque mouvement a son caractère :**
+
+| Nom | Effet | Utilisé pour |
+|---|---|---|
+| `soft` | part et arrive doucement | suivre, se rapprocher |
+| `whip` | presque tout au milieu | passer d'un portrait à l'autre |
+| `punch` | dépasse un peu, puis revient | la réparation |
+| `drift` | lent et constant | pendant un plan « fixe » |
+
+Le `drift` est discret mais compte beaucoup : une caméra totalement immobile donne l'impression que la
+vidéo s'est arrêtée.
+
+## Étape 5 : le flou des mouvements rapides
+
+Entre deux portraits, le dessin traverse l'écran en une demi-seconde. Chaque image est nette, donc l'œil
+voit une série de positions au lieu d'un mouvement. Une vraie caméra aurait un flou, parce que son
+obturateur reste ouvert pendant que l'image bouge.
+
+On l'imite avec un flou SVG **dans un seul sens**, proportionnel à la vitesse :
+
+```ts
+blur.setAttribute("stdDeviation", `${vx * 0.15} ${vy * 0.15}`);
+world.style.filter = Math.max(vx, vy) > 24 ? "url(#motion)" : "";
+```
+
+En dessous de 24 px par image, on ne met rien : le trait doit rester parfaitement net.
+
+Pendant ce flou, le **papier change de couleur**. On modifie seulement `--background-primary`, le token de la
+page. Les ancres et la carte, qui en sont remplies, suivent toutes seules.
+
+## Étape 6 : les mots
+
+Chaque mot est dans une boîte à `overflow: hidden` et monte depuis le dessous. Les mots se suivent à 70 ms
+d'écart, ce qui se lit comme une phrase qu'on prononce.
+
+```ts
+const enter = 1 - (1 - clamp((since - i * 0.07) / 0.5)) ** 4;   // arrive vite, se pose doucement
+el.style.transform = `translateY(${(1 - enter) * 115}%)`;
+```
+
+- **Deux ou trois mots par plan.** On lit pendant qu'on regarde, pas à la place.
+- **Le texte arrive après la caméra**, jamais pendant. L'œil ne peut pas suivre deux mouvements.
+- **Toujours dans un vide du dessin.** On a déplacé la caméra pour faire de la place au texte, pas l'inverse.
+
+## Étape 7 : une main, avec de vrais événements
+
+Pour la réparation, on n'a pas simulé le résultat. On dessine un curseur, et on envoie à la page les
+événements qu'une souris enverrait :
+
+```ts
+grip.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX, clientY, pointerId: 1 }));
+```
+
+Le tracé s'accroche, les confettis partent et la famille saute parce que **la page a réagi**. Bonus : les
+yeux de la perle suivent le curseur, comme pour un vrai visiteur.
+
+Un piège : `setPointerCapture` refuse un pointeur qui n'existe pas vraiment, et l'erreur bloque le geste.
+Sur le plateau, on remplace cette fonction par une fonction vide.
+
+## Étape 8 : le tournage
+
+`render.ts` pilote Chrome par son protocole de débogage, celui qu'utilisent les outils de développement :
+
+```ts
+for (let i = 0; i < to; i++) {
+  await set.show(i);              // avance la page d'une image
+  if (i < from) continue;
+  writeFileSync(`${i}.png`, await set.shoot());
+}
+```
+
+**Pourquoi jouer les images qu'on ne garde pas ?** La perle est une *simulation* : sa position dépend de
+l'image d'avant. On ne peut pas sauter directement à la 1 500ᵉ. Mais avancer coûte très peu, c'est la
+photo qui est lente. On ouvre donc plusieurs navigateurs : chacun rejoue l'histoire depuis le début et ne
+photographie que sa part.
+
+Avant de tout tourner, on vérifie quelques images. C'est là qu'on corrige les cadrages :
+
+```bash
+bun run film -- --stills 6.5,10.7,17.4,28.3 --out /tmp/essais
+```
+
+## Étape 9 : le son
+
+Tout est calculé, sans aucun enregistrement. Un son est une suite de 48 000 nombres par seconde, et
+trois recettes suffisent :
+
+| Recette | Donne |
+|---|---|
+| une sinusoïde qui s'éteint vite | une note de marimba, un clic de clavier |
+| une sinusoïde qui glisse vers le grave ou l'aigu | la chute, le saut, le rebond |
+| du bruit filtré qui gonfle et retombe | l'air d'un mouvement de caméra |
+
+```ts
+const pluck = (at, hz, gain) =>
+  voice(at, …, (t) => Math.sin(2 * Math.PI * hz * t) * Math.exp(-t * 7));
+```
+
+**Une seule gamme pour tout.** Les notes viennent d'une gamme pentatonique (do, ré, mi, sol, la). Dans
+cette gamme, deux notes prises au hasard vont bien ensemble. Un bruitage peut donc tomber sur la musique
+sans fausse note.
+
+**Le son suit le ralenti.** Chaque repère est converti du temps de scène vers le temps du film. L'impact
+tombe toujours sur l'image de l'impact.
+
+Beaucoup de gens regardent sans le son. Le film doit se comprendre muet, et le nôtre a donc ses phrases à l'écran.
+
+## Étape 10 : assembler
+
+```bash
+ffmpeg -framerate 60 -i %05d.png -i sound.wav \
+  -c:v libx264 -crf 18 -preset slow -tune animation \
+  -pix_fmt yuv420p -movflags +faststart -c:a aac film.mp4
+```
+
+| Option | Pourquoi |
+|---|---|
+| `-crf 18` | la qualité : plus petit = plus beau et plus lourd. 18 est presque sans perte visible |
+| `-tune animation` | réglé pour les aplats et les traits nets, pas pour une photo |
+| `yuv420p` | le seul format de couleur que tous les lecteurs acceptent |
+| `+faststart` | la vidéo démarre avant d'être entièrement téléchargée |
+
+(Le script précise aussi l'espace de couleur `bt709`, sinon le vert peut changer légèrement d'un lecteur à l'autre.)
+
+## Refaire ce film, ou le vôtre
+
+Il faut Google Chrome et ffmpeg (`sudo apt install ffmpeg` sur Ubuntu).
+
+```bash
+bun run build && bun run start --port 3000
+bun run film -- --lang fr      # écrit public/films/404-fr.mp4 et son affiche
+```
+
+Pour filmer une autre page :
+
+1. **Écrivez la phrase**, puis le tableau des plans. Pas de code avant.
+2. **Changez l'adresse** dans `render.ts`, et ce qu'on cache ou garde dans `stage.ts` (`CSS` et `build`).
+3. **Placez les plans larges**, tirez quelques images fixes, puis ajoutez les gros plans.
+4. **Ajoutez les textes** dans les vides.
+5. **Réglez le rythme** avec `SPEED`, en regardant le film en entier.
+6. **Le son en dernier** : il se cale sur l'image.
+
+<Note title="Ce que cette méthode ne contrôle pas">
+Notre plateau arrête `performance.now`, `requestAnimationFrame` et les animations CSS. Une page qui utilise
+`setTimeout`, `Date.now()`, SMIL (`<animate>`) ou une vidéo a besoin d'un remplacement de plus pour chacun.
+Pour SMIL, c'est `svg.pauseAnimations()` puis `svg.setCurrentTime(t)` (leçon 19).
+</Note>
+
+## Ce que vous avez appris
+
+1. **Un film choisit où regarder.** On écrit une phrase et des plans avant de toucher au code.
+2. **Contrôler le temps** : on remplace l'horloge, on place les animations à la main, et chaque image attend sa photo.
+3. **Deux horloges** : le ralenti n'est qu'un pas de temps plus petit, et les repères restent à leur place.
+4. **La caméra est une transformation** ; le zoom s'interpole en logarithme et le suivi a du retard.
+5. **Le flou va dans le sens du mouvement**, seulement quand il est rapide.
+6. **Peu de mots, après la caméra, dans les vides.**
+7. **De vrais événements** plutôt qu'un résultat simulé.
+8. **Un son calé sur l'image**, dans une seule gamme, et un film qui se comprend sans lui.

@@ -90,6 +90,10 @@ export const LESSONS: { slug: string; title: Text; blurb: Text; sources: Source[
     sources: [{ author: "Raphael Salaja", title: "Pond", url: "https://pond.raphaelsalaja.com" }],
     title: { en: "How the landing page is built", fr: "Comment le landing page est construit" },
     blurb: { en: "Rails, rules and rings: the frame, its margins, paddings and grids, measured.", fr: "Rails, règles et anneaux : le cadre, ses marges, ses paddings et ses grilles, mesurés." } },
+  { slug: "21-motion-video",
+    sources: [],
+    title: { en: "A motion video from a live page", fr: "Un film de motion design à partir d'une vraie page" },
+    blurb: { en: "A storyboard, two clocks, a virtual camera and synthesised sound: the 404 page, filmed frame by frame.", fr: "Un storyboard, deux horloges, une caméra virtuelle et un son synthétisé : la page 404, filmée image par image." } },
 ];
 
 export function neighbours(slug: string) {

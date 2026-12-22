@@ -284,3 +284,9 @@
 .unhappy { fill: var(--figure-surface); stroke: currentColor; stroke-width: 1.2px; }
 path.unhappy { color: var(--ink); }
 rect.unhappy { color: var(--blue); }
+
+/* ─── Film (lesson 21) ──────────────────────────────────────────────── */
+.film {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+  border: 1px solid color-mix(in oklab, var(--gray-12) 18%, transparent); border-radius: 5px;
+}

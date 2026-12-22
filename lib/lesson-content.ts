@@ -26,6 +26,7 @@ export const LESSON_CONTENT: Record<Lang, Record<string, () => Promise<LessonMod
     "18-visibility": () => import("@/content/lessons/en/18-visibility.mdx"),
     "19-landing-illustrations": () => import("@/content/lessons/en/19-landing-illustrations.mdx"),
     "20-landing-structure": () => import("@/content/lessons/en/20-landing-structure.mdx"),
+    "21-motion-video": () => import("@/content/lessons/en/21-motion-video.mdx"),
   },
   fr: {
     "01-how-mdx-works": () => import("@/content/lessons/fr/01-how-mdx-works.mdx"),
@@ -48,5 +49,6 @@ export const LESSON_CONTENT: Record<Lang, Record<string, () => Promise<LessonMod
     "18-visibility": () => import("@/content/lessons/fr/18-visibility.mdx"),
     "19-landing-illustrations": () => import("@/content/lessons/fr/19-landing-illustrations.mdx"),
     "20-landing-structure": () => import("@/content/lessons/fr/20-landing-structure.mdx"),
+    "21-motion-video": () => import("@/content/lessons/fr/21-motion-video.mdx"),
   },
 };
