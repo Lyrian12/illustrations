@@ -7,12 +7,12 @@ import type { Lang } from "@/lib/i18n";
 
 /*
  * Lesson 20. The construction of the landing page itself, with the real numbers from globals.css
- * ("Frame", "Hero", "Explanation", "Skill", "Footer").
+ * ("Frame", "Hero", "Explanation", "Install", "Footer").
  *
  *   1  anatomy of one band at 1440px: viewport, gutter, rails, frame-pad, content
  *   2  the same, with a slider: the gutter is max(page-inset, (W − 1080) / 2)
  *   3  a ring on a crossing, zoomed to the pixel: bottom −4px (1px too high) vs −5px (centred)
- *   4  the bands: nav | hero | explanation | skill | footer, at 1440px
+ *   4  the bands: nav | hero | explanation | install | footer, at 1440px
  *   —  final: the bands with a width slider (the 860px and 640px breakpoints)
  *
  * Horizontally everything is to scale (k = 440 / W units per CSS pixel). Vertically the bands are a
@@ -190,12 +190,13 @@ function Bands({ W, tr }: { W: number; tr: (en: string, fr: string) => string })
   }
   rules.push({ y });
 
-  // ── skill: 120 above and below, title, sentence, the command
-  bandLabel("skill 120", y + 12);
+  // ── install: 120 above and below, title, sentence, the command
+  bandLabel(tr("command", "commande"), y + 12); // on two lines: "commande 120" would run past the sheet
+  bandLabel("120", y + 21);
   const kt = Math.min(iw * 0.55, 130);
   bar("kt", cx - kt / 2, y + 14, kt, 6);
   bar("kb", cx - kt * 0.45, y + 25, kt * 0.9, 3, true);
-  const cmd = Math.min(iw, 540 * k);
+  const cmd = Math.min(iw, 640 * k);
   box("cmd", cx - cmd / 2, y + 35, cmd, 10);
   y += 58;
   rules.push({ y, strong: true });
