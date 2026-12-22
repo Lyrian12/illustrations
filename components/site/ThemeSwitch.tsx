@@ -1,5 +1,7 @@
 "use client";
 
+import { useLayoutEffect } from "react";
+
 /**
  * Inline script for <head>: applies a saved theme *before* the first paint, so a reader who chose
  * dark never sees a white flash. It must be tiny and must never throw (storage can be blocked).
@@ -20,6 +22,17 @@ function current(): "light" | "dark" {
  * theme and there is no hydration mismatch.
  */
 export default function ThemeSwitch({ label }: { label: string }) {
+  // Changing language changes the root layout: React takes <html> back with only the attributes it
+  // knows, and the script above doesn't run again. The reader's choice is put back before the paint.
+  useLayoutEffect(() => {
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    } catch {
+      /* storage blocked: nothing was saved */
+    }
+  }, []);
+
   return (
     <button
       type="button"
