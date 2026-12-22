@@ -281,7 +281,7 @@
 }
 @keyframes pop-in { from { transform: scale(0.4); opacity: 0; } }
 
-/* agents (lesson 14): hollow = unhappy */
+/* residents (lesson 14): hollow = unhappy */
 .unhappy { fill: var(--figure-surface); stroke: currentColor; stroke-width: 1.2px; }
 path.unhappy { color: var(--ink); }
 rect.unhappy { color: var(--blue); }

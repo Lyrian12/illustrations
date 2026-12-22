@@ -11,9 +11,9 @@ import { mulberry32, randInt, shuffle } from "@/lib/random";
  * Lesson 14 — Segregation. Inspired by Vi Hart & Nicky Case's "Parable of the Polygons" (ncase.me/polygons),
  * after Thomas Schelling's 1971 model.
  *
- *   1  a grid of two kinds of agents, some empty cells    4  unhappy agents move: Step / Play
- *   2  one agent's eight neighbours                       5  a live chart of "how alike are neighbourhoods"
- *   3  the rule: unhappy if < 1/3 of neighbours alike     6  a slider for the threshold (final)
+ *   1  a grid of two kinds of residents, some empty cells    4  unhappy residents move: Step / Play
+ *   2  one resident's eight neighbours                       5  a live chart of "how alike are neighbourhoods"
+ *   3  the rule: unhappy if < 1/3 of neighbours alike        6  a slider for the threshold (final)
  */
 export const SEGREGATION_STEPS = 6;
 
@@ -59,7 +59,7 @@ function alike(cells: Cell[], i: number) {
   return { same, occupied, frac: occupied ? same / occupied : 1 };
 }
 
-/** One round: every unhappy agent (in random order) moves to a random empty cell. */
+/** One round: every unhappy resident (in random order) moves to a random empty cell. */
 function tick(cells: Cell[], threshold: number, rand: () => number): Cell[] {
   const next = cells.slice();
   const unhappy = shuffle(next.map((c, i) => i).filter((i) => next[i] !== EMPTY && alike(next, i).frac < threshold), rand);
@@ -74,7 +74,7 @@ function tick(cells: Cell[], threshold: number, rand: () => number): Cell[] {
   return next;
 }
 
-/** The metric: average "alike" fraction over all agents. */
+/** The metric: average "alike" fraction over all residents. */
 const segregation = (cells: Cell[]) => {
   let sum = 0, n = 0;
   cells.forEach((c, i) => { if (c !== EMPTY) { sum += alike(cells, i).frac; n++; } });
@@ -84,7 +84,7 @@ const segregation = (cells: Cell[]) => {
 const cx = (i: number) => GX + (i % W) * C + C / 2;
 const cy = (i: number) => GY + Math.floor(i / W) * C + C / 2;
 
-function Agent({ kind, i, happy }: { kind: Cell; i: number; happy: boolean }) {
+function Resident({ kind, i, happy }: { kind: Cell; i: number; happy: boolean }) {
   const x = cx(i), y = cy(i);
   // shape carries the kind (not only colour); filled = happy, hollow = unhappy
   const cls = `${kind === TRI ? s.dot : s.pos} ${happy ? "" : s.unhappy}`;
@@ -95,18 +95,18 @@ function Agent({ kind, i, happy }: { kind: Cell; i: number; happy: boolean }) {
   );
 }
 
-const FOCUS = 5 * W + 7; // the agent step 2 explains
+const FOCUS = 5 * W + 7; // the resident step 2 explains
 
 const TITLES_EN: Record<number, string> = {
-  1: "Step 1 · Two kinds of agents",
+  1: "Step 1 · Two kinds of residents",
   2: "Step 2 · Eight neighbours",
   3: "Step 3 · The rule",
-  4: "Step 4 · Unhappy agents move",
+  4: "Step 4 · Unhappy residents move",
   5: "Step 5 · Measure it",
 };
 
 const TITLES_FR: Record<number, string> = {
-  1: "Étape 1 · Deux sortes d'agents",
+  1: "Étape 1 · Deux sortes d'habitants",
   2: "Étape 2 · Huit voisins",
   3: "Étape 3 · La règle",
   4: "Étape 4 · Les mécontents déménagent",
@@ -169,9 +169,9 @@ export default function SegregationFigure({ step = SEGREGATION_STEPS, lang = "en
 
           {/* the board */}
           <rect className={s.cell} x={GX} y={GY} width={W * C} height={H * C} />
-          {cells.map((c, i) => (c === EMPTY ? null : <Agent key={i} kind={c} i={i} happy={!rule || alike(cells, i).frac >= threshold} />))}
+          {cells.map((c, i) => (c === EMPTY ? null : <Resident key={i} kind={c} i={i} happy={!rule || alike(cells, i).frac >= threshold} />))}
 
-          {/* step 2: one agent's neighbourhood */}
+          {/* step 2: one resident's neighbourhood */}
           {step === 2 && (
             <g>
               <rect className={s.ring} x={cx(FOCUS) - 1.5 * C} y={cy(FOCUS) - 1.5 * C} width={3 * C} height={3 * C} rx={3} />
