@@ -3,20 +3,22 @@ export const metadata = { title: "Noyaux d'image, étape par étape" };
 
 # Noyaux d'image, étape par étape
 
-**L'idée à montrer :** le flou, la netteté et la détection de contours sont la même opération avec
-des nombres différents. Chaque pixel de sortie est une **somme pondérée** des neuf pixels d'entrée qui
-l'entourent, et la grille de 3 × 3 poids est le *noyau*. La figure doit rendre cette somme visible
-pour n'importe quel pixel désigné.
+Le flou, la netteté, la détection de contours : trois effets, et **une seule opération, avec des
+nombres différents.** Chaque pixel de sortie est une **somme pondérée** des neuf pixels d'entrée qui
+l'entourent. La grille de 3 × 3 poids s'appelle le *noyau*. Je veux que tu puisses désigner
+n'importe quel pixel et voir sa somme.
 
-**Inspiré de** [Image Kernels explained visually](https://setosa.io/ev/image-kernels/) de Victor Powell
-([catalogue](/catalog/victor-image-kernels-explained-visually)). La nôtre en est une petite version
-autonome. La nouvelle technique, ce sont les **vues liées** : désigner un élément dans une vue met en
-évidence les parties correspondantes d'une autre. Code : `components/figures/KernelFigure.tsx`.
+Voici ma petite version, autonome, de
+[Image Kernels explained visually](https://setosa.io/ev/image-kernels/) de Victor Powell
+([catalogue](/catalog/victor-image-kernels-explained-visually)). La nouvelle technique, ce sont les **vues
+liées** : tu désignes un élément dans une vue, et ce qui lui correspond s'allume dans l'autre. Le
+code est dans `components/figures/KernelFigure.tsx`.
 
 ## Étape 1 : une image est une grille de nombres
 
-Une image de 16 × 16 en niveaux de gris, c'est 256 nombres de 0 (noir) à 255 (blanc). On la génère
-par le code : la leçon n'a besoin d'aucun fichier image, et chaque valeur est connue :
+Une image de 16 × 16 en niveaux de gris, c'est 256 nombres, de 0 (noir) à 255 (blanc). J'aurais pu
+prendre une photo. J'ai choisi de fabriquer l'image par le code : il n'y a aucun fichier à charger,
+et je connais chaque valeur :
 
 ```ts
 const IMAGE = rows(16, (y) => cols(16, (x) => {
@@ -26,19 +28,19 @@ const IMAGE = rows(16, (y) => cols(16, (x) => {
 }));
 ```
 
-Chaque pixel est un `<rect>` de 9 unités rempli avec `rgb(v v v)`. Ces couleurs sont des **données**,
+Chaque pixel est un `<rect>` de 9 unités, rempli avec `rgb(v v v)`. Ces couleurs sont des **données**,
 pas des couleurs de thème : elles restent les mêmes en mode clair et en mode sombre. Une image qui
 changerait avec le thème serait une autre image.
 
-Les trois éléments donnent aux noyaux de quoi travailler : des **bords francs** (le disque et la barre)
-et des **zones douces** (le dégradé).
+J'y ai mis de quoi faire travailler les noyaux : des **bords francs** (le disque et la barre) et des **zones
+douces** (le dégradé).
 
 <KernelFigure step={1} />
 
 ## Étape 2 : un noyau
 
-Le noyau, ce sont neuf poids dans une grille de 3 × 3, dessinés en petites cases avec leurs nombres.
-**Netteté** :
+Le noyau, ce sont neuf poids dans une grille de 3 × 3. Je les dessine en petites cases, avec leurs
+nombres. Voici **Netteté** :
 
 ```
  0  −1   0
@@ -46,14 +48,14 @@ Le noyau, ce sont neuf poids dans une grille de 3 × 3, dessinés en petites cas
  0  −1   0
 ```
 
-Il se place entre l'entrée et la sortie, avec `∗` (la convolution) à sa gauche et `=` à sa droite :
-la mise en page se lit comme une équation, *entrée ∗ noyau = sortie*.
+Je le place entre l'entrée et la sortie, avec `∗` (la convolution) à sa gauche et `=` à sa droite.
+Tu lis la figure comme une équation : *entrée ∗ noyau = sortie*.
 
 <KernelFigure step={2} />
 
 ## Étape 3 : un pixel de sortie
 
-Posez le noyau sur un pixel et ses huit voisins, multipliez chaque paire, et additionnez tout :
+Je pose le noyau sur un pixel et ses huit voisins, je multiplie chaque paire, et j'additionne tout :
 
 ```ts
 for (let j = 0; j < 3; j++)
@@ -61,64 +63,70 @@ for (let j = 0; j < 3; j++)
     sum += px(x + i - 1, y + j - 1) * kernel[j * 3 + i];
 ```
 
-Pour le pixel **(5, 3)**, sur le bord supérieur du disque :
+Prends le pixel **(5, 3)**, sur le bord supérieur du disque :
 
 > 56×0 + 61×−1 + 66×0 + 59×−1 + **230×5** + 230×−1 + 230×0 + 230×−1 + 230×0 = **570** → borné à 255
 
-- **L'anneau sur l'entrée** marque le bloc de 3 × 3 lu ; **l'anneau sur la sortie** marque le pixel
-  écrit. Même couleur d'accent : l'œil les relie.
+- **L'anneau sur l'entrée** marque le bloc de 3 × 3 que je lis ; **l'anneau sur la sortie** marque
+  le pixel que j'écris. Même couleur d'accent : ton œil les relie.
 - **Le bornage.** 570 n'est pas un gris valide, il devient donc 255. Son voisin sombre (4, 3) donne
-  −275 et devient 0. Un pixel plus clair que clair à côté d'un plus sombre que sombre, c'est exactement
-  à ça que ressemble la *netteté* : un contraste renforcé sur les bords.
-- **Les bords de l'image.** Les pixels hors de l'image n'existent pas, donc `px()` ramène les
-  coordonnées au pixel de bord le plus proche (« étendre »). L'original de Setosa les peint en noir.
-  Les deux se valent, mais il faut choisir, et dire lequel.
-- La somme est écrite **en HTML sous la figure**, pas dans le SVG : neuf termes, c'est trop long pour
+  −275 et devient 0. Un pixel plus clair que clair, à côté d'un pixel plus sombre que sombre : voilà
+  à quoi ressemble la *netteté*. C'est du contraste en plus sur les bords.
+- **Les bords de l'image.** Hors de l'image, il n'y a pas de pixels. `px()` prend donc le pixel de
+  bord le plus proche (« étendre »). L'original de Setosa les peint en noir. Les deux se valent,
+  mais il faut choisir, et dire lequel.
+- J'écris la somme **en HTML sous la figure**, pas dans le SVG : neuf termes, c'est trop long pour
   une ligne de texte SVG, alors que le HTML revient à la ligne.
 
 <KernelFigure step={3} />
 
 ## Étape 4 : l'image entière
 
-Faites-le pour les 256 pixels et dessinez la grille de sortie. Avec la netteté, le disque prend un
-liseré clair et un halo sombre, les côtés de la barre se durcissent, et le dégradé doux reste
-**inchangé** : dans les zones plates, les poids s'additionnent à 5 − 4 = 1, donc le pixel garde sa valeur.
+Je recommence pour les 256 pixels, et je dessine la grille de sortie. Avec la netteté, le disque
+prend un liseré clair et un halo sombre, et les côtés de la barre se durcissent. Et le dégradé ? Il
+reste **inchangé**. Dans les zones plates, les poids s'additionnent à 5 − 4 = 1 : le pixel garde sa
+valeur.
 
-Ce dernier point mérite d'être retenu : **un noyau dont les poids font 1 au total conserve la
-luminosité** (netteté, flou, identité). **Un noyau dont les poids font 0 ne montre que les
-changements** (contour, Sobel), donc les zones plates deviennent noires.
+Garde ce point en tête. **Un noyau dont les poids font 1 au total conserve la luminosité** (netteté,
+flou, identité). **Un noyau dont les poids font 0 ne montre que les changements** (contour, Sobel),
+et les zones plates deviennent noires.
 
 <KernelFigure step={4} />
 
 ## Étape 5 : survoler pour voir la somme
 
-Désormais, on peut inspecter n'importe quel pixel de sortie. Chaque `<rect>` de sortie reçoit deux
-gestionnaires qui règlent le focus :
+À toi, maintenant : tu peux inspecter n'importe quel pixel de sortie. Chaque `<rect>` de sortie
+reçoit deux gestionnaires, qui règlent le focus :
 
 ```tsx
 <rect … onPointerEnter={() => setFocus({ x, y })} onPointerDown={() => setFocus({ x, y })} />
 ```
 
-- **`onPointerEnter`** pour la souris : le survol suffit.
-- **`onPointerDown`** pour le tactile, où le survol n'existe pas : un toucher suffit.
+- **`onPointerEnter`** pour la souris : il suffit de survoler.
+- **`onPointerDown`** pour le tactile, où le survol n'existe pas : il suffit de toucher.
 
-Les deux anneaux et la somme affichée suivent le focus. C'est cela, des *vues liées* : un seul état
-(`focus`) pilote les mises en évidence à trois endroits.
+Les deux anneaux et la somme affichée suivent le focus. Voilà ce que j'appelle des *vues liées* : un
+seul état (`focus`), et trois endroits s'allument.
 
 <KernelFigure step={5} />
 
 ## Étape 6 : les préréglages
 
-Six noyaux en boutons : netteté, flou (poids 1-2-1 / 2-4-2 / 1-2-1, divisés par 16), contour, relief,
-Sobel haut, identité. Le bouton actif porte `aria-pressed` et une bordure d'accent. Les poids du flou
-sont des fractions : les cases les affichent sous la forme `2/16` plutôt que `0.125`, pour que le motif
-du noyau reste lisible.
+J'ai mis six noyaux en boutons : netteté, flou (poids 1-2-1 / 2-4-2 / 1-2-1, divisés par 16),
+contour, relief, Sobel haut, identité. Le bouton actif porte `aria-pressed` et une bordure d'accent.
+Les poids du flou sont des fractions : j'affiche `2/16` plutôt que `0.125`, pour que le motif du
+noyau reste lisible.
 
 <KernelFigure />
 
-## Ce que vous avez appris
+## Ce que je retiens
 
-1. **Une image est une grille de nombres** : dessinez les pixels comme des rects remplis avec leur valeur, pas avec des couleurs de thème.
-2. **Convolution = somme pondérée d'un voisinage.** Des poids qui font 1 gardent la luminosité ; des poids qui font 0 trouvent les bords.
-3. **Bornez et traitez les bords explicitement**, et dites quel choix vous avez fait.
-4. **Vues liées** : un seul état de focus, mis en évidence dans chaque vue qui le partage ; survol et toucher le règlent tous deux.
+1. **Une image est une grille de nombres.** Je remplis chaque rect avec sa valeur, pas avec une
+   couleur de thème.
+2. **Une convolution, c'est la somme pondérée d'un voisinage.** Des poids qui font 1 gardent la
+   luminosité, des poids qui font 0 trouvent les bords.
+3. **Je borne, je traite les bords, et je dis quel choix j'ai fait.**
+4. **Des vues liées** : un seul état de focus, montré dans chaque vue qui le partage. Le survol et
+   le toucher le règlent tous les deux.
+
+Au bout du compte, neuf nombres suffisent pour flouter une image ou la rendre nette.
