@@ -33,14 +33,14 @@ bun run film -- --lang fr
 | 11 | Gears — polar coordinates, meshing, rotation in ratio (after Bartosz Ciechanowski) | `content/lessons/en/11-gears.mdx` |
 | 12 | Shuffle Bias — matrices, seeded randomness, diverging colour (after Mike Bostock) | `content/lessons/en/12-shuffle-bias.mdx` |
 | 13 | Reservoir Sampling — step-through simulation, 10,000-run histogram (after Sam Rose) | `content/lessons/en/13-reservoir-sampling.mdx` |
-| 14 | Segregation — agent-based simulation, metric over time (after Vi Hart & Nicky Case) | `content/lessons/en/14-segregation.mdx` |
+| 14 | Segregation — residents who move, metric over time (after Vi Hart & Nicky Case) | `content/lessons/en/14-segregation.mdx` |
 | 15 | Compositing — canvas, devicePixelRatio, offscreen canvases (after Bartosz Ciechanowski) | `content/lessons/en/15-compositing.mdx` |
 | 16 | Image Kernels — convolution, linked hover views (after Victor Powell) | `content/lessons/en/16-image-kernels.mdx` |
 | 17 | Epicycles — requestAnimationFrame, computed traces, pause off-screen (after Ciechanowski & Jack Schaedler) | `content/lessons/en/17-epicycles.mdx` |
 | 18 | 2D Visibility — ray casting, polygons from sorted angles, moving gradients (after Amit Patel) | `content/lessons/en/18-visibility.mdx` |
 
 Lessons 7–18 build each figure from an empty viewBox to the finished illustration, one `step`
-at a time. Each figure is our own drawing of the technique, credited to the work that inspired it.
+at a time. Each figure is my own drawing of the technique, credited to the work that inspired it.
 
 ## Catalog: how 112 illustrations were built
 
@@ -53,7 +53,7 @@ references to the original article, source code and demos.
 - Data: `data/catalog/*.json`, one file per source group; loaded and validated by `lib/catalog.ts`.
 - Every entry was read from the original page. Steps the author doesn't spell out are flagged
   `"inferred": true` and shown with an *inferred* badge.
-- Breakdowns are summaries in our own words. Credit belongs to the original authors; read the
+- Breakdowns are summaries in my own words. Credit belongs to the original authors; read the
   originals for the full explanation.
 
 ## See the MDX compiler at work
@@ -70,7 +70,7 @@ bun run inspect content/lessons/en/03-paywall-and-free.mdx mdast
 next.config.mjs          @next/mdx: .mdx files become modules; the remark and rehype plugins
 mdx-components.tsx       overrides for markdown elements + global components (<Note>)
 content/lessons/{en,fr}/ one .mdx file per lesson and per language
-lib/mdx/                 our two build plugins:
+lib/mdx/                 the two build plugins:
   remark-prettier.mjs      formats the code blocks
   rehype-lesson.mjs        groups a lesson into bands (a step beside its figure), finds its plan
 lib/lessons.ts           the lessons in order, and the parts of the course
