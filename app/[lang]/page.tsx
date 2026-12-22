@@ -69,8 +69,8 @@ export default async function Landing({ params }: { params: Promise<{ lang: stri
           <p className="skill-body">{t.skill.body}</p>
           <CopyCommand
             runners={[
-              { id: "npm", label: "npm", command: `npx skills add ${t.skill.repo}` },
-              { id: "bun", label: "bun", command: `bunx skills add ${t.skill.repo}` },
+              { id: "npm", label: "npm", command: `npx skills ${t.skill.add}` },
+              { id: "bun", label: "bun", command: `bunx skills ${t.skill.add}` },
             ]}
             group={t.skill.runnerGroup}
             label={t.skill.copy}

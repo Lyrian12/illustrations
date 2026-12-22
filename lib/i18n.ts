@@ -31,7 +31,7 @@ export const UI = {
     skill: {
       title: "Design every illustration you want.",
       body: "The process behind these breakdowns, packaged as an agent skill. Install it, describe the figure you have in mind, and let your agent sketch it, structure it, draw its curves and set it in motion.",
-      repo: "lyriannono/svg-illustrations",
+      add: "add Lyrian12/skills --skill svg-illustrations",
       runnerGroup: "Package manager",
       copy: "Copy the command",
       copied: "Copied",
@@ -126,7 +126,7 @@ export const UI = {
     skill: {
       title: "Dessinez toutes les illustrations que vous voulez.",
       body: "La méthode derrière ces explications, réunie dans un skill pour agent. Installez-le, décrivez la figure que vous imaginez, et laissez votre agent l'esquisser, la structurer, tracer ses courbes et la mettre en mouvement.",
-      repo: "lyriannono/svg-illustrations",
+      add: "add Lyrian12/skills --skill svg-illustrations",
       runnerGroup: "Gestionnaire de paquets",
       copy: "Copier la commande",
       copied: "Copié",

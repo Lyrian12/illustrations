@@ -433,7 +433,7 @@ body { margin: 0; background: var(--background-primary); }
 }
 .command {
   display: flex; align-items: center; gap: 12px;
-  width: min(100%, 540px); margin-top: 40px; padding: 6px 6px 6px 6px;
+  width: min(100%, 640px); margin-top: 40px; padding: 6px 6px 6px 6px;
   border: 1px solid var(--rule-strong); border-radius: 5px; background: var(--background-primary);
   text-align: left;
 }
