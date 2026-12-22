@@ -88,3 +88,31 @@ export function Mother() {
     </Member>
   );
 }
+
+/* ─── Grandfather ─── at the end of the last 4's bar, fishing under the baseline */
+export function Grandfather() {
+  const water = useId();
+  return (
+    <>
+      {/* seen only between the rod's tip and the baseline: below it, under water */}
+      <clipPath id={water}><rect x="140" y="92" width="60" height="80" /></clipPath>
+      <Member x={127} y={118} d={1.5}>
+        <Body r={10} shade={shade.grandfather} look={[1, 0.5]} blink={1.3}>
+          <path className={s.glasses} d="M-7.6 -1.7a3.9 3.9 0 1 0 7.8 0a3.9 3.9 0 1 0 -7.8 0M-0.2 -1.7a3.9 3.9 0 1 0 7.8 0a3.9 3.9 0 1 0 -7.8 0" />
+        </Body>
+      </Member>
+      <g className={s.enter} style={{ animationDelay: "1.6s" }} aria-hidden="true">
+        <path className={s.rod} d="M133 122L166 92" />
+        <g clipPath={`url(#${water})`}>
+          <g className={s.catch}>
+            <path className={s.thread} d="M166 0V108" />
+            <path className={s.paper} d="M156.5 108H171L175.5 112.5V132H156.5Z" />
+            <path className={s.fold} d="M171 108V112.5H175.5" />
+            <text className={s.code} x="166" y="124">404</text>
+          </g>
+        </g>
+        <path className={s.ripple} d="M158 172H174" />
+      </g>
+    </>
+  );
+}
