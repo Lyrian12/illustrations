@@ -3,39 +3,43 @@ export const metadata = { title: "Filtre de Bloom, étape par étape" };
 
 # Filtre de Bloom, étape par étape
 
-**L'idée à montrer :** un filtre de Bloom retient un ensemble avec une simple rangée de bits. Lui
-demander « *x* est-il dans l'ensemble ? » donne l'une de deux réponses : **sûrement pas**, ou
-**peut-être**. Il ne répond jamais « non » à quelque chose que vous avez ajouté.
+Un filtre de Bloom retient un ensemble avec une simple rangée de bits. Tu lui demandes « *x* est-il
+dans l'ensemble ? », et il n'a que deux réponses : **sûrement pas**, ou **peut-être**. Il ne répond
+jamais « non » à quelque chose que tu as ajouté.
 
-**Inspiré de** [Bloom Filters](https://samwho.dev/bloom-filters/) de Sam Rose
-([fiche du catalogue](/catalog/sam-bloom-filters)), qui utilise un tableau de 32 bits et trois
-fonctions de hachage. La nôtre reprend la même forme avec notre propre dessin, et ajoute une saisie
-de texte en direct. Code : `components/figures/BloomFilterFigure.tsx`.
+Imagine un vigile qui ne retient pas les visages, seulement trois détails par visiteur. S'il manque
+un détail, il en est sûr : tu n'es jamais passé. Si les trois y sont, c'était peut-être toi. Ou
+peut-être plusieurs autres.
+
+Sam Rose l'explique dans [Bloom Filters](https://samwho.dev/bloom-filters/)
+([fiche du catalogue](/catalog/sam-bloom-filters)), avec un tableau de 32 bits et trois fonctions de
+hachage. Je garde la même forme, avec mon propre dessin, et j'ajoute un champ où tu tapes tes mots.
+Le code est dans `components/figures/BloomFilterFigure.tsx`.
 
 ## Étape 1 : 32 bits
 
-Les bits sont des cercles sur une rangée. L'espacement découle de la largeur à remplir :
+Mes bits sont des cercles sur une rangée. Leur espacement vient de la largeur à remplir :
 
 ```tsx
 const M = 32, X0 = 34, DX = 13.5, R = 5;
 const bitX = (i: number) => X0 + i * DX;   // 34 … 452,5
 ```
 
-- **31 intervalles × 13,5 = 418,5** de large, de 34 à 452,5, presque centré dans 480 (34 à gauche,
-  27,5 à droite avant le rayon). Un pas d'une demi-unité ne pose aucun problème : les coordonnées SVG
-  n'ont pas besoin d'être entières.
-- **r = 5 avec un pas de 13,5** laisse 3,5 unités entre deux bits : assez serré pour lire un tableau,
-  assez aéré pour compter.
-- Un bit à 0 est **creux** (fond de page + contour) ; un bit à 1 sera **plein**, à l'encre. C'est
-  l'encodage marche/arrêt le plus élémentaire qui soit.
-- Les indices tous les 4 bits (0, 4, 8, …) permettent de lire une position sans étiqueter les 32.
+- **31 intervalles × 13,5 = 418,5** de large, de 34 à 452,5 : c'est presque centré dans 480 (34 à
+  gauche, 27,5 à droite avant le rayon). Un pas d'une demi-unité ne pose aucun problème, les
+  coordonnées SVG n'ont pas besoin d'être entières.
+- **r = 5 avec un pas de 13,5** laisse 3,5 unités entre deux bits : assez serré pour voir un
+  tableau, assez aéré pour compter.
+- Un bit à 0 est **creux** (fond de page + contour). Un bit à 1 sera **plein**, à l'encre. Éteint,
+  allumé : c'est tout.
+- J'écris un indice tous les 4 bits (0, 4, 8, …). Tu peux lire une position sans que j'étiquette les 32.
 
 <BloomFilterFigure step={1} />
 
 ## Étape 2 : trois hachages, trois bits
 
-Un filtre de Bloom utilise `k` fonctions de hachage ; ici `k = 3`. Plutôt que trois algorithmes
-différents, on prend **un seul hachage avec trois graines** :
+Un filtre de Bloom utilise `k` fonctions de hachage ; ici `k = 3`. Je n'écris pas trois algorithmes
+différents, je prends **un seul hachage avec trois graines** :
 
 ```ts
 const SEEDS = [0x9e3779b1, 0x85ebca6b, 0xc2b2ae35];
@@ -43,32 +47,32 @@ const positions = (word: string) => SEEDS.map((seed) => fmix32(fnv1a(word, seed)
 positions("apple")   // [13, 16, 17]
 ```
 
-Le dessin :
+Pour le dessin, il me faut deux choses :
 
-- **Des lignes de rappel** : un tiret de sous le mot `(240, 108)` jusque sous chaque bit `(bitX(p), 73)`.
-  Elles sont dessinées *avant* les bits, qui se posent par-dessus.
-- **Des anneaux** : des cercles de rayon `R + 3,5` autour de chaque bit choisi, couleur d'accent.
-  L'anneau dit « celui-ci » sans modifier le bit lui-même.
+- **Des lignes de rappel** : un pointillé part de sous le mot `(240, 108)` et va jusque sous chaque
+  bit `(bitX(p), 73)`. Je les dessine *avant* les bits, qui se posent par-dessus.
+- **Des anneaux** : un cercle de rayon `R + 3,5` autour de chaque bit choisi, dans la couleur
+  d'accent. L'anneau dit « celui-ci » sans toucher au bit lui-même.
 
 <Note title="Pourquoi fmix32 ? Un vrai bug, trouvé en construisant cette figure">
-La première version utilisait `fnv1a(word, seed) % 32` sans mélange. Après l'ajout de 7 mots (16 bits
-sur 32 à 1), nous avons testé 59 autres mots. Le calcul prévoit environ **7,4** faux positifs
-(59 × 0,5³) ; nous en avons obtenu **2**. Trop peu, c'est aussi un bug : les trois « hachages »
-n'étaient pas indépendants.
+Ma première version utilisait `fnv1a(word, seed) % 32`, sans mélange. J'ai ajouté 7 mots (16 bits
+sur 32 à 1), puis j'en ai testé 59 autres. Le calcul prévoit environ **7,4** faux positifs (59 ×
+0,5³). J'en ai obtenu **2**. Tant mieux ? Eh bien non : trop peu, c'est aussi un bug. Mes trois «
+hachages » n'étaient pas indépendants.
 
 La cause : `% 32` ne garde que les 5 bits les plus bas, et dans FNV-1a ceux-ci ne dépendent que des
 bits les plus bas de l'entrée. Une multiplication propage les bits vers le haut, jamais vers le bas.
 Le finaliseur de MurmurHash3, `fmix32`, ramène les bits hauts vers le bas (`h ^= h >>> 16`, une
-multiplication, et on recommence) ; avec lui nous en avons obtenu **11**, ce qui est cohérent avec 7,4.
-**Leçon : confrontez les nombres d'une figure à la théorie.**
+multiplication, et on recommence). Avec lui, j'en ai obtenu **11**, ce qui est cohérent avec 7,4. **Ma
+leçon à moi : confronter les nombres d'une figure à la théorie.**
 </Note>
 
 <BloomFilterFigure step={2} />
 
 ## Étape 3 : ajouter met des bits à 1
 
-Ajouter un mot met ses trois bits à 1. Le tableau de bits est **déduit** de la liste des mots, au
-lieu d'être stocké à part :
+Ajouter un mot, c'est mettre ses trois bits à 1. Je ne stocke pas le tableau de bits à part, je le **déduis**
+de la liste des mots :
 
 ```tsx
 const [items, setItems] = useState(["apple", "banana", "cherry"]);
@@ -76,19 +80,20 @@ const bits = new Array(32).fill(false);
 for (const w of items) for (const p of positions(w)) bits[p] = true;
 ```
 
-Garder les *mots* comme état permet à la figure de toujours s'expliquer : on sait exactement pourquoi
-chaque bit est à 1. Trois mots devraient allumer 9 bits, mais seuls **8** le sont, parce que `banana`
-et `cherry` tombent tous deux sur le bit **22**. Partager des bits est normal, et c'est la source de
-tout ce qui suit.
+Comme je garde les *mots*, la figure peut toujours s'expliquer : on sait exactement pourquoi chaque
+bit est à 1. Trois mots devraient allumer 9 bits, mais il n'y en a que **8**, parce que `banana` et
+`cherry` tombent tous les deux sur le bit **22**. Partager un bit est normal. C'est même de là que
+vient toute la suite.
 
-La classe `.bit` anime `fill` et `stroke` en 200 ms : les bits s'allument en douceur au lieu de clignoter.
+La classe `.bit` anime `fill` et `stroke` en 200 ms : les bits s'allument en douceur au lieu de
+clignoter.
 
 <BloomFilterFigure step={3} />
 
 ## Étape 4 : taper pour prévisualiser
 
-Le champ de texte pilote directement l'aperçu. Pas de bouton « Aperçu » : anneaux et lignes de rappel
-suivent chaque frappe, car calculer trois hachages est instantané.
+Le champ de texte pilote directement l'aperçu. Je n'ai pas mis de bouton « Aperçu » : calculer trois
+hachages est instantané, alors les anneaux et les lignes de rappel suivent chaque frappe.
 
 ```tsx
 const [draft, setDraft] = useState("grape");
@@ -96,15 +101,16 @@ const word = draft.trim().toLowerCase();       // "Grape " et "grape" sont le m�
 const preview = word ? positions(word) : [];
 ```
 
-Le champ et le bouton **Ajouter** sont dans un vrai `<form>` avec `onSubmit` : la touche Entrée ajoute
-aussi le mot. **Ajouter** est désactivé pour un mot vide ou déjà ajouté, pour que le bouton ne reste
-jamais sans effet.
+Le champ et le bouton **Ajouter** sont dans un vrai `<form>` avec `onSubmit` : la touche Entrée
+ajoute aussi le mot. Je désactive **Ajouter** pour un mot vide ou déjà ajouté. Un bouton sur lequel
+on clique doit toujours faire quelque chose.
 
 <BloomFilterFigure step={4} />
 
 ## Étape 5 : peut-être, ou sûrement pas
 
-L'appartenance tient en une ligne. Le travail de la figure est de rendre la *raison* visible :
+Savoir si un mot est dans l'ensemble tient en une ligne. Le travail de la figure, c'est de te
+montrer *pourquoi* :
 
 ```ts
 const maybe = preview.every((p) => bits[p]);   // les trois anneaux autour de bits pleins ?
@@ -112,33 +118,37 @@ const maybe = preview.every((p) => bits[p]);   // les trois anneaux autour de bi
 
 - **Un anneau autour d'un bit creux** veut dire *sûrement pas* : ce mot aurait mis ce bit à 1.
   `grape` → 19, 22, 21 : le bit 22 est à 1 (grâce à banana et cherry), mais 19 et 21 ne le sont pas.
-- **Les trois anneaux autour de bits pleins** veulent dire *peut-être* : soit le mot a été ajouté,
-  soit d'autres mots ont, par hasard, allumé tous ses bits. C'est un **faux positif**.
+- **Les trois anneaux autour de bits pleins** veulent dire *peut-être*. Soit tu as ajouté ce mot,
+  soit d'autres mots ont allumé tous ses bits par hasard. C'est un **faux positif**.
 
-Essayez : ajoutez `grape`, `mango`, `kiwi` et `lemon`, puis tapez `plum`. Il n'a jamais été ajouté,
-mais le filtre répond *peut-être*.
+Essaie : ajoute `grape`, `mango`, `kiwi` et `lemon`, puis tape `plum`. Tu ne l'as jamais ajouté, et
+pourtant le filtre répond *peut-être*.
 
 <BloomFilterFigure step={5} />
 
 ## Étape 6 : à partir de quand est-ce trop plein ?
 
-La figure finale montre le calcul honnête. Avec `k = 3` hachages et une proportion `x` de bits à 1,
-les trois bits d'un mot quelconque sont à 1 avec une probabilité d'environ **x³** :
+À la fin, la figure montre son propre calcul. Avec `k = 3` hachages et une proportion `x` de bits à
+1, les trois bits d'un mot quelconque sont à 1 avec une probabilité d'environ **x³** :
 
 ```tsx
 `${setCount}/32 bits set · false-positive rate ≈ (${fill.toFixed(2)})³ = ${(fill ** 3 * 100).toFixed(1)}%`
 ```
 
-Ajoutez des mots et regardez le taux grimper : 8 bits (0,25³ = 1,6 %) deviennent 16 bits
-(0,5³ = 12,5 %). C'est pourquoi les vrais filtres dimensionnent `m` (le nombre de bits) et `k`
-(le nombre de hachages) d'après le nombre d'éléments et le taux d'erreur acceptable. Un bouton
-**Vider** remet l'ensemble à zéro pour recommencer.
+Ajoute des mots et regarde le taux grimper : 8 bits (0,25³ = 1,6 %) deviennent 16 bits (0,5³ = 12,5
+%). C'est pour ça qu'un vrai filtre choisit `m` (le nombre de bits) et `k` (le nombre de hachages)
+d'après le nombre d'éléments et le taux d'erreur qu'on accepte. Le bouton **Vider** remet l'ensemble
+à zéro, et tu recommences.
 
 <BloomFilterFigure />
 
-## Ce que vous avez appris
+## Ce que je retiens
 
-1. **Déduisez l'état dessiné de l'état source** : les bits viennent des mots, donc la figure peut toujours s'expliquer.
-2. **Lignes de rappel + anneaux** montrent *quels* éléments un calcul touche, sans les modifier.
-3. **Une saisie en direct** (sans bouton en plus) quand le calcul est instantané ; un vrai `<form>` pour la touche Entrée.
-4. **Confrontez les figures à la théorie.** Les nombres ont révélé un bug de hachages corrélés.
+1. **Je déduis ce que je dessine de ce que je sais** : les bits viennent des mots, donc la figure
+   peut toujours s'expliquer.
+2. **Des lignes de rappel et des anneaux** montrent *quels* éléments un calcul touche, sans les
+   modifier.
+3. **Une saisie en direct**, sans bouton de plus, quand le calcul est instantané. Et un vrai
+   `<form>`, pour la touche Entrée.
+4. **Je confronte mes figures à la théorie.** C'est ce qui m'a montré que mes hachages étaient
+   corrélés.

@@ -3,37 +3,43 @@ export const metadata = { title: "Bloom Filter, step by step" };
 
 # Bloom Filter, step by step
 
-**The idea to show:** a Bloom filter remembers a set using only a row of bits. Asking it
-"is *x* in the set?" gives one of two answers: **definitely not**, or **maybe**. It never
-says "no" to something you added.
+A Bloom filter remembers a set with nothing but a row of bits. You ask it "is *x* in the set?", and
+it only has two answers: **definitely not**, or **maybe**. It never says "no" to something you
+added.
 
-**Inspired by** Sam Rose's [Bloom Filters](https://samwho.dev/bloom-filters/)
-([catalog entry](/catalog/sam-bloom-filters)), which uses a 32-bit array and three hash functions.
-Ours follows the same shape with our own drawing, and adds a live text input.
-Code: `components/figures/BloomFilterFigure.tsx`.
+Picture a doorman who doesn't remember faces, only three details per visitor. If one detail is
+missing, he's certain: you've never been here. If all three are there, maybe it was you. Or maybe it
+was several other people.
+
+Sam Rose explains it in [Bloom Filters](https://samwho.dev/bloom-filters/)
+([catalog entry](/catalog/sam-bloom-filters)), with a 32-bit array and three hash functions. I keep
+the same shape, with my own drawing, and I add a field where you type your own words. The code is in
+`components/figures/BloomFilterFigure.tsx`.
 
 ## Step 1: 32 bits
 
-Bits are circles in one row. Spacing comes from the width we want to fill:
+My bits are circles in one row. Their spacing comes from the width to fill:
 
 ```tsx
 const M = 32, X0 = 34, DX = 13.5, R = 5;
 const bitX = (i: number) => X0 + i * DX;   // 34 … 452.5
 ```
 
-- **31 gaps × 13.5 = 418.5** wide, from 34 to 452.5, close to centred in 480 (34 on the left, 27.5
-  on the right before the radius). A half-unit spacing is fine: SVG coordinates don't have to be integers.
-- **r = 5 with 13.5 spacing** leaves a 3.5-unit gap: tight enough to read as one array, loose enough to count.
-- An empty bit is **hollow** (page fill + outline); a set bit will be **solid ink**. That's the most
-  basic on/off encoding there is.
-- Indices every 4 bits (0, 4, 8, …) let you read off a position without labelling all 32.
+- **31 gaps × 13.5 = 418.5** wide, from 34 to 452.5: that's nearly centred in 480 (34 on the left, 27.5
+  on the right before the radius). A half-unit step is fine, SVG coordinates don't have to be
+  integers.
+- **r = 5 with a step of 13.5** leaves 3.5 units between two bits: tight enough to see one array,
+  loose enough to count.
+- A bit at 0 is **hollow** (page fill + outline). A bit at 1 will be **solid**, in ink. Off, on:
+  that's it.
+- I write an index every 4 bits (0, 4, 8, …). You can read off a position without me labelling all 32.
 
 <BloomFilterFigure step={1} />
 
 ## Step 2: Three hashes, three bits
 
-A Bloom filter uses `k` hash functions; we use `k = 3`. Instead of three different algorithms, we
-use **one hash with three seeds**:
+A Bloom filter uses `k` hash functions; here `k = 3`. I don't write three different algorithms, I
+take **one hash with three seeds**:
 
 ```ts
 const SEEDS = [0x9e3779b1, 0x85ebca6b, 0xc2b2ae35];
@@ -41,30 +47,30 @@ const positions = (word: string) => SEEDS.map((seed) => fmix32(fnv1a(word, seed)
 positions("apple")   // [13, 16, 17]
 ```
 
-Drawing it:
+For the drawing, I need two things:
 
-- **Leaders**: a dashed line from under the word `(240, 108)` to just below each bit `(bitX(p), 73)`.
-  They're drawn *before* the bits, so the bits sit on top.
-- **Rings**: circles of `r = R + 3.5` around each chosen bit, in the accent colour. The ring says
-  "this one", without changing the bit itself.
+- **Leaders**: a dashed line goes from under the word `(240, 108)` to just below each bit
+  `(bitX(p), 73)`. I draw them *before* the bits, which sit on top.
+- **Rings**: a circle of `r = R + 3.5` around each chosen bit, in the accent colour. The ring says
+  "this one" without touching the bit itself.
 
 <Note title="Why fmix32? A real bug, found while building this">
-The first version used `fnv1a(word, seed) % 32` with no mixing. After adding 7 words (16 of 32 bits
-set) we tested 59 other words. The maths predicts about **7.4** false positives (59 × 0.5³);
-we got **2**. Too few is a bug too: it meant the three "hashes" weren't independent.
+My first version used `fnv1a(word, seed) % 32`, with no mixing. I added 7 words (16 of 32 bits set),
+then I tested 59 others. The maths predicts about **7.4** false positives (59 × 0.5³). I got **2**.
+Good news? Well, no: too few is a bug too. My three "hashes" weren't independent.
 
 The cause: `% 32` keeps only the lowest 5 bits, and in FNV-1a those depend only on the lowest bits
-of the input. A multiply carries bits upward, never down. MurmurHash3's finalizer `fmix32` folds high
-bits back down (`h ^= h >>> 16`, multiply, repeat), and with it we got **11**, which is consistent
-with 7.4. **Lesson: check a figure's numbers against theory.**
+of the input. A multiply carries bits upward, never down. MurmurHash3's finalizer, `fmix32`, folds
+the high bits back down (`h ^= h >>> 16`, a multiply, and again). With it I got **11**, which is
+consistent with 7.4. **My own lesson: check a figure's numbers against theory.**
 </Note>
 
 <BloomFilterFigure step={2} />
 
 ## Step 3: Adding sets bits
 
-Adding a word turns its three bits on. The bit array is **derived** from the list of words rather
-than stored separately:
+Adding a word means turning its three bits on. I don't store the bit array separately, I **derive**
+it from the list of words:
 
 ```tsx
 const [items, setItems] = useState(["apple", "banana", "cherry"]);
@@ -72,18 +78,19 @@ const bits = new Array(32).fill(false);
 for (const w of items) for (const p of positions(w)) bits[p] = true;
 ```
 
-Keeping the *words* as state means the figure can always explain itself: we know exactly why each
-bit is on. Three words should set 9 bits, but only **8** are set, because `banana` and `cherry` both
-hash to bit **22**. Sharing bits is normal, and it's the source of everything interesting below.
+Since I keep the *words*, the figure can always explain itself: you know exactly why each bit is on.
+Three words should set 9 bits, but there are only **8**, because `banana` and `cherry` both land on
+bit **22**. Sharing a bit is normal. It's even where everything that follows comes from.
 
-The `.bit` class transitions `fill` and `stroke` over 200 ms, so bits switch on softly instead of blinking.
+The `.bit` class transitions `fill` and `stroke` over 200 ms: the bits light up softly instead of
+blinking.
 
 <BloomFilterFigure step={3} />
 
 ## Step 4: Type to preview
 
-The text input drives the preview directly. There's no "Preview" button: the rings and leaders
-follow every keystroke, because computing three hashes is instant.
+The text field drives the preview directly. I didn't add a "Preview" button: computing three hashes
+is instant, so the rings and the leaders follow every keystroke.
 
 ```tsx
 const [draft, setDraft] = useState("grape");
@@ -91,49 +98,50 @@ const word = draft.trim().toLowerCase();       // "Grape " and "grape" are the s
 const preview = word ? positions(word) : [];
 ```
 
-The input and the **Add** button sit in a real `<form>` with `onSubmit`, so pressing Enter adds the
-word too. **Add** is disabled for an empty or already-added word, so the button never does nothing
-when clicked.
+The field and the **Add** button sit in a real `<form>` with `onSubmit`: pressing Enter adds the
+word too. I disable **Add** for an empty or already-added word. A button you click should always do
+something.
 
 <BloomFilterFigure step={4} />
 
 ## Step 5: Maybe, or definitely not
 
-Membership is one line. The figure's job is to make the *reason* visible:
+Knowing whether a word is in the set takes one line. The figure's job is to show you *why*:
 
 ```ts
 const maybe = preview.every((p) => bits[p]);   // all three rings around solid bits?
 ```
 
-- **Any ring around a hollow bit** means *definitely not*. That word would have set the bit.
-  `grape` → 19, 22, 21: bit 22 is set (thanks to banana and cherry), but 19 and 21 aren't.
-- **All three rings around solid bits** means *maybe*. Either it was added, or other words happen to
-  have set all its bits: a **false positive**.
+- **A ring around a hollow bit** means *definitely not*: that word would have set this bit. `grape`
+  → 19, 22, 21: bit 22 is set (thanks to banana and cherry), but 19 and 21 aren't.
+- **All three rings around solid bits** means *maybe*. Either you added this word, or other words
+  happened to set all its bits. That's a **false positive**.
 
-Try it: add `grape`, `mango`, `kiwi` and `lemon`, then type `plum`. It was never added, but the
+Try it: add `grape`, `mango`, `kiwi` and `lemon`, then type `plum`. You never added it, and yet the
 filter says *maybe*.
 
 <BloomFilterFigure step={5} />
 
 ## Step 6: How full is too full?
 
-The final figure shows the honest maths. With `k = 3` hashes and a fraction `x` of bits set, a
-random word's three bits are all set with probability about **x³**:
+At the end, the figure shows its own arithmetic. With `k = 3` hashes and a fraction `x` of bits set,
+any word's three bits are all set with a probability of about **x³**:
 
 ```tsx
 `${setCount}/32 bits set · false-positive rate ≈ (${fill.toFixed(2)})³ = ${(fill ** 3 * 100).toFixed(1)}%`
 ```
 
-Add words and watch the rate climb: 8 bits (0.25³ = 1.6%) becomes 16 bits (0.5³ = 12.5%). That's
-why real filters size `m` (bits) and `k` (hashes) from the number of items and the error rate you
-can accept. A **Clear** button empties the set so you can start again.
+Add words and watch the rate climb: 8 bits (0.25³ = 1.6%) becomes 16 bits (0.5³ = 12.5%). That's why
+a real filter picks `m` (the number of bits) and `k` (the number of hashes) from the number of items
+and the error rate you accept. The **Clear** button empties the set, and you start again.
 
 <BloomFilterFigure />
 
-## What you learned
+## What I take away
 
-1. **Derive drawn state from source state**: bits come from words, so the figure can always explain itself.
-2. **Leaders + rings** show *which* elements a computation touches without changing them.
-3. **Live input** (no extra buttons) when the computation is instant; a real `<form>` for Enter.
-4. **Check figures against theory.** The numbers exposed a correlated-hash bug.
-
+1. **I derive what I draw from what I know**: the bits come from the words, so the figure can always
+   explain itself.
+2. **Leaders and rings** show *which* elements a computation touches, without changing them.
+3. **Live input**, with no extra button, when the computation is instant. And a real `<form>`, for
+   the Enter key.
+4. **I check my figures against theory.** That's what showed me my hashes were correlated.
