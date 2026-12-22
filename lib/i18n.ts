@@ -110,7 +110,7 @@ export const UI = {
     notes: "Notes",
     references: "References",
     fineprint: (author: string) =>
-      `This breakdown summarises ${author}'s work in our own words to help you learn from it. All credit for the illustration goes to its author; read the original for the full explanation.`,
+      `This breakdown summarises ${author}'s work in my own words to help you learn from it. All credit for the illustration goes to its author; read the original for the full explanation.`,
     categories: {
       "explorable-essay": "Explorable essay",
       "ui-component": "UI component",
@@ -205,7 +205,7 @@ export const UI = {
     catalogIntro:
       "Des illustrations explicatives de design engineers, de développeurs et de studios, chacune décomposée en étapes de construction, avec les liens vers l'œuvre originale, son code source et ses démos quand ils existent.",
     catalogHonesty: (steps: number, stated: number, inferred: number) =>
-      `Chaque fiche a été rédigée à partir de la page originale. Sur les ${steps} étapes, ${stated} sont décrites par l'auteur ; les ${inferred} marquées « déduite » sont reconstituées à partir de ce que montre la page, faute d'explication. Vérifiez toujours l'original avant de vous fier à un détail.`,
+      `Chaque fiche a été rédigée à partir de la page originale. Sur les ${steps} étapes, ${stated} sont décrites par l'auteur ; les ${inferred} marquées « déduite » sont reconstituées à partir de ce que montre la page, faute d'explication. Vérifie toujours l'original avant de te fier à un détail.`,
     inferred: "déduite",
     inferredTitle: "Non précisé par l'auteur ; déduit de ce que montre la page.",
     search: "Chercher un titre, un auteur, une technique (ex. stroke-dashoffset)",
@@ -221,7 +221,7 @@ export const UI = {
     notes: "Notes",
     references: "Références",
     fineprint: (author: string) =>
-      `Cette fiche résume le travail de ${author} avec nos propres mots, pour en apprendre. Tout le mérite de l'illustration revient à son auteur ; lisez l'original pour l'explication complète.`,
+      `Cette fiche résume le travail de ${author} avec mes propres mots, pour que tu puisses en apprendre. Tout le mérite de l'illustration revient à son auteur ; lis l'original pour l'explication complète.`,
     categories: {
       "explorable-essay": "Essai interactif",
       "ui-component": "Composant d'interface",
