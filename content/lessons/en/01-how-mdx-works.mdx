@@ -3,44 +3,51 @@ export const metadata = { title: "How MDX files are built" };
 
 # How MDX files are built
 
-This page is an `.mdx` file: `content/lessons/en/01-how-mdx-works.mdx` (its French twin lives
-in `content/lessons/fr/`). [MDX](https://mdxjs.com/docs/what-is-mdx/) is markdown that can also
-render components as JSX. This figure is a real React component, written in the file as
-`<PaywallFigure step={3} />`.
+To me, an `.mdx` file is a page you write like a text, and that knows how to run code. The one
+you're reading is exactly that: its figure is a real React component, and in my file it takes one
+line, `<PaywallFigure step={3} />`.
 
 <PaywallFigure step={3} />
 
-So how does a text file become a page? MDX is a **compiler**. It doesn't render
-anything itself. It turns your file into a normal JavaScript module that exports a React
-component, and Next.js bundles that like any other `.tsx` file.
+[MDX](https://mdxjs.com/docs/what-is-mdx/) is markdown that can also render components as JSX. You
+can open this page in `content/lessons/en/01-how-mdx-works.mdx`; its French twin lives in
+`content/lessons/fr/`.
+
+So how does a text file become a page?
+
+Well, MDX is a **compiler**. It doesn't render anything itself: it turns your file into a normal
+JavaScript module that exports a React component, and Next.js takes it like any other `.tsx` file.
+The whole lesson is in that sentence. The rest is there to look at it up close.
 
 ## The pipeline
 
 <PipelineFigure />
 
-The compiler is built on [unified](https://unifiedjs.com), which works on **syntax trees**.
-Each stage turns one tree into another:
+The compiler is built on [unified](https://unifiedjs.com), which works on **syntax trees**. I
+picture it as a relay race: each stage receives a tree, makes another one out of it, and hands it to
+the next.
 
-| Stage | Tool | Turns | Into |
+| Stage | Tool | Receives | Hands over |
 |---|---|---|---|
 | 1. Parse | **remark** (+ `remark-mdx`) | the text of the file | **mdast**, a markdown syntax tree |
 | 2. Transform | **remark-rehype** | mdast | **hast**, an HTML syntax tree |
 | 3. Compile | **recma** | hast | **estree**, a JavaScript syntax tree |
 | 4. Print | `estree-util-to-js` | estree | JavaScript source |
 
-Plugins hook into these stages. A **remark plugin** edits the markdown tree (this project
-uses `remark-gfm` to get tables like the one above). A **rehype plugin** edits the HTML
-tree (for example, adding `id`s to headings).
+Plugins plug in between two stages. A **remark plugin** edits the markdown tree: `remark-gfm` is
+what gives me tables like this one. A **rehype plugin** edits the HTML tree, for example to add
+`id`s to headings.
 
 ## Seeing each stage
 
-This project has a script that prints every stage for one file. Try it:
+Don't take my word for it, watch it for yourself. I put a script in the project that prints every
+stage for one file:
 
 ```bash
 bun run inspect content/example.mdx
 ```
 
-`content/example.mdx` is short:
+The one I give it, `content/example.mdx`, is short:
 
 ```mdx
 import PaywallFigure from "@/components/figures/PaywallFigure";
@@ -56,10 +63,10 @@ Markdown, plus <Note>a global component</Note>.
 
 ### Stage 1: mdast
 
-remark reads the text and builds a tree. Markdown syntax becomes nodes like `heading`
-and `strong`. MDX adds three node types of its own: `mdxjsEsm` for `import`/`export`
-lines, `mdxJsxFlowElement` for a component on its own line, and `mdxJsxTextElement` for
-a component inside a paragraph.
+remark reads the text and builds a first tree. A title becomes a `heading` node, a word in bold
+becomes a `strong` node. MDX adds three node types of its own: `mdxjsEsm` for `import`/`export`
+lines, `mdxJsxFlowElement` for a component alone on its line, and `mdxJsxTextElement` for a
+component in the middle of a paragraph.
 
 ```text
 root
@@ -79,8 +86,8 @@ root
 
 ### Stage 2: hast
 
-Markdown nodes become HTML elements: `heading depth=2` becomes `<h2>` and `paragraph`
-becomes `<p>`. The MDX nodes pass through untouched.
+Markdown nodes become HTML elements: `heading depth=2` becomes `<h2>`, and `paragraph` becomes
+`<p>`. The MDX nodes pass through untouched. Their turn comes right after.
 
 ```text
 root
@@ -97,8 +104,8 @@ root
 
 ### Stages 3 and 4: JavaScript
 
-This is the real output (shortened a little). Read it slowly. Everything Next.js does
-with MDX follows from it:
+Here's what comes out at the end, shortened a little. Take your time with this block: everything
+Next.js does with MDX is in it.
 
 ```js
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
@@ -124,26 +131,26 @@ function _createMdxContent(props) {
 export default function MDXContent(props = {}) { /* wraps _createMdxContent */ }
 ```
 
-What to take from it:
+I see five things in there:
 
-1. **Markdown becomes `_components.h2`, not a plain `"h2"`.** That indirection is what lets
-   you restyle or replace any element without touching the markdown.
-2. **`_provideComponents()` is `useMDXComponents` from your `mdx-components.tsx`.** This
-   project maps `a` to Next's `<Link>` there, so every markdown link gets client-side
-   navigation.
-3. **Imports and exports pass straight through.** That's why `export const metadata` in an MDX
-   file is a plain export that the page around it can read (this course uses it for page titles).
-4. **Components you didn't import are looked up in `_components`.** `<Note>` is registered
-   once in `mdx-components.tsx`, so any lesson can use it. If you forget to register it,
-   you get the `_missingMdxReference` error at runtime.
-5. **`props.components` wins last.** Whoever *renders* the MDX can pass components in. That's how
-   this course makes every figure speak the page's language: the lessons don't import figures at all;
-   the page renders `<Lesson components={{ PaywallFigure: (p) => <PaywallFigure {...p} lang="fr" /> }} />`,
-   and links get the `/en` or `/fr` prefix the same way.
+1. **Markdown becomes `_components.h2`, not a plain `"h2"`.** That detour looks like nothing, but
+   it's what lets me restyle or replace any element without touching the markdown.
+2. **`_provideComponents()` is `useMDXComponents`, from your `mdx-components.tsx`.** In mine, I map
+   `a` to Next's `<Link>`, so every link written in markdown gets client-side navigation.
+3. **Imports and exports pass straight through.** `export const metadata` stays a plain export that
+   the page around it can read. That's how my lessons give the page its title.
+4. **A component you didn't import is looked up in `_components`.** I registered `<Note>` once, in
+   `mdx-components.tsx`, and every lesson uses it. Forget to register it, and you get the
+   `_missingMdxReference` error at runtime.
+5. **`props.components` has the last word.** Whoever *renders* the MDX can pass components in. I use
+   it so that every figure speaks the page's language: my lessons don't import any figure, it's the
+   page that renders
+   `<Lesson components={{ PaywallFigure: (p) => <PaywallFigure {...p} lang="fr" /> }} />`. Links get
+   the `/en` or `/fr` prefix the same way.
 
 ## How Next.js connects it
 
-Three files do all the wiring:
+The wiring is shorter than you'd think. Here's the configuration:
 
 ```js
 // next.config.mjs
@@ -154,31 +161,35 @@ const withMDX = createMDX({ options: { remarkPlugins: ["remark-gfm"] } });
 export default withMDX(nextConfig);
 ```
 
-- **`createMDX`** registers a loader so any imported `.mdx` file goes through the pipeline
-  above. It compiles with `providerImportSource: "next-mdx-import-source-file"` and aliases
-  that name to your root `mdx-components.tsx`. That's the `#mdx-components` import in the
-  compiled output.
-- **`pageExtensions`** includes `mdx`, so an `app/**/page.mdx` file would be a route by itself.
-  This course started that way; with two languages, the lessons moved to `content/lessons/{en,fr}/`
-  and one route, `app/[lang]/lessons/[slug]/page.tsx`, imports the right file.
-- **`mdx-components.tsx`** at the project root is required. It exports `useMDXComponents()`.
+- **`createMDX`** registers a loader: any imported `.mdx` file goes through the pipeline you just
+  saw. It compiles with `providerImportSource: "next-mdx-import-source-file"` and points that name
+  to the `mdx-components.tsx` at the root. That's where the `#mdx-components` import in the compiled
+  output comes from.
+- **`pageExtensions`** includes `mdx`, so an `app/**/page.mdx` file would be a route by itself. I
+  started this course that way. Then I wanted it in two languages, so I moved the lessons to
+  `content/lessons/{en,fr}/`, and one single route, `app/[lang]/(course)/lessons/[slug]/page.tsx`,
+  imports the right file.
+- **`mdx-components.tsx`**, at the project root, is required. It exports `useMDXComponents()`.
 
 <Note title="Turbopack">
-Next 16 runs `next dev` on Turbopack, which is written in Rust. You can't pass it JavaScript
-functions, so plugins are named by **string**: `"remark-gfm"`, not an imported `remarkGfm`.
-A plugin whose options aren't plain JSON won't work there yet.
+Next 16 runs `next dev` on Turbopack, which is written in Rust. You can't pass it a JavaScript
+function, so I name my plugins by **string**: `"remark-gfm"`, not an imported `remarkGfm`. A plugin
+whose options aren't plain JSON doesn't work there yet.
 </Note>
 
 ## Writing MDX without surprises
 
-- **Leave blank lines around block components.** `<PaywallFigure />` on its own line,
-  surrounded by blank lines, is a block (`mdxJsxFlowElement`). Inside a sentence it's inline,
-  and gets wrapped in a `<p>`.
-- **`<` and `{` mean JSX in prose.** To write a literal one, put it in backticks or escape it as `\{`.
-- **It's JSX, not HTML.** Use `className`, `style={{ … }}`, self-closing `<br />`, and
-  `{/* comments */}`. HTML comments throw an error.
-- **Markdown inside a component** works when it's separated by blank lines. See the
-  `<Note>` above.
+Four rules to keep in mind when you write:
 
-Now on to the figures themselves.
+- **Leave blank lines around block components.** `<PaywallFigure />` alone on its line, with blank
+  lines around it, is a block (`mdxJsxFlowElement`). In the middle of a sentence it's inline, and
+  ends up wrapped in a `<p>`.
+- **`<` and `{` mean JSX, even inside a sentence.** To write a literal one, put it in backticks or
+  escape it: `\{`.
+- **It's JSX, not HTML.** Use `className`, `style={{ … }}`, a self-closing `<br />`, and
+  `{/* comments */}`. An HTML comment throws an error.
+- **Markdown works inside a component too**, as long as its tags are alone on their line. That's how
+  I wrote the `<Note>` just above.
 
+At the end of the day, an MDX file is a React component you write like a text. Now that you know
+where the page comes from, on to what I put in it: the figures.

@@ -3,44 +3,51 @@ export const metadata = { title: "Comment les fichiers MDX sont construits" };
 
 # Comment les fichiers MDX sont construits
 
-Cette page est un fichier `.mdx` : `content/lessons/fr/01-how-mdx-works.mdx` (sa version anglaise
-se trouve dans `content/lessons/en/`). [MDX](https://mdxjs.com/docs/what-is-mdx/), c'est du markdown
-qui peut aussi afficher des composants en JSX. Cette figure est un vrai composant React, écrit
-dans le fichier sous la forme `<PaywallFigure step={3} />`.
+Pour moi, un fichier `.mdx` est une page qu'on écrit comme un texte, et qui sait faire tourner du
+code. Celle que tu lis en est une : sa figure est un vrai composant React, et dans mon fichier elle
+tient en une ligne, `<PaywallFigure step={3} />`.
 
 <PaywallFigure step={3} />
 
-Alors comment un fichier texte devient-il une page ? MDX est un **compilateur**. Il n'affiche rien
-lui-même : il transforme votre fichier en un module JavaScript ordinaire qui exporte un composant
-React, et Next.js l'intègre comme n'importe quel fichier `.tsx`.
+[MDX](https://mdxjs.com/docs/what-is-mdx/), c'est du markdown qui peut aussi afficher des composants
+en JSX. Tu peux ouvrir cette page dans `content/lessons/fr/01-how-mdx-works.mdx` ; sa version
+anglaise est dans `content/lessons/en/`.
+
+Alors, comment un fichier texte devient-il une page ?
+
+Eh bien, MDX est un **compilateur**. Il n'affiche rien lui-même : il transforme ton fichier en un
+module JavaScript ordinaire qui exporte un composant React, et Next.js le prend comme n'importe quel
+fichier `.tsx`. Toute la leçon est dans cette phrase. Le reste sert à la voir de près.
 
 ## Le pipeline
 
 <PipelineFigure />
 
-Le compilateur repose sur [unified](https://unifiedjs.com), qui travaille sur des **arbres syntaxiques**.
-Chaque étape transforme un arbre en un autre :
+Le compilateur repose sur [unified](https://unifiedjs.com), qui travaille sur des **arbres
+syntaxiques**. Je me le représente comme une course de relais : chaque étape reçoit un arbre, en
+fait un autre, et le passe à la suivante.
 
-| Étape | Outil | Transforme | En |
+| Étape | Outil | Reçoit | Rend |
 |---|---|---|---|
 | 1. Analyse | **remark** (+ `remark-mdx`) | le texte du fichier | **mdast**, un arbre syntaxique markdown |
 | 2. Transformation | **remark-rehype** | mdast | **hast**, un arbre syntaxique HTML |
 | 3. Compilation | **recma** | hast | **estree**, un arbre syntaxique JavaScript |
 | 4. Impression | `estree-util-to-js` | estree | du code source JavaScript |
 
-Les plugins se branchent sur ces étapes. Un **plugin remark** modifie l'arbre markdown (ce projet
-utilise `remark-gfm` pour obtenir des tableaux comme celui-ci). Un **plugin rehype** modifie l'arbre
-HTML (par exemple pour ajouter des `id` aux titres).
+Les plugins se branchent entre deux étapes. Un **plugin remark** modifie l'arbre markdown : c'est
+`remark-gfm` qui me donne des tableaux comme celui-ci. Un **plugin rehype** modifie l'arbre HTML,
+par exemple pour ajouter des `id` aux titres.
 
 ## Voir chaque étape
 
-Ce projet contient un script qui affiche toutes les étapes pour un fichier. Essayez :
+Ne me crois pas sur parole, regarde par toi-même. J'ai mis dans le projet un script qui affiche
+toutes les étapes pour un fichier :
 
 ```bash
 bun run inspect content/example.mdx
 ```
 
-`content/example.mdx` est court :
+Celui que je lui donne, `content/example.mdx`, est court :
 
 ```mdx
 import PaywallFigure from "@/components/figures/PaywallFigure";
@@ -56,10 +63,10 @@ Markdown, plus <Note>a global component</Note>.
 
 ### Étape 1 : mdast
 
-remark lit le texte et construit un arbre. La syntaxe markdown devient des nœuds comme `heading`
-et `strong`. MDX ajoute trois types de nœuds à lui : `mdxjsEsm` pour les lignes `import`/`export`,
-`mdxJsxFlowElement` pour un composant seul sur sa ligne, et `mdxJsxTextElement` pour un composant
-au milieu d'un paragraphe.
+remark lit le texte et construit un premier arbre. Un titre devient un nœud `heading`, un mot en
+gras devient un nœud `strong`. MDX ajoute trois types de nœuds à lui : `mdxjsEsm` pour les lignes
+`import`/`export`, `mdxJsxFlowElement` pour un composant seul sur sa ligne, et `mdxJsxTextElement`
+pour un composant au milieu d'un paragraphe.
 
 ```text
 root
@@ -79,8 +86,8 @@ root
 
 ### Étape 2 : hast
 
-Les nœuds markdown deviennent des éléments HTML : `heading depth=2` devient `<h2>` et `paragraph`
-devient `<p>`. Les nœuds MDX passent sans être touchés.
+Les nœuds markdown deviennent des éléments HTML : `heading depth=2` devient `<h2>`, et `paragraph`
+devient `<p>`. Les nœuds MDX passent sans être touchés. Leur tour vient juste après.
 
 ```text
 root
@@ -97,14 +104,14 @@ root
 
 ### Étapes 3 et 4 : JavaScript
 
-Voici la vraie sortie (un peu raccourcie). Lisez-la lentement : tout ce que Next.js fait avec MDX
-en découle.
+Voici ce qui sort au bout, un peu raccourci. Prends ton temps sur ce bloc : tout ce que Next.js fait
+avec MDX est dedans.
 
 ```js
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useMDXComponents as _provideComponents } from "#mdx-components";
-import PaywallFigure from "@/components/figures/PaywallFigure";   // votre import, conservé tel quel
-export const metadata = { title: "Example" };                     // votre export, conservé tel quel
+import PaywallFigure from "@/components/figures/PaywallFigure";   // ton import, conservé tel quel
+export const metadata = { title: "Example" };                     // ton export, conservé tel quel
 
 function _createMdxContent(props) {
   const _components = {
@@ -124,25 +131,28 @@ function _createMdxContent(props) {
 export default function MDXContent(props = {}) { /* enveloppe _createMdxContent */ }
 ```
 
-Ce qu'il faut en retenir :
+J'y vois cinq choses :
 
-1. **Le markdown devient `_components.h2`, pas un simple `"h2"`.** C'est cette indirection qui
-   permet de restyler ou de remplacer n'importe quel élément sans toucher au markdown.
-2. **`_provideComponents()`, c'est `useMDXComponents` de votre `mdx-components.tsx`.** Ce projet y
-   associe `a` au `<Link>` de Next, si bien que chaque lien markdown bénéficie de la navigation côté client.
-3. **Les imports et exports passent tels quels.** C'est pourquoi `export const metadata` dans un
-   fichier MDX est un simple export que la page qui l'entoure peut lire (ce cours s'en sert pour les titres).
-4. **Les composants non importés sont cherchés dans `_components`.** `<Note>` est déclaré une seule
-   fois dans `mdx-components.tsx`, donc toutes les leçons peuvent l'utiliser. Si vous oubliez de le
-   déclarer, vous obtenez l'erreur `_missingMdxReference` à l'exécution.
-5. **`props.components` a le dernier mot.** Celui qui *affiche* le MDX peut lui passer des composants.
-   C'est ainsi que ce cours fait parler chaque figure dans la langue de la page : les leçons n'importent
-   aucune figure ; la page affiche `<Lesson components={{ PaywallFigure: (p) => <PaywallFigure {...p} lang="fr" /> }} />`,
-   et les liens reçoivent le préfixe `/en` ou `/fr` de la même façon.
+1. **Le markdown devient `_components.h2`, pas un simple `"h2"`.** Ce détour a l'air de rien, mais
+   c'est lui qui me permet de restyler ou de remplacer n'importe quel élément sans toucher au
+   markdown.
+2. **`_provideComponents()`, c'est `useMDXComponents`, dans ton fichier `mdx-components.tsx`.** Dans
+   le mien, j'associe `a` au `<Link>` de Next : chaque lien écrit en markdown profite de la
+   navigation côté client.
+3. **Les imports et les exports passent tels quels.** `export const metadata` reste un simple
+   export, que la page autour peut lire. C'est comme ça que mes leçons donnent leur titre à la page.
+4. **Un composant que tu n'importes pas est cherché dans `_components`.** J'ai déclaré `<Note>` une
+   seule fois, dans `mdx-components.tsx`, et toutes les leçons s'en servent. Oublie de le déclarer,
+   et tu auras l'erreur `_missingMdxReference` à l'exécution.
+5. **`props.components` a le dernier mot.** Celui qui *affiche* le MDX peut lui passer des
+   composants. Je m'en sers pour que chaque figure parle la langue de la page : mes leçons
+   n'importent aucune figure, c'est la page qui affiche
+   `<Lesson components={{ PaywallFigure: (p) => <PaywallFigure {...p} lang="fr" /> }} />`. Les liens
+   reçoivent le préfixe `/en` ou `/fr` de la même façon.
 
 ## Comment Next.js branche le tout
 
-Trois fichiers font tout le câblage :
+Le câblage est plus court qu'on ne le croit. Voici la configuration :
 
 ```js
 // next.config.mjs
@@ -153,30 +163,35 @@ const withMDX = createMDX({ options: { remarkPlugins: ["remark-gfm"] } });
 export default withMDX(nextConfig);
 ```
 
-- **`createMDX`** enregistre un loader : tout fichier `.mdx` importé passe par le pipeline ci-dessus.
-  Il compile avec `providerImportSource: "next-mdx-import-source-file"` et fait pointer ce nom vers
-  le `mdx-components.tsx` à la racine. C'est l'import `#mdx-components` dans la sortie compilée.
+- **`createMDX`** enregistre un loader : tout fichier `.mdx` importé passe par le pipeline que tu
+  viens de voir. Il compile avec `providerImportSource: "next-mdx-import-source-file"` et fait
+  pointer ce nom vers le `mdx-components.tsx` à la racine. Voilà d'où vient l'import
+  `#mdx-components` dans la sortie compilée.
 - **`pageExtensions`** inclut `mdx`, donc un fichier `app/**/page.mdx` serait une route à lui seul.
-  Ce cours a commencé ainsi ; avec deux langues, les leçons ont déménagé dans `content/lessons/{en,fr}/`
-  et une seule route, `app/[lang]/lessons/[slug]/page.tsx`, importe le bon fichier.
-- **`mdx-components.tsx`** à la racine du projet est obligatoire. Il exporte `useMDXComponents()`.
+  J'ai commencé ce cours comme ça. Puis je l'ai voulu en deux langues, alors j'ai déménagé les
+  leçons dans `content/lessons/{en,fr}/`, et une seule route,
+  `app/[lang]/(course)/lessons/[slug]/page.tsx`, importe le bon fichier.
+- **`mdx-components.tsx`**, à la racine du projet, est obligatoire. Il exporte `useMDXComponents()`.
 
 <Note title="Turbopack">
-Next 16 lance `next dev` avec Turbopack, écrit en Rust. On ne peut pas lui passer de fonctions
-JavaScript, donc les plugins sont désignés par une **chaîne** : `"remark-gfm"`, et non un `remarkGfm`
+Next 16 lance `next dev` avec Turbopack, écrit en Rust. On ne peut pas lui passer une fonction
+JavaScript, alors je désigne mes plugins par une **chaîne** : `"remark-gfm"`, et non un `remarkGfm`
 importé. Un plugin dont les options ne sont pas du JSON pur n'y fonctionne pas encore.
 </Note>
 
 ## Écrire du MDX sans surprises
 
-- **Laissez des lignes vides autour des composants de bloc.** `<PaywallFigure />` seul sur sa ligne,
-  entouré de lignes vides, est un bloc (`mdxJsxFlowElement`). Au milieu d'une phrase, il est en ligne
-  et se retrouve enveloppé dans un `<p>`.
-- **`<` et `{` signifient JSX dans la prose.** Pour écrire l'un ou l'autre littéralement, mettez-le entre
-  backticks ou échappez-le : `\{`.
-- **C'est du JSX, pas du HTML.** Utilisez `className`, `style={{ … }}`, un `<br />` auto-fermant et
-  `{/* commentaires */}`. Les commentaires HTML provoquent une erreur.
-- **Du markdown dans un composant** fonctionne s'il est séparé par des lignes vides. Voyez la `<Note>`
-  ci-dessus.
+Quatre règles à garder en tête quand tu écris :
 
-Passons maintenant aux figures elles-mêmes.
+- **Laisse des lignes vides autour des composants de bloc.** `<PaywallFigure />` seul sur sa ligne,
+  entouré de lignes vides, est un bloc (`mdxJsxFlowElement`). Au milieu d'une phrase, il est en
+  ligne et se retrouve enveloppé dans un `<p>`.
+- **`<` et `{` veulent dire JSX, même dans une phrase.** Pour écrire l'un ou l'autre littéralement,
+  mets-le entre backticks ou échappe-le : `\{`.
+- **C'est du JSX, pas du HTML.** Utilise `className`, `style={{ … }}`, un `<br />` qui se ferme tout
+  seul et `{/* commentaires */}`. Un commentaire HTML provoque une erreur.
+- **Le markdown marche aussi à l'intérieur d'un composant**, à condition que ses balises soient
+  seules sur leur ligne. J'ai écrit la `<Note>` juste au-dessus comme ça.
+
+Au bout du compte, un fichier MDX est un composant React que tu écris comme un texte. Maintenant que
+tu sais d'où vient la page, passons à ce que je mets dedans : les figures.
