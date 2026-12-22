@@ -82,11 +82,12 @@ bun run film -- --lang en          # or the 404 page
 
 ## Catalog: how 112 illustrations were built
 
-`/catalog` breaks down explanatory illustrations by design and software engineers (Josh W. Comeau,
-Bartosz Ciechanowski, Sam Rose, Amit Patel, Maxime Heckel, Emil Kowalski, Rauno Freiberg, Nicky Case,
-Mike Bostock, Bret Victor, Distill, Codrops authors, and the GitHub, Stripe, Shopify, Linear and Vercel
-teams). Each entry has what the illustration teaches, what it's built with, 4–6 build steps, and
-references to the original article, source code and demos.
+[The catalog](https://illustrationsgallery.vercel.app/en/catalog) breaks down explanatory
+illustrations by design and software engineers (Josh W. Comeau, Bartosz Ciechanowski, Sam Rose, Amit
+Patel, Maxime Heckel, Emil Kowalski, Rauno Freiberg, Nicky Case, Mike Bostock, Bret Victor, Distill,
+Codrops authors, and the GitHub, Stripe, Shopify, Linear and Vercel teams). Each entry has what the
+illustration teaches, what it's built with, 4–6 build steps, and references to the original article,
+source code and demos.
 
 - Data: `data/catalog/*.json`, one file per source group; loaded and validated by `lib/catalog.ts`.
 - Every entry was read from the original page. Steps the author doesn't spell out are flagged
