@@ -29,7 +29,8 @@ export default function Grid({
       {xs.filter((v, i) => i % 2 === 0 && v < x + width - 16).map((v) => (
         <text key={`tx${v}`} className={s.gridText} x={v + 2} y={y + height - 2}>{v}</text>
       ))}
-      {ys.map((v) => (
+      {/* any lower, a label would sit on the 0 of the x axis */}
+      {ys.filter((v) => v <= y + height - 8).map((v) => (
         <text key={`ty${v}`} className={s.gridText} x={x + 2} y={v - 2}>{v}</text>
       ))}
       <rect className={s.viewport} x={x} y={y} width={width} height={height} />
