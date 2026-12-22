@@ -2,7 +2,17 @@
 import type { MDXContent } from "mdx/types";
 import type { Lang } from "./i18n";
 
-export type LessonModule = { default: MDXContent; metadata?: { title?: string } };
+/** What lib/mdx/rehype-lesson.mjs found in a lesson: how it is laid out, its sections, how long it takes. */
+export type Outline = {
+  /** "steps": one figure per section, shown beside it. "essay": everything else. */
+  kind: "steps" | "essay";
+  sections: { id: string; title: string }[];
+  /** steps without the closing recap, or parts */
+  count: number;
+  minutes: number;
+};
+
+export type LessonModule = { default: MDXContent; metadata?: { title?: string }; outline?: Outline };
 
 export const LESSON_CONTENT: Record<Lang, Record<string, () => Promise<LessonModule>>> = {
   en: {
