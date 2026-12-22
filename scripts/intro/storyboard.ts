@@ -40,6 +40,9 @@ const system = (n: number) => `.system[data-step="${n}"]`;
 
 const EXPLORE = ".site-header a.button--primary";
 
+/** The lessons that share the frame, one more on each hit. */
+export const FOUR = [14, 12, 18, 11];
+
 /** The record is spun back: what was shown from `back` to `from` goes by in reverse. */
 export const REWIND = { from: 28, to: 29.75, back: 13.5 };
 
@@ -89,5 +92,13 @@ export const SHOTS: Shot[] = [
       { at: 48, on: "part 3", w: 1360, move: 0.6, ease: "whip", tilt: [28, 0, -5], pan: [0, 90] },
       { at: 50, on: "part 4", w: 1360, move: 0.6, ease: "whip", tilt: [20, 0, 0], pan: [0, 40] },
     ],
+  },
+  {
+    name: "four", from: 52, to: 56, page: "/lessons", age: 4,
+    camera: [
+      { at: 52, on: "frame", w: 1920 },
+      { at: 56, on: "panel 4", w: 1061, move: 0.6, ease: "leave" }, // the wheels where the next shot finds them
+    ],
+    clocks: [{ on: ".panel:nth-child(4) svg", keys: [[52, 0]] }],
   },
 ];

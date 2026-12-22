@@ -1,7 +1,7 @@
-import { clamp, EASE, viewAt, type Stop, type View } from "./camera";
-import { all, box, css, letter, mark, onPage, put, rise, words } from "./page";
+import { clamp, EASE, viewAt, way, type Stop, type View } from "./camera";
+import { all, box, buttonOf, carry, css, letter, mark, middle, onPage, put, rise, words } from "./page";
 import type { Film } from "./stage";
-import { REWIND, type Lang } from "./storyboard";
+import { FOUR, REWIND, type Lang } from "./storyboard";
 import { later } from "./time";
 
 /** What each shot does that a camera alone can't. */
@@ -100,7 +100,71 @@ function lessons(): Act {
   };
 }
 
+// ── four lessons, four hits ──────────────────────────────────────────
+// [left, top, width, height], in parts of the frame, when there are one, two, three, four of them
+const SHARES = [
+  [[0, 0, 1, 1]],
+  [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]],
+  [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 1, 0.5]],
+  [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]],
+];
+const ENTRANCES = [[0, 0, 1, 1], [1, 0, 0.5, 1], [0, 1, 1, 0.5], [1, 0.5, 0.5, 0.5]];
+
+function four(): Act {
+  const WAY: [number, number, number][] = [[54.2, 196, 128], [54.8, 272, 136], [55.3, 344, 104], [55.8, 344, 48], [56.2, 290, 44]];
+  let panels: HTMLElement[];
+  let next: HTMLButtonElement;
+  let move: ReturnType<typeof carry>;
+  let rounds = 0;
+  const place = (panel: HTMLElement, share: number[]) => {
+    const [left, top, width, height] = share.map((v) => `${(v * 100).toFixed(3)}%`);
+    Object.assign(panel.style, { left, top, width, height });
+  };
+  return {
+    async set({ world }) {
+      mark("frame", 960, 540);
+      await wake();
+      css(`
+        .sheet { position: absolute; left: 0; top: 0; z-index: 30; width: 1920px; height: 1080px; background: var(--background-primary); box-shadow: 0 0 0 4000px var(--background-primary); }
+        .panel { position: absolute; box-sizing: border-box; container-type: size; padding: 0 !important; min-height: 0 !important; background: var(--background-primary); border: 1px dashed var(--rule-strong); overflow: hidden; }
+        .panel::after { display: none !important; }
+        .panel .in { position: absolute; inset: 7cqmin 7cqmin 5cqmin; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 3cqmin; }
+        .panel .picture { height: auto; min-height: 0; }
+        .panel .name { font-size: 8cqmin; line-height: 1.15; font-weight: 500; letter-spacing: -0.035em; white-space: nowrap; }
+        .panel .name span { color: var(--gray-10); margin-right: 0.35em; }
+      `);
+      const sheet = put(world, "sheet");
+      const list = cards();
+      panels = FOUR.map((n) => {
+        const card = list[n - 1];
+        const panel = put(sheet, "panel course", `<div class="in"><div class="name"><span>${n}</span>${card.querySelector("h3 a")!.textContent}</div></div>`);
+        panel.firstElementChild!.prepend(card.querySelector(".picture")!);
+        return panel;
+      });
+      panels.forEach((panel, i) => place(panel, SHARES[3][i]));
+      const last = middle(panels[3].querySelector("svg")!); // the camera is going to enter this one
+      mark("panel 4", last.x, last.y);
+      next = buttonOf(panels[0], /^(Pas|Step)$/);
+      move = carry(panels[2].querySelector("circle[role]")!);
+    },
+    play(beat) {
+      // the residents move house on every half-beat
+      if (rounds < Math.floor((beat - 52) * 2)) { rounds++; next.click(); }
+      if (beat >= WAY[0][0]) move(way(WAY, beat));
+      const n = Math.min(3, Math.floor(beat - 52 + 0.04)); // on the hit, not after it
+      const u = n === 0 ? 1 : EASE.land(clamp((beat - 52 + 0.04 - n) / 0.5));
+      panels.forEach((panel, i) => {
+        panel.style.visibility = i <= n ? "visible" : "hidden";
+        if (i > n) return;
+        const [a, b] = [n > 0 && i < n ? SHARES[n - 1][i] : ENTRANCES[i], SHARES[n][i]];
+        place(panel, a.map((v, k) => v + (b[k] - v) * u));
+      });
+    },
+  };
+}
+
 export const ACTS: Record<string, Act> = {
   landing: landing(),
   lessons: lessons(),
+  four: four(),
 };
