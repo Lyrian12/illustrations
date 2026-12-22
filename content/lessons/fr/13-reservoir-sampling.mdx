@@ -3,20 +3,22 @@ export const metadata = { title: "Échantillonnage par réservoir, étape par é
 
 # Échantillonnage par réservoir, étape par étape
 
-**L'idée à montrer :** on peut tirer un échantillon aléatoire équitable de *k* éléments dans un flux
-sans connaître sa longueur et sans le stocker. Chaque nouvel élément remplace une case au hasard avec
-une probabilité *k / n*. Deux choses doivent être visibles : **la décision** pour chaque carte, et
-**la preuve** que c'est équitable.
+Comment tirer *k* cartes au hasard dans un flux, sans savoir combien il en passera et sans les
+garder ? Chaque nouvelle carte remplace une case au hasard, avec une probabilité *k / n*. **Je veux
+que tu voies deux choses : la décision prise pour chaque carte, et la preuve que c'est équitable.**
 
-**Inspiré de** [Reservoir Sampling](https://samwho.dev/reservoir-sampling/) de Sam Rose
-([catalogue](/catalog/sam-reservoir-sampling)), qui utilise des cartes à jouer et des flux de logs.
-Cette figure est la nôtre. La nouvelle technique est une **simulation pas à pas** : la figure est une
-fonction pure de « combien de cartes sont arrivées », plus un **histogramme** sur 10 000 tirages.
-Code : `components/figures/ReservoirFigure.tsx`.
+Dans [Reservoir Sampling](https://samwho.dev/reservoir-sampling/)
+([catalogue](/catalog/sam-reservoir-sampling)), Sam Rose le montre avec des cartes à jouer et des
+flux de logs. J'ai gardé les cartes, et j'ai fait ma propre figure.
+
+Ce qui est nouveau dans le cours, c'est la **simulation pas à pas** : la figure est une fonction
+pure de « combien de cartes sont arrivées ». J'y ajoute un **histogramme** sur 10 000 tirages. Le
+code est dans `components/figures/ReservoirFigure.tsx`.
 
 ## Étape 1 : le flux et le réservoir
 
-Deux rangées qui montrent les deux rôles : le **flux** (20 cartes numérotées) et le **réservoir** (4 cases).
+Je dessine deux rangées, une par rôle : le **flux** (20 cartes numérotées) et le **réservoir** (4
+cases).
 
 ```tsx
 const N = 20, K = 4;
@@ -25,17 +27,17 @@ const cardX = (c: number) => SX + (c - 1) * SDX;    // les cartes sont numérot�
 const SLOTS_X = (480 - (K * 36 + (K - 1) * 12)) / 2;  // 4 cases de 36 + 3 espaces de 12, centrées → 150
 ```
 
-- **La taille dit l'importance.** Les cartes du flux sont petites (16 × 22) car elles sont nombreuses
-  et ne font que passer. Les cases sont grandes (36 × 48) car c'est ce qu'on garde.
-- **Les cases sont des plaques opaques** avec une étiquette dessous (`case 0` … `case 3`). L'algorithme
-  désigne les cases par leur indice, la figure aussi.
+- **La taille dit l'importance.** Les cartes du flux sont petites (16 × 22) : elles sont nombreuses
+  et ne font que passer. Les cases sont grandes (36 × 48) : c'est ce que je garde.
+- **Les cases sont des plaques opaques**, avec un nom dessous (`case 0` … `case 3`). L'algorithme
+  désigne les cases par leur indice, alors la figure aussi.
 
 <ReservoirFigure step={1} />
 
 ## Étape 2 : les quatre premières
 
-Tant que le réservoir n'est pas plein, il n'y a aucune décision : les cartes 1 à 4 entrent directement.
-Le flux montre trois états :
+Tant que le réservoir n'est pas plein, il n'y a rien à décider : les cartes 1 à 4 entrent
+directement. Dans le flux, une carte peut avoir trois états :
 
 | État | Aspect |
 |---|---|
@@ -43,34 +45,34 @@ Le flux montre trois états :
 | vue et **gardée** (actuellement dans le réservoir) | `.cellOn` : pleine |
 | vue et **écartée** | `.cell` à 35 % d'opacité : estompée |
 
-Un anneau marque la carte qui vient d'arriver, et le même anneau marque la case où elle est entrée.
-**La même marque à deux endroits** les relie, sans flèche.
+Un anneau marque la carte qui vient d'arriver, et le même anneau marque la case où elle est entrée. **La
+même marque à deux endroits** suffit à les relier. Pas besoin de flèche.
 
 <ReservoirFigure step={2} />
 
 ## Étape 3 : garder avec une probabilité k / n
 
-L'algorithme R, pour la carte `c` une fois le réservoir plein :
+Le réservoir est plein. Que faire de la carte `c` ? C'est là qu'entre en jeu l'algorithme R :
 
 ```ts
 const j = Math.floor(rand() * c);   // un entier au hasard, 0 … c − 1
 if (j < K) slots[j] = c;            // probabilité K / c — et choisit la case au passage
 ```
 
-Un seul nombre aléatoire fait deux choses : `j < K` décide *si* l'on garde la carte (4 cas sur `c`),
-et `j` lui-même dit *quelle* case remplacer. La figure affiche toute la décision :
+Un seul nombre au hasard, et il fait deux choses : `j < K` décide *si* je garde la carte (4 cas sur
+`c`), et `j` lui-même dit *quelle* case remplacer. J'affiche toute la décision :
 
 > carte 5 : gardée avec une probabilité 4/5 = 80 % · tirage 3 (parmi 0–4) → remplace la case 3
 
-La carte 4 s'estompe alors dans le flux, puisqu'elle n'est plus gardée. L'affichage est une fonction
-pure du contenu du réservoir.
+Dans le flux, la carte 4 s'estompe, puisque je ne la garde plus. L'affichage est une fonction pure
+du contenu du réservoir.
 
 <ReservoirFigure step={3} />
 
 ## Étape 4 : avancer dans le flux
 
-L'état de la figure, c'est juste **`n`, le nombre de cartes traitées**, plus une graine. Tout ce qui
-est à l'écran en est recalculé :
+L'état de la figure tient en un nombre : **`n`, le nombre de cartes traitées**. Avec une graine,
+tout ce que tu vois à l'écran en est recalculé :
 
 ```ts
 function simulate(n: number, seed: number) {
@@ -81,49 +83,55 @@ function simulate(n: number, seed: number) {
 }
 ```
 
-Tout rejouer depuis la carte 1 à chaque clic paraît gaspilleur, mais cela fait 20 tours de boucle. En
-échange : pas d'« annuler », pas d'état d'animation, et **Carte suivante**, **Lecture** et **Nouveau
-tirage** tiennent chacun en une ligne. Nouveau tirage change juste la graine.
+Tout rejouer depuis la carte 1 à chaque clic, ça a l'air d'un gaspillage. Mais ce n'est que 20 tours
+de boucle. En échange, je n'ai pas d'« annuler » à écrire, pas d'animation à retenir, et **Carte
+suivante**, **Lecture** et **Nouveau tirage** tiennent chacun en une ligne. Nouveau tirage change
+juste la graine.
 
-Quand la carte d'une case change, son numéro **apparaît en rebondissant** : le `<text>` a pour clé le
-numéro de la carte (`key={slots[i]}`), donc React monte un nouvel élément et son animation CSS
-(échelle 0,4 → 1, avec un léger dépassement) se joue une fois. C'est une petite façon de rendre
-« ceci a changé » visible sans le suivre.
+Quand la carte d'une case change, son numéro **apparaît en rebondissant**. Le `<text>` a pour clé le
+numéro de la carte (`key={slots[i]}`) : React monte donc un nouvel élément, et son animation CSS
+(échelle 0,4 → 1, avec un léger dépassement) se joue une fois. C'est une petite façon de dire « ceci
+a changé » sans avoir à le suivre.
 
 <ReservoirFigure step={4} />
 
 ## Étape 5 : est-ce équitable ?
 
-Un tirage ne prouve pas l'équité, 10 000 le peuvent. Comptez combien de fois chaque carte est dans le
+Un tirage ne prouve rien. 10 000 tirages, si. Je compte combien de fois chaque carte est dans le
 réservoir final :
 
 ```ts
 for (let r = 0; r < 10000; r++) for (const c of simulate(20, r + 1).slots) counts[c]++;
 ```
 
-Dessinez **une barre sous chaque carte du flux**, alignée sur le même `cardX(c)` : l'axe x du
-graphique *est* le flux. Une ligne pointillée marque la valeur attendue, k / n = 4 / 20 = **20 %**.
-Toutes les barres tombent entre **19,3 % et 20,7 %** : la carte 1, qui a survécu à 16 occasions d'être
-remplacée, a autant de chances d'être gardée que la carte 20, qui n'en a eu qu'une d'entrer.
+Puis je dessine **une barre sous chaque carte du flux**, alignée sur le même `cardX(c)` : l'axe x du
+graphique, *c'est* le flux. Une ligne pointillée marque la valeur attendue, k / n = 4 / 20 = **20
+%**.
+
+Toutes les barres tombent entre **19,3 % et 20,7 %**. La carte 1 a dû survivre à 16 occasions d'être
+remplacée ; la carte 20 n'en a eu qu'une d'entrer. Et pourtant, elles ont autant de chances l'une
+que l'autre d'être gardées.
 
 - **L'échelle.** La hauteur d'une barre vaut `p / 0.4 × 50` : 40 % remplirait les 50 unités du
-  graphique, et 20 % est à mi-hauteur. Garder de la marge signifie qu'un algorithme biaisé
-  dépasserait *visiblement*.
-- **Calculé une fois** (`useMemo` sur `step`). Le graphique ne dépend pas du tirage que vous parcourez.
+  graphique, et 20 % arrive à mi-hauteur. Je laisse de la marge exprès : un algorithme biaisé
+  dépasserait, et *tu le verrais*.
+- **Un seul calcul** (`useMemo` sur `step`). Le graphique ne dépend pas du tirage que tu parcours.
 
 <ReservoirFigure step={5} />
 
 ## Étape 6 : la figure finale
 
-Tout ensemble : parcourez un tirage en haut, et voyez l'équité de tous les tirages en bas. La lecture
-ajoute une carte toutes les 700 ms. C'est plus lent qu'à la leçon 8, et c'est voulu : chaque étape a
-ici une phrase à lire.
+Je mets tout ensemble : en haut, tu parcours un tirage ; en bas, tu vois l'équité de tous les
+tirages. La lecture ajoute une carte toutes les 700 ms. C'est plus lent qu'à la leçon 8, et c'est
+voulu : ici, chaque étape a une phrase à lire.
 
 <ReservoirFigure />
 
-## Ce que vous avez appris
+## Ce que je retiens
 
-1. **Rendez la décision visible** : affichez le nombre aléatoire et ce qu'il a provoqué.
-2. **La simulation comme fonction pure de `n`** (et d'une graine) : avancer, rejouer et réinitialiser sont gratuits.
-3. **Changer la clé pour animer un changement** : une nouvelle `key` remonte l'élément et rejoue son animation.
-4. **Prouvez des propriétés avec des agrégats** : un tirage montre le mécanisme, 10 000 montrent la garantie.
+1. **Je rends la décision visible** : j'affiche le nombre tiré, et ce qu'il a provoqué.
+2. **Une simulation qui est une fonction pure de `n`** (et d'une graine) : avancer, rejouer et
+   recommencer ne coûtent rien.
+3. **Changer la clé pour animer un changement** : une nouvelle `key` remonte l'élément et rejoue son
+   animation.
+4. **Je prouve avec le nombre** : un tirage montre le mécanisme, 10 000 montrent la garantie.
