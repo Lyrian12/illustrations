@@ -44,15 +44,15 @@ export const UI = {
       steps: [
         {
           title: "See how it's made, not just how it looks.",
-          body: "Every breakdown starts from an empty canvas and adds one idea at a time — the grid, the guides, the shapes, the motion — until the illustration you admired is in front of you, and you know why each line is there.",
+          body: "Every breakdown starts from an empty canvas and adds one idea at a time (the grid, the guides, the shapes, the motion) until the illustration you admired is in front of you, and you know why each line is there.",
         },
         {
           title: "The best explanations hide their process.",
-          body: "Interactive essays show the finished figure. The decisions that made it clear are buried in minified code. We read the real SVG, take it apart, and write every step down in plain words.",
+          body: "Interactive essays show the finished figure. The decisions that made it clear are buried in minified code. I read the real SVG, take it apart, and write every step down in plain words.",
         },
         {
           title: "Stop tracing. Start designing.",
-          body: "A handful of techniques — paths, dashes, masks, motion along a curve — sit behind almost every illustration. Once you know them, each new figure is a combination you can reason about, and draw yourself.",
+          body: "A handful of techniques (paths, dashes, masks, motion along a curve) sit behind almost every illustration. Once you know them, each new figure is a combination you can reason about, and draw yourself.",
         },
       ],
     },
@@ -139,12 +139,12 @@ export const UI = {
     },
     explore: "Explorer",
     hero: {
-      title: "Dessinez des vecteurs à la vitesse de la pensée.",
-      sub: "Apprenez le processus exact derrière de belles illustrations SVG, grâce à des explications écrites faciles à suivre.",
+      title: "Dessine des vecteurs à la vitesse de la pensée.",
+      sub: "Apprends le processus exact derrière de belles illustrations SVG, grâce à des explications écrites faciles à suivre.",
     },
     install: {
-      title: "Dessinez toutes les illustrations que vous voulez.",
-      body: "La méthode derrière ces explications, réunie dans un skill pour agent. Installez-le, décrivez la figure que vous imaginez, et laissez votre agent l'esquisser, la structurer, tracer ses courbes et la mettre en mouvement.",
+      title: "Dessine toutes les illustrations que tu veux.",
+      body: "La méthode derrière ces explications, réunie dans un skill pour agent. Installe-le, décris la figure que tu imagines, et laisse ton agent l'esquisser, la structurer, tracer ses courbes et la mettre en mouvement.",
       add: "add Lyrian12/skills --skill svg-illustrations",
       runnerGroup: "Gestionnaire de paquets",
       copy: "Copier la commande",
@@ -155,15 +155,15 @@ export const UI = {
       steps: [
         {
           title: "Voir comment c'est fait, pas seulement à quoi ça ressemble.",
-          body: "Chaque explication part d'une toile vide et ajoute une idée à la fois — la grille, les repères, les formes, le mouvement — jusqu'à ce que l'illustration que vous admiriez soit devant vous, et que vous sachiez pourquoi chaque trait est là.",
+          body: "Chaque explication part d'une toile vide et ajoute une idée à la fois (la grille, les repères, les formes, le mouvement) jusqu'à ce que l'illustration que tu admirais soit devant toi, et que tu saches pourquoi chaque trait est là.",
         },
         {
           title: "Les meilleures explications cachent leur méthode.",
-          body: "Les essais interactifs montrent la figure terminée. Les décisions qui l'ont rendue claire sont enfouies dans du code minifié. Nous lisons le vrai SVG, le démontons, et écrivons chaque étape en mots simples.",
+          body: "Les essais interactifs montrent la figure terminée. Les décisions qui l'ont rendue claire sont enfouies dans du code minifié. Je lis le vrai SVG, je le démonte, et j'écris chaque étape en mots simples.",
         },
         {
-          title: "Arrêtez de décalquer. Commencez à concevoir.",
-          body: "Une poignée de techniques — tracés, pointillés, masques, mouvement le long d'une courbe — se cachent derrière presque toutes les illustrations. Une fois connues, chaque nouvelle figure devient une combinaison que vous pouvez raisonner, et dessiner vous-même.",
+          title: "Arrête de décalquer. Commence à concevoir.",
+          body: "Une poignée de techniques (tracés, pointillés, masques, mouvement le long d'une courbe) se cachent derrière presque toutes les illustrations. Quand tu les connais, chaque nouvelle figure devient une combinaison que tu peux raisonner, et dessiner toi-même.",
         },
       ],
     },
