@@ -134,7 +134,7 @@ export default function GearsFigure({ step = GEAR_STEPS, lang = "en" }: { step?:
           {step >= 4 && <GearShape g={G2} spin={step >= 5} cw={false} marker={final} />}
 
           {step === 1 && (
-            <text className={`${t} ${s.mid}`} x={G1.c.x + G1.r} y={G1.c.y + 92}>
+            <text className={`${t} ${s.mid}`} x={G1.c.x + G1.r} y={G1.c.y + 86}>
               {tr("centres 36 + 72 = 108 apart: the circles touch", "centres à 36 + 72 = 108 : les cercles se touchent")}
             </text>
           )}
