@@ -316,6 +316,8 @@ body { margin: 0; background: var(--background-primary); }
   box-shadow: 0 0 0 1px var(--border-secondary);
 }
 .segmented > *:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.site-header .segmented > * { position: relative; }
+.site-header .segmented > *::after { content: ""; position: absolute; inset: -7px 0; } /* taller to the touch than to the eye */
 
 /* ─── Buttons ─────────────────────────────────────────────────────── */
 .button {

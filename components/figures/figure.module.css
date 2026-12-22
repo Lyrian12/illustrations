@@ -259,6 +259,7 @@
   padding: 10px 4px 0; font-size: 12px; color: var(--text-tertiary);
 }
 .controls input[type="range"] { flex: 1 1 160px; accent-color: var(--figure-accent); }
+@media (pointer: coarse) { .controls input[type="range"] { height: 32px; } } /* room for a finger */
 .controls input[type="text"], .controls button {
   font: inherit; font-size: 12px; color: var(--text-primary);
   background: var(--background-secondary); border: 1px solid var(--border-secondary);
