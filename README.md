@@ -28,31 +28,52 @@ the shouts are cut out of the voices of alsa-utils (`VOICES=folder`):
 bun run intro -- --lang fr
 ```
 
-## Lessons
+## The lessons
 
-| # | Lesson | File |
-|---|---|---|
-| 1 | How MDX files are built | `content/lessons/en/01-how-mdx-works.mdx` |
-| 2 | Anatomy of a figure | `content/lessons/en/02-anatomy-of-a-figure.mdx` |
-| 3 | Paywall and Free, step by step | `content/lessons/en/03-paywall-and-free.mdx` |
-| 4 | Copies Spreading, step by step | `content/lessons/en/04-copies-spreading.mdx` |
-| 5 | Wallet States, step by step | `content/lessons/en/05-wallet-states.mdx` |
-| 6 | Extracting from a live site | `content/lessons/en/06-extracting-from-a-live-site.mdx` |
-| 7 | Round Robin — curved routes, `<animateMotion>`, one shared clock (after Sam Rose) | `content/lessons/en/07-round-robin.mdx` |
-| 8 | Hash Buckets — a data-driven grid, slider, two hash functions (after Sam Rose) | `content/lessons/en/08-hash-buckets.mdx` |
-| 9 | Bloom Filter — bits, seeded hashes, live input, checking against theory (after Sam Rose) | `content/lessons/en/09-bloom-filter.mdx` |
-| 10 | Line on a Grid — dragging in SVG, hit areas, keyboard (after Amit Patel) | `content/lessons/en/10-line-on-a-grid.mdx` |
-| 11 | Gears — polar coordinates, meshing, rotation in ratio (after Bartosz Ciechanowski) | `content/lessons/en/11-gears.mdx` |
-| 12 | Shuffle Bias — matrices, seeded randomness, diverging colour (after Mike Bostock) | `content/lessons/en/12-shuffle-bias.mdx` |
-| 13 | Reservoir Sampling — step-through simulation, 10,000-run histogram (after Sam Rose) | `content/lessons/en/13-reservoir-sampling.mdx` |
-| 14 | Segregation — residents who move, metric over time (after Vi Hart & Nicky Case) | `content/lessons/en/14-segregation.mdx` |
-| 15 | Compositing — canvas, devicePixelRatio, offscreen canvases (after Bartosz Ciechanowski) | `content/lessons/en/15-compositing.mdx` |
-| 16 | Image Kernels — convolution, linked hover views (after Victor Powell) | `content/lessons/en/16-image-kernels.mdx` |
-| 17 | Epicycles — requestAnimationFrame, computed traces, pause off-screen (after Ciechanowski & Jack Schaedler) | `content/lessons/en/17-epicycles.mdx` |
-| 18 | 2D Visibility — ray casting, polygons from sorted angles, moving gradients (after Amit Patel) | `content/lessons/en/18-visibility.mdx` |
+Most of them rebuild one figure, from an empty `viewBox` to the finished drawing, one `step` at a
+time: what you see along the way is always the real component. Each figure is my own drawing of the
+technique, credited to the work that inspired it.
 
-Lessons 7–18 build each figure from an empty viewBox to the finished illustration, one `step`
-at a time. Each figure is my own drawing of the technique, credited to the work that inspired it.
+### The basics
+
+The file, the frame around a figure, and the first animations, in plain CSS.
+
+1. [How MDX files are built](https://illustrationsgallery.vercel.app/en/lessons/01-how-mdx-works). From a `.mdx` file on disk to a React component on the page.
+2. [Anatomy of a figure](https://illustrationsgallery.vercel.app/en/lessons/02-anatomy-of-a-figure). The frame, the `viewBox`, the min-width trick and text halos.
+3. [Paywall and Free](https://illustrationsgallery.vercel.app/en/lessons/03-paywall-and-free). Lanes, a wall, and dots that move at the same speed. After [Information Should Be Free](https://www.raphaelsalaja.com/library/information-should-be-free) by Raphael Salaja.
+4. [Copies Spreading](https://illustrationsgallery.vercel.app/en/lessons/04-copies-spreading). A binary tree drawn with `pathLength` and staggered waves. After [Information Should Be Free](https://www.raphaelsalaja.com/library/information-should-be-free) by Raphael Salaja.
+5. [Wallet States](https://illustrationsgallery.vercel.app/en/lessons/05-wallet-states). A UI schematic built from five primitives. After [Family Wallet](https://www.raphaelsalaja.com/work/family-wallet) by Raphael Salaja.
+6. [Extracting from a live site](https://illustrationsgallery.vercel.app/en/lessons/06-extracting-from-a-live-site). Read the real SVG and CSS instead of tracing screenshots. After [raphaelsalaja.com](https://www.raphaelsalaja.com) by Raphael Salaja.
+
+### Figures that answer
+
+A slider, a word to type, a handle to drag: you take part.
+
+7. [Round Robin](https://illustrationsgallery.vercel.app/en/lessons/07-round-robin). Curved routes, `<animateMotion>`, one shared clock. After [Load Balancing](https://samwho.dev/load-balancing/) by Sam Rose.
+8. [Hash Buckets](https://illustrationsgallery.vercel.app/en/lessons/08-hash-buckets). A data-driven grid, a slider and two hash functions. After [Hashing](https://samwho.dev/hashing/) by Sam Rose.
+9. [Bloom Filter](https://illustrationsgallery.vercel.app/en/lessons/09-bloom-filter). 32 bits, three hashes, live input and maths you can check. After [Bloom Filters](https://samwho.dev/bloom-filters/) by Sam Rose.
+10. [Line on a Grid](https://illustrationsgallery.vercel.app/en/lessons/10-line-on-a-grid). Draggable handles, screen-to-SVG coordinates, rasterising. After [Line drawing on a grid](https://www.redblobgames.com/grids/line-drawing/) by Amit Patel.
+11. [Gears](https://illustrationsgallery.vercel.app/en/lessons/11-gears). Teeth from polar coordinates, meshing, rotation in ratio. After [Gears](https://ciechanow.ski/gears/) by Bartosz Ciechanowski.
+12. [Shuffle Bias](https://illustrationsgallery.vercel.app/en/lessons/12-shuffle-bias). A matrix, 20,000 shuffles and a diverging colour scale. After [Visualizing Algorithms](https://bost.ocks.org/mike/algorithms/) by Mike Bostock.
+
+### Watching an algorithm work
+
+The real thing runs on the page, and the drawing shows what it does.
+
+13. [Reservoir Sampling](https://illustrationsgallery.vercel.app/en/lessons/13-reservoir-sampling). A step-through simulation and a 10,000-run histogram. After [Reservoir Sampling](https://samwho.dev/reservoir-sampling/) by Sam Rose.
+14. [Segregation](https://illustrationsgallery.vercel.app/en/lessons/14-segregation). Residents, one rule, and a metric over time. After [Parable of the Polygons](https://ncase.me/polygons/) by Vi Hart and Nicky Case.
+15. [Compositing](https://illustrationsgallery.vercel.app/en/lessons/15-compositing). The first canvas figure: device pixels, offscreen canvases, hit-testing. After [Alpha Compositing](https://ciechanow.ski/alpha-compositing/) by Bartosz Ciechanowski.
+16. [Image Kernels](https://illustrationsgallery.vercel.app/en/lessons/16-image-kernels). Convolution as a weighted sum, with linked hover views. After [Image Kernels explained visually](https://setosa.io/ev/image-kernels/) by Victor Powell.
+17. [Epicycles](https://illustrationsgallery.vercel.app/en/lessons/17-epicycles). A `requestAnimationFrame` loop builds a square wave from circles. After [Sound](https://ciechanow.ski/sound/) by Bartosz Ciechanowski and [Circles, Sines and Signals](https://jackschaedler.github.io/circles-sines-signals/) by Jack Schaedler.
+18. [2D Visibility](https://illustrationsgallery.vercel.app/en/lessons/18-visibility). Ray casting, intersections and a polygon of light. After [2D Visibility](https://www.redblobgames.com/articles/visibility/) by Amit Patel.
+
+### This site, taken apart
+
+The home page's drawings, the frame they sit in, and a film shot from its 404 page.
+
+19. [The landing page illustrations](https://illustrationsgallery.vercel.app/en/lessons/19-landing-illustrations). Eight drawings, one stroke language: dashes, masks, SMIL, isometric sheets, a shared clock.
+20. [How the landing page is built](https://illustrationsgallery.vercel.app/en/lessons/20-landing-structure). Rails, rules and rings: the frame, its margins, paddings and grids, measured. After [Pond](https://pond.raphaelsalaja.com) by Raphael Salaja.
+21. [A motion video from a live page](https://illustrationsgallery.vercel.app/en/lessons/21-motion-video). A storyboard, two clocks, a virtual camera and synthesised sound: the 404 page, filmed frame by frame.
 
 ## Catalog: how 112 illustrations were built
 
