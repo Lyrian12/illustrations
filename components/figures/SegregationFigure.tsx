@@ -204,7 +204,7 @@ export default function SegregationFigure({ step = SEGREGATION_STEPS, lang = "en
               ))}
               <path className={s.line} d={history.map((v, k) => `${k ? "L" : "M"}${chartX(k)} ${chartY(v)}`).join("")} />
               <circle className={s.accentDot} cx={chartX(history.length - 1)} cy={chartY(history[history.length - 1])} r={2.5} />
-              <text className={s.small} x={CHART.x} y={CHART.y + CHART.h + 12}>{tr(`rounds → (${rounds})`, `tours → (${rounds})`)}</text>
+              <text className={s.small} x={CHART.x + CHART.w} y={CHART.y + CHART.h + 12} textAnchor="end">{tr(`rounds → (${rounds})`, `tours → (${rounds})`)}</text>
             </g>
           )}
         </svg>
