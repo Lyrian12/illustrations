@@ -3,19 +3,20 @@ export const metadata = { title: "Visibilité 2D, étape par étape" };
 
 # Visibilité 2D, étape par étape
 
-**L'idée à montrer :** que peut voir une lumière (ou un joueur, ou un garde) dans une pièce pleine de
-murs ? La réponse est un seul polygone, et on peut le trouver en **ne regardant que les coins**.
-Déplacez la lumière et le polygone se redessine.
+Je pose une lumière dans une pièce pleine de murs. Que voit-elle ? Remplace-la par un joueur ou par
+un garde, c'est la même question. La réponse est un seul polygone, et **il suffit de regarder les
+coins pour le trouver.** Déplace la lumière : le polygone se redessine.
 
-**Inspiré de** [2D Visibility](https://www.redblobgames.com/articles/visibility/) d'Amit Patel
-([catalogue](/catalog/amit-2d-visibility)), qui utilise un balayage angulaire. Nous utilisons une
-variante plus simple de la même idée (lancer des rayons vers les coins) dans notre propre figure. Les
-nouvelles techniques sont **l'intersection rayon–segment** et **la construction d'un polygone à partir
-d'angles triés**. Code : `components/figures/VisibilityFigure.tsx`.
+Dans [2D Visibility](https://www.redblobgames.com/articles/visibility/)
+([catalogue](/catalog/amit-2d-visibility)), Amit Patel utilise un balayage angulaire. J'ai choisi
+une variante plus simple de la même idée : lancer des rayons vers les coins. Tu vas y trouver deux
+techniques nouvelles, **l'intersection rayon–segment** et **la construction d'un polygone à partir
+d'angles triés**. Le code est dans `components/figures/VisibilityFigure.tsx`.
 
 ## Étape 1 : les murs sont des segments
 
-Tout ce qui est solide est une liste de **segments**, des paires de points. Une boîte, ce sont quatre segments :
+Dans ma pièce, tout ce qui est solide est une liste de **segments**, des paires de points. Une
+boîte, ce sont quatre segments :
 
 ```ts
 const box = (x, y, w, h) => {
@@ -26,16 +27,18 @@ const WALLS  = [...box(96, 60, 56, 36), ...box(304, 140, 52, 44), ...box(380, 56
 const BORDER = box(24, 24, 432, 192);   // la pièce elle-même — les rayons doivent bien s'arrêter quelque part
 ```
 
-Cela fait 18 segments et **20 coins distincts** (dédoublonnés avec une `Map` dont la clé est `"x,y"`,
-car des segments voisins partagent leurs extrémités). Les murs sont à l'encre, en 2 px, et le bord de
-la pièce est une fine ligne de rappel : la pièce encadre la scène, les murs en sont le sujet.
+Ça fait 18 segments et **20 coins distincts**. Deux segments voisins partagent leurs extrémités,
+alors je retire les doublons avec une `Map` dont la clé est `"x,y"`. Je dessine les murs à l'encre,
+en 2 px, et le bord de la pièce en ligne fine : la pièce encadre la scène, les murs en sont le
+sujet.
 
 <VisibilityFigure step={1} />
 
 ## Étape 2 : une lumière à déplacer
 
-La lumière reprend la technique de la leçon 10, désormais rangée dans un hook (`useSvgDrag`) : capture
-du pointeur plus inverse de la matrice d'écran, emballés dans trois gestionnaires à étaler sur l'élément.
+Pour la lumière, je reprends la technique de la leçon 10, que j'ai rangée dans un hook
+(`useSvgDrag`) : la capture du pointeur et l'inverse de la matrice d'écran, dans trois gestionnaires
+que j'étale sur l'élément.
 
 ```tsx
 const drag = useSvgDrag(svgRef, (p) => setLight(clampToRoom(p)));
@@ -44,31 +47,32 @@ const drag = useSvgDrag(svgRef, (p) => setLight(clampToRoom(p)));
 ```
 
 Contrairement aux extrémités de la grille, la lumière se déplace **en continu**, pas case par case.
-Elle est retenue à 4 unités à l'intérieur de la pièce, pour qu'un rayon ne parte jamais pile sur le bord.
+Je la retiens à 4 unités à l'intérieur de la pièce, pour qu'un rayon ne parte jamais pile sur le
+bord.
 
 <VisibilityFigure step={2} />
 
 ## Étape 3 : viser chaque coin
 
-Voici l'idée clé. Entre deux coins, le mur le plus proche dans une direction donnée ne change pas : la
-zone visible ne peut donc changer de forme **qu'à un coin**. Il suffit de regarder dans 20 directions,
-une par coin :
+Voici l'idée clé. Entre deux coins, le mur le plus proche ne change pas : la zone visible ne peut
+donc changer de forme **qu'à un coin**. Alors, pourquoi regarder partout ? Je regarde dans 20
+directions, une par coin :
 
 ```ts
 const angle = Math.atan2(corner.y - light.y, corner.x - light.x);
 ```
 
-`Math.atan2(dy, dx)` donne la direction de la lumière vers un point, de −π à π, juste dans tous les
-quadrants (un simple `atan(dy/dx)` perd le signe). Certains de ces rayons pointillés traversent des
-murs. C'est ce que corrige l'étape suivante.
+`Math.atan2(dy, dx)` donne la direction de la lumière vers un point, de −π à π, et reste juste dans
+tous les quadrants (un simple `atan(dy/dx)` perd le signe). Tu vois que certains rayons pointillés
+traversent les murs. Je corrige ça tout de suite après.
 
 <VisibilityFigure step={3} />
 
 ## Étape 4 : s'arrêter au premier mur
 
-Un rayon part de la lumière `o` dans la direction `d`. Un segment va de `a` à `b`. Ils se rencontrent
-là où `o + t·d = a + u·(b − a)`. Deux inconnues, deux équations (x et y), résolues avec des produits
-vectoriels en 2D :
+Un rayon part de la lumière `o` dans la direction `d`. Un segment va de `a` à `b`. Ils se
+rencontrent là où `o + t·d = a + u·(b − a)`. Deux inconnues, deux équations (x et y) : je les résous
+avec des produits vectoriels en 2D.
 
 ```ts
 const cross = (p, q) => p.x * q.y - p.y * q.x;
@@ -84,17 +88,17 @@ function hit(o, d, [a, b]) {
 }
 ```
 
-Testez le rayon contre **les 18 segments** et gardez le **plus petit `t`** : le premier mur rencontré.
-Chaque rayon s'arrête maintenant sur un point, là où il bute vraiment. Certains s'arrêtent à leur coin ;
-d'autres sont bloqués avant.
+Je teste le rayon contre **les 18 segments** et je garde le **plus petit `t`** : c'est le premier
+mur rencontré. Chaque rayon s'arrête maintenant sur un point, là où il bute vraiment. Certains vont
+jusqu'à leur coin, d'autres sont bloqués avant.
 
 <VisibilityFigure step={4} />
 
 ## Étape 5 : balayer, trier, remplir
 
-Un rayon par coin ne suffit pas tout à fait. Un rayon qui frôle un coin ne dit pas ce qu'il y a
-*derrière*. Pour chaque coin, on lance donc **trois** rayons : pile dessus, et un cheveu (0,0001 radian)
-de chaque côté. L'un d'eux passe à côté du coin et trouve le mur qui est derrière.
+Un rayon par coin ne suffit pas tout à fait. Un rayon qui frôle un coin ne dit pas ce qu'il y a *derrière*.
+Pour chaque coin, j'en lance donc **trois** : un pile dessus, et un de chaque côté, à un cheveu
+(0,0001 radian). L'un d'eux passe à côté du coin et trouve le mur qui est derrière.
 
 ```ts
 for (const c of CORNERS) {
@@ -105,18 +109,18 @@ rays.sort((r1, r2) => r1.angle - r2.angle);     // faire le tour de la lumière 
 const polygon = rays.map((r, i) => `${i ? "L" : "M"}${r.p.x} ${r.p.y}`).join("") + "Z";
 ```
 
-**Trier par angle** transforme 60 points épars en contour d'une seule forme, parcouru dans l'ordre
-autour de la lumière. Rempli d'une légère teinte d'accent, c'est la zone visible. Avec 60 rayons, elle
-se met à jour à chaque mouvement du pointeur, sans latence visible.
+**Je trie par angle**, et 60 points épars deviennent le contour d'une seule forme, parcouru dans
+l'ordre autour de la lumière. Je la remplis d'une légère teinte d'accent : voilà la zone visible.
+Avec 60 rayons, elle suit chaque mouvement de ton pointeur, sans latence visible.
 
 <VisibilityFigure step={5} />
 
 ## Étape 6 : de la lumière, pas de la géométrie
 
-Deux dernières touches transforment le schéma en lumière :
+Il me reste deux touches à ajouter pour que le schéma devienne une lumière.
 
-**Un dégradé radial** qui suit la lumière. `gradientUnits="userSpaceOnUse"` signifie que `cx`, `cy` et
-`r` sont en unités de la viewBox : le dégradé peut se centrer sur la position actuelle de la lumière.
+**Un dégradé radial** qui la suit. Avec `gradientUnits="userSpaceOnUse"`, `cx`, `cy` et `r` sont en
+unités de la viewBox : je peux centrer le dégradé sur la position actuelle de la lumière.
 
 ```tsx
 <radialGradient id={gradId} gradientUnits="userSpaceOnUse" cx={light.x} cy={light.y} r={300}>
@@ -126,18 +130,21 @@ Deux dernières touches transforment le schéma en lumière :
 <path d={polygon} fill={`url(#${gradId})`} />
 ```
 
-L'`id` du dégradé vient du `useId()` de React, débarrassé des caractères non sûrs dans `url(#…)` :
-deux figures sur une même page avec le même `id` se voleraient leur dégradé.
+L'`id` du dégradé vient du `useId()` de React, débarrassé des caractères non sûrs dans `url(#…)`.
+Sinon, deux figures de la même page auraient le même `id` et se voleraient leur dégradé.
 
-**Le clavier** : la lumière peut recevoir le focus et les flèches la déplacent de 8 unités à la fois.
-Les rayons et les points d'impact sont des échafaudages : ils disparaissent, et il ne reste que les
-murs, la lumière et la zone éclairée.
+**Le clavier.** La lumière peut recevoir le focus, et les flèches la déplacent de 8 unités à la
+fois. Les rayons et les points d'impact étaient mes échafaudages : je les retire, et il ne reste que
+les murs, la lumière et la zone éclairée.
 
 <VisibilityFigure />
 
-## Ce que vous avez appris
+## Ce que je retiens
 
-1. **Représentez le monde par des segments** ; les points intéressants sont leurs coins.
-2. **Intersection rayon–segment** par produits vectoriels ; le plus petit `t` l'emporte.
-3. **Lancez des rayons sur chaque coin et juste à côté ; triez par `atan2`** pour obtenir un polygone.
-4. **Les dégradés `userSpaceOnUse`** peuvent suivre un point mobile ; **`useId`** garde des id SVG uniques.
+1. **Je représente le monde par des segments.** Les points intéressants, ce sont leurs coins.
+2. **Pour savoir où un rayon coupe un segment**, des produits vectoriels suffisent, et le plus petit
+   `t` l'emporte.
+3. **Je lance des rayons sur chaque coin et juste à côté, puis je les trie par `atan2`** : j'ai mon
+   polygone.
+4. **Un dégradé `userSpaceOnUse`** peut suivre un point mobile, et **`useId`** garde des id SVG
+   uniques.
