@@ -1,0 +1,122 @@
+/* The video player: the picture, one big button over it, and a bar of controls that leaves
+   when nobody moves. The controls sit on a dark glass of their own, because the films here are
+   mostly white: white icons straight on the picture would disappear. */
+.player {
+  --fg: #fff;
+  --dim: rgb(255 255 255 / 0.78);
+  --glass: rgb(8 8 8 / 0.72);
+  --rail: rgb(255 255 255 / 0.22);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  border-radius: 10px;
+  background: #000;
+  color: var(--fg);
+  -webkit-tap-highlight-color: transparent;
+}
+/* the edge, over the picture: a white film needs one on a white page */
+.player::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gray-12) 16%, transparent);
+}
+.player:fullscreen { border-radius: 0; }
+.player:fullscreen::after { content: none; }
+.player[data-idle] { cursor: none; }
+.video { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* the whole picture plays and pauses */
+.surface {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  padding: 0; border: 0; border-radius: inherit;
+  background: none; cursor: inherit;
+}
+.player:not([data-idle]) .surface { cursor: pointer; }
+.surface:focus-visible { outline: 2px solid var(--blue); outline-offset: -4px; }
+.start {
+  display: grid; place-items: center;
+  width: 60px; height: 60px; padding-left: 2px;
+  border-radius: 50%;
+  color: var(--fg); background: var(--glass);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.start svg { width: 24px; height: 24px; }
+
+.controls {
+  position: absolute; inset-inline: 10px; bottom: 10px;
+  display: flex; align-items: center; gap: 2px;
+  padding: 3px; border-radius: 12px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: opacity 320ms var(--ease), transform 320ms var(--ease);
+}
+.player[data-idle]:not(:has(.controls:hover, .controls :focus-visible)) .controls { opacity: 0; transform: translateY(8px); }
+
+.button {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: 9px;
+  color: var(--fg); background: none; cursor: pointer;
+  transition: background 140ms ease, transform 140ms ease;
+}
+.button[aria-pressed="false"] { color: rgb(255 255 255 / 0.5); }
+.button:active { transform: scale(0.96); background: var(--rail); }
+.button:focus-visible, .track:focus-visible { outline: 2px solid var(--blue); outline-offset: 0; }
+
+.time {
+  flex-shrink: 0; min-width: 38px;
+  color: var(--dim);
+  font-size: 12px; font-weight: 500; line-height: 32px;
+  text-align: center; font-variant-numeric: tabular-nums;
+}
+.track {
+  position: relative; flex: 1; height: 32px; margin-inline: 4px;
+  border-radius: 4px; cursor: pointer;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.rail {
+  position: absolute; inset-inline: 0; top: 50%;
+  height: 4px; overflow: hidden; border-radius: 999px;
+  background: var(--rail);
+  transform: translateY(-50%);
+  transition: height 140ms ease;
+}
+.track[data-scrubbing] .rail { height: 6px; }
+.buffered, .played { position: absolute; inset: 0; background: var(--fg); transform-origin: left center; }
+.buffered { opacity: 0.18; transform: scaleX(var(--buffered, 0)); }
+.played { transform: scaleX(var(--played, 0)); }
+
+.caption {
+  position: absolute; inset-inline: 0; bottom: 16px;
+  display: flex; justify-content: center;
+  padding-inline: 10%; pointer-events: none;
+  transition: transform 320ms var(--ease);
+}
+.caption span {
+  padding: 2px 8px; border-radius: 6px;
+  color: var(--fg); background: var(--glass);
+  font-size: clamp(13px, 2.5cqi, 24px); font-weight: 500; line-height: 1.4;
+  text-align: center; text-wrap: balance; white-space: pre-line;
+}
+.player[data-started]:not([data-idle]) .caption,
+.player[data-idle]:has(.controls:hover, .controls :focus-visible) .caption { transform: translateY(-46px); }
+
+@media (any-hover: hover) {
+  .start { transition: transform 200ms var(--ease); }
+  .surface:hover .start { transform: scale(1.06); }
+  .button:hover { background: var(--rail); }
+}
+/* a finger needs more room than a pointer */
+@media (pointer: coarse) {
+  .button { width: 40px; height: 40px; }
+  .track { height: 40px; }
+}
+@container (max-width: 380px) {
+  .time:last-of-type { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .controls, .caption, .start, .rail { transition: none; }
+}
