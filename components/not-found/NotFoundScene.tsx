@@ -34,12 +34,10 @@ export default function NotFoundScene({ lang }: { lang: Lang }) {
         <Link href={localHref(lang, "/")} className="button button--primary">{t.home}</Link>
         <Link href={localHref(lang, "/lessons")} className="button">{t.lessons}</Link>
       </div>
-      <p className={s.hint}>
-        {mended ? (
-          <button type="button" className={s.again} onClick={() => change(false)}>{t.again}</button>
-        ) : (
-          t.hint
-        )}
+      {/* the drawing shows what to do; those who can't see it are told */}
+      {!mended && <p className="visually-hidden">{t.scene}</p>}
+      <p className={s.after}>
+        {mended && <button type="button" className={s.again} onClick={() => change(false)}>{t.again}</button>}
       </p>
     </main>
   );

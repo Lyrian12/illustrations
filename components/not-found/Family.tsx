@@ -133,3 +133,17 @@ export function Twins() {
     </g>
   );
 }
+
+/* ─── Baby ─── floats along the gap with a balloon, pulling a thread from the loose end to the join.
+   bead.ts moves the group and draws the thread. */
+export function Baby() {
+  return (
+    <g className={s.enter} style={{ animationDelay: "1.8s" }}>
+      <g className={s.member}>
+        <path className={s.thread} d="M0 -5C-2 -9 2 -11 0 -15" />
+        <path style={{ fill: shade.father }} d="M0 -15C-7 -19 -6 -28 0 -28S7 -19 0 -15Z" />
+        <Body r={6.5} shade={shade.baby} look={[-1, 0.4]} blink={2.6} />
+      </g>
+    </g>
+  );
+}

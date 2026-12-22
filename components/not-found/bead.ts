@@ -12,6 +12,9 @@ import { toSvgPoint } from "@/components/figures/useSvgDrag";
  * The path can change under it: it walks on as soon as there is more of it, waits at the edge while
  * someone holds the end, and once the path is closed it never reaches an edge again.
  *
+ * It also runs the baby, whose demonstration has to fit between two falls: while the bead walks, the
+ * baby pulls a green thread from the loose end to the join, the gesture that mends the 0.
+ *
  * It writes straight to the DOM: 60 updates a second have no business going through React.
  */
 type Phase = "walk" | "edge" | "fall" | "dizzy" | "hop";
@@ -23,9 +26,10 @@ const WALL = 408 - R - 1; // against the last 4's stem
 const START: Pt = { x: 288, y: 104 };
 const SPEED = 78; // units per second along the path
 const GRAVITY = 620;
+const BABY_HOME: Pt = { x: 306, y: 18 }; // clear of the bead's fall and of its hop back
 const INTRO = 1.9; // seconds: the drawing finishes first
 
-export function startBead(el: { svg: SVGSVGElement; path: SVGPathElement; bead: SVGGElement; wall: SVGGElement }) {
+export function startBead(el: { svg: SVGSVGElement; path: SVGPathElement; bead: SVGGElement; wall: SVGGElement; baby: SVGGElement; gap: SVGPathElement }) {
   const body = el.bead.querySelector<SVGGElement>('[data-part="body"]')!;
   const eyes = el.bead.querySelector<SVGGElement>('[data-part="eyes"]')!;
   const pupils = el.bead.querySelectorAll<SVGCircleElement>('[data-part="pupil"]');
@@ -122,12 +126,40 @@ export function startBead(el: { svg: SVGSVGElement; path: SVGPathElement; bead: 
     }
   }
 
+  /**
+   * The baby, `u` of the way through pulling the thread (0 → 1), or at home when u is null.
+   * It floats 17 units outside the curve and moves there smoothly.
+   */
+  let baby: Pt = { ...BABY_HOME };
+  const gapLength = el.gap.getTotalLength();
+  function drawBaby(u: number | null, now: number, ease: number) {
+    let goal = { x: BABY_HOME.x, y: BABY_HOME.y + Math.sin(now * 1.7) * 2.5 };
+    if (u !== null) {
+      const at = el.gap.getPointAtLength(u * gapLength);
+      const n = { x: (at.x - 240) / 48 ** 2, y: (at.y - 104) / 68 ** 2 }; // the ellipse's normal
+      const l = Math.hypot(n.x, n.y);
+      goal = { x: at.x + (n.x / l) * 17, y: at.y + (n.y / l) * 17 };
+    }
+    baby = { x: baby.x + (goal.x - baby.x) * ease, y: baby.y + (goal.y - baby.y) * ease };
+    el.baby.setAttribute("transform", `translate(${baby.x.toFixed(2)} ${baby.y.toFixed(2)})`);
+    el.gap.setAttribute("stroke-dasharray", `${((u ?? 0) * gapLength).toFixed(2)} 200`);
+    el.gap.style.opacity = u ? "1" : "0";
+  }
+
+  /** Fly to the loose end, pull for 1.6 s, stay a moment at the join, let go. */
+  function demonstration(): number | null {
+    if (phase !== "walk" || closed || held || t < 0.3 || t > 3.3) return null;
+    const u = Math.min(1, Math.max(0, (t - 0.9) / 1.6));
+    return u * u * (3 - 2 * u);
+  }
+
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const sit = () => {
       p = el.path.getPointAtLength(el.path.getTotalLength());
       look = { x: closed ? 0 : 0.4, y: closed ? 0 : 1 };
       phase = "edge";
       draw(1, 0);
+      drawBaby(closed ? null : 1, 0, 1); // the end of the gesture, held
     };
     sit();
     return { stop() {}, hold() {}, pathChanged: sit, close(is: boolean) { closed = is; sit(); } };
@@ -148,6 +180,7 @@ export function startBead(el: { svg: SVGSVGElement; path: SVGPathElement; bead: 
     last = now;
     if (now > begin) step(dt);
     draw(now, dt);
+    drawBaby(demonstration(), now, Math.min(1, dt * 9));
     raf = requestAnimationFrame(frame);
   };
   raf = requestAnimationFrame(frame);

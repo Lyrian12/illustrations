@@ -59,7 +59,8 @@ export const UI = {
       body: "The page you're looking for doesn't exist, or it has moved.",
       home: "Back to the home page",
       lessons: "See the lessons",
-      hint: "Or grab the loose end of the 0 and mend it.",
+      scene:
+        "In the drawing, the 0 of 404 is missing a piece, and a family of green beads is looking for the page: the father with a telescope, the mother with a map, the grandfather by fishing (he only catches a 404), the twins carrying the missing piece, and the baby showing how to close the 0.",
       mend: "Mend the 0: drag its loose end to close it",
       mendedTitle: "Good as new!",
       mendedBody: "It still leads nowhere, but now it goes round and round.",
@@ -153,7 +154,8 @@ export const UI = {
       body: "La page que vous cherchez n'existe pas, ou elle a changé d'adresse.",
       home: "Retour à l'accueil",
       lessons: "Voir les leçons",
-      hint: "Ou attrapez le bout du 0 pour le réparer.",
+      scene:
+        "Sur le dessin, il manque un morceau au 0 de 404, et une famille de perles vertes cherche la page : le père à la longue-vue, la mère avec une carte, le grand-père à la pêche (il ne remonte qu'un 404), les jumeaux portent le morceau manquant, et le bébé montre comment refermer le 0.",
       mend: "Réparer le 0 : tirez le bout du tracé pour le refermer",
       mendedTitle: "Comme neuf !",
       mendedBody: "Il ne mène toujours nulle part, mais maintenant il tourne rond.",

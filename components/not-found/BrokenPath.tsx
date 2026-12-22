@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useSvgDrag } from "@/components/figures/useSvgDrag";
 import s from "./not-found.module.css";
 import { startBead } from "./bead";
-import { Father, Grandfather, Hat, Mother, Twins } from "./Family";
+import { Baby, Father, Grandfather, Hat, Mother, Twins } from "./Family";
 
 /**
  * "404" as a pen-tool drawing whose path is broken: the 0 is missing most of its last quarter.
@@ -18,11 +18,13 @@ import { Father, Grandfather, Hat, Mother, Twins } from "./Family";
  *
  * The loose end can be dragged: the path follows it, and so does the bead. Let go and it springs
  * back; bring it close to R and it snaps on, the 0 is whole, and the bead goes round for good.
- * Enter or Space on the loose end mends it too. Its family is there as well (Family.tsx).
+ * Enter or Space on the loose end mends it too. Its family is there as well (Family.tsx); the baby
+ * shows the gesture along the gap, so nothing has to be explained in words.
  */
 const FOUR = "M112 36L40 128H144M112 36V172";
 const FOUR_ANCHORS = [[112, 36], [40, 128], [144, 128], [112, 172]] as const;
 const MISSING = "M240 36C266.5 36 288 66.4 288 104";
+const GAP = "M264 45.1C278.9 57.3 288 79.7 288 104"; // the missing 60°, from LOOSE to JOIN
 
 const f = (n: number) => +n.toFixed(2);
 
@@ -74,6 +76,8 @@ export default function BrokenPath({ mended, onMend, grabLabel }: Props) {
   const grip = useRef<SVGGElement>(null);
   const bead = useRef<SVGGElement>(null);
   const lastFour = useRef<SVGGElement>(null);
+  const baby = useRef<SVGGElement>(null);
+  const gap = useRef<SVGPathElement>(null);
   const end = useRef({ ...LOOSE }); // where the path ends right now
   const spring = useRef(0); // the animation frame bringing the end back
   const life = useRef<ReturnType<typeof startBead>>(null);
@@ -128,6 +132,7 @@ export default function BrokenPath({ mended, onMend, grabLabel }: Props) {
   useEffect(() => {
     life.current = startBead({
       svg: svg.current!, path: path.current!, bead: bead.current!, wall: lastFour.current!,
+      baby: baby.current!, gap: gap.current!,
     });
     return () => {
       life.current?.stop();
@@ -175,6 +180,12 @@ export default function BrokenPath({ mended, onMend, grabLabel }: Props) {
           ))}
         </g>
       )}
+
+      {/* the thread Baby pulls along the gap, and Baby (both driven by bead.ts) */}
+      <path ref={gap} className={s.thread} d={GAP} strokeDasharray="0 200" aria-hidden="true" />
+      <g ref={baby} className={s.baby} transform="translate(306 18)" aria-hidden="true">
+        <Baby />
+      </g>
 
       {/* the loose end: a ring that asks to be grabbed */}
       <g
