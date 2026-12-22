@@ -82,6 +82,27 @@
   .stage :is([data-chart] > div, [data-chart] > div > div, svg, canvas) { min-width: 0; }
 }
 
+/* ─── The thread ──
+   A bead on the left rail that keeps pace with the reader, and the wire turning green behind it.
+   No script: the bead is sticky, the green line hangs above it and is cut at the first step. */
+.bands { position: relative; }
+.thread {
+  position: absolute; top: 0; bottom: 0; left: calc(var(--gutter) - 4px); width: 9px;
+  overflow-y: clip; pointer-events: none;
+}
+.thread-bead {
+  position: sticky; top: 40vh; z-index: 2; display: block; width: 9px; height: 9px; margin-top: -4px;
+  border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--background-primary);
+}
+.thread-bead::before {
+  content: ""; position: absolute; bottom: 100%; left: 4px; width: 1px; height: 100000px; background: var(--green);
+}
+/* a ring the bead has gone past stays green, where the browser can tie an animation to the scroll */
+@supports (animation-timeline: view()) {
+  .bands .joint--start { animation: passed linear both; animation-timeline: view(); animation-range: cover 59% cover 60%; }
+}
+@keyframes passed { to { background: var(--green); border-color: var(--green); } }
+
 /* ─── Text ── */
 .course .prose { font-size: 16px; line-height: 28px; }
 .course :is(p, ul, ol) { margin: 0 0 18px; text-wrap: pretty; }
