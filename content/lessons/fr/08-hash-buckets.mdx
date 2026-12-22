@@ -3,25 +3,26 @@ export const metadata = { title: "Compartiments de hachage, étape par étape" }
 
 # Compartiments de hachage, étape par étape
 
-**L'idée à montrer :** le rôle d'une fonction de hachage est de répartir les clés *uniformément*
-entre des compartiments. Une fonction naïve les entasse. On le voit d'un coup d'œil : une grille de
-gris réguliers, ou une grille en bosses.
+Je n'attends qu'une chose d'une fonction de hachage : qu'elle répartisse les clés *uniformément*
+entre des compartiments. Une fonction naïve les entasse, et ça se voit d'un coup d'œil : d'un côté
+une grille de gris réguliers, de l'autre une grille en bosses.
 
-**Inspiré de** [Hashing](https://samwho.dev/hashing/) de Sam Rose ([fiche du catalogue](/catalog/sam-hashing)),
-qui projette les sorties d'un hachage sur une grille de 16 cases. Cette figure est la nôtre, et c'est
-la première figure **pilotée par les données** du cours : rien n'est placé à la main. Chaque nuance
-vient de l'exécution d'un vrai code sur de vraies clés. Code : `components/figures/HashBucketsFigure.tsx`
-et `lib/hash.ts`.
+L'idée vient de [Hashing](https://samwho.dev/hashing/) de Sam Rose
+([fiche du catalogue](/catalog/sam-hashing)), qui projette les sorties d'un hachage sur une grille
+de 16 cases. Ma figure est la première du cours à être **pilotée par les données** : je ne place
+rien à la main. Chaque nuance vient d'un vrai code, exécuté sur de vraies clés. Tu le trouveras dans
+`components/figures/HashBucketsFigure.tsx` et `lib/hash.ts`.
 
 <Note title="Nouveau dans cette leçon">
-La figure est un **composant client** (`"use client"`), parce qu'elle a un état : un curseur et un
-bouton de lecture. Le SVG reste du simple balisage ; React le réaffiche quand l'état change.
+Cette figure est un **composant client** (`"use client"`), parce qu'elle a un état : un curseur et
+un bouton de lecture. Le SVG reste du simple balisage, et React le réaffiche quand l'état change.
 </Note>
 
 ## Étape 1 : seize compartiments
 
-Les compartiments sont numérotés de 0 à 15 et disposés **ligne par ligne** : de gauche à droite,
-puis la ligne suivante. Une seule fonction transforme un indice en position, et tout le reste s'en sert :
+Je numérote les compartiments de 0 à 15 et je les range **ligne par ligne** : de gauche à droite,
+puis la ligne suivante. Une seule fonction transforme un indice en position, et tout le reste s'en
+sert :
 
 ```tsx
 const COLS = 4, CELL = 28, GAP = 4;
@@ -33,18 +34,19 @@ const cellAt = (ox: number, i: number) => ({
 });
 ```
 
-- **Des cases de 28 avec un espace de 4.** L'espace est assez petit pour que la grille se lise comme un
-  seul objet, et assez grand pour que chaque compartiment reste comptable.
-- **Centrage.** Une grille seule se place à `(480 − 124) / 2 = 178` : elle est centrée sans aucun CSS.
-- Les petits nombres dans chaque case sont les indices. Ce sont des échafaudages : ils disparaissent
-  dans la figure finale.
+- **Des cases de 28 avec un espace de 4.** L'espace est assez petit pour que tu voies une seule
+  grille, et assez grand pour que tu puisses compter les cases.
+- **Le centrage.** Une grille seule se place à `(480 − 124) / 2 = 178` : elle est centrée sans une
+  ligne de CSS.
+- Les petits nombres dans les cases sont les indices. Ce sont mes échafaudages : je les retire dans
+  la figure finale.
 
 <HashBucketsFigure step={1} />
 
 ## Étape 2 : une clé, un compartiment
 
-Le hachage naïf additionne les codes des caractères. Pour choisir un compartiment, on prend le reste
-de la division par 16 :
+Je commence par le hachage le plus naïf : additionner les codes des caractères. Pour choisir un
+compartiment, je prends le reste de la division par 16 :
 
 ```ts
 function charSum(key: string) {
@@ -57,15 +59,15 @@ charSum("user-42")        // 594
 ```
 
 Le compartiment choisi reçoit un **anneau** : un rect de la couleur d'accent, plus grand de 2 unités
-de chaque côté (`x − 2`, `width + 4`, `rx + 2`), qui entoure la case au lieu de la couvrir. La formule
-est écrite sous la grille. Une figure qui montre son propre calcul ne laisse rien à deviner.
+de chaque côté (`x − 2`, `width + 4`, `rx + 2`). Il entoure la case au lieu de la couvrir. Et
+j'écris la formule sous la grille : une figure qui montre son calcul ne te laisse rien à deviner.
 
 <HashBucketsFigure step={2} />
 
 ## Étape 3 : les 160 clés
 
-Les clés sont `user-1` … `user-160`, le genre d'identifiants que les vrais systèmes hachent tous les
-jours. Comptons où elles tombent :
+Mes clés sont `user-1` … `user-160`, le genre d'identifiants qu'un vrai système hache tous les
+jours. Je compte où elles tombent :
 
 ```ts
 function bucketCounts(keys: string[], hash: (k: string) => number, buckets: number) {
@@ -75,27 +77,30 @@ function bucketCounts(keys: string[], hash: (k: string) => number, buckets: numb
 }
 ```
 
-Le compte de chaque compartiment devient **deux encodages à la fois** :
+Puis je montre le compte de chaque compartiment de **deux façons à la fois** :
 
 ```tsx
 <rect className={s.dot} … fillOpacity={0.1 + 0.75 * (n / max)} />   {/* nuance : voir le motif  */}
 <text className={s.count} …>{n}</text>                                 {/* nombre : lire la valeur */}
 ```
 
-- **La nuance.** L'opacité va de 0,1 (une clé) à 0,85 (le compartiment le plus rempli). Elle n'atteint
-  jamais 0, pour qu'un compartiment à une clé diffère d'un vide, ni 1, pour que le nombre reste lisible par-dessus.
-- **Le nombre.** La nuance montre le motif, le nombre montre la valeur. Avoir les deux ne coûte rien ici.
+- **La nuance** montre le motif. L'opacité part de 0,1 et monte à 0,85 pour le compartiment le plus
+  rempli. Elle n'atteint jamais 0, pour qu'une seule clé se distingue du vide, ni 1, pour que le
+  nombre reste lisible par-dessus.
+- **Le nombre** donne la valeur. Avoir les deux ne coûte rien ici.
 
-La somme des caractères donne une vague en bosses : **16 clés dans le compartiment le plus rempli,
-3 dans le moins rempli.** Pourquoi ? Toutes les clés commencent par `"user-"`, seuls les chiffres
-varient, et les sommes de chiffres se regroupent. C'est même pire : `user-12` et `user-21` sont des
-anagrammes, donc elles entrent *toujours* en collision (toutes deux valent 591).
+Avec la somme des caractères, j'obtiens une vague en bosses : **16 clés dans le compartiment le plus
+rempli, 3 dans le moins rempli.** Pourquoi ? Eh bien, toutes les clés commencent par `"user-"`.
+Seuls les chiffres changent, et les sommes de chiffres se regroupent. Il y a pire : `user-12` et
+`user-21` ont les mêmes caractères, donc elles tombent *toujours* au même endroit (elles valent 591
+toutes les deux).
 
 <HashBucketsFigure step={3} />
 
 ## Étape 4 : rejouer les insertions
 
-Un curseur règle le nombre de clés insérées. La figure se recalcule à partir des `n` premières clés :
+J'ajoute un curseur, qui règle le nombre de clés insérées. La figure se recalcule à partir des `n`
+premières clés :
 
 ```tsx
 const [n, setN] = useState(160);
@@ -103,15 +108,15 @@ const keys = USER_KEYS.slice(0, n);
 const counts = useMemo(() => bucketCounts(keys, charSum, 16), [keys]);
 ```
 
-La **dernière clé insérée** reçoit l'anneau et sa formule. Faire glisser le curseur rejoue le hachage
-en avant et en arrière : on voit les bosses se former. Cela marche parce que la figure est une
-**fonction pure de `n`** : pas d'état d'animation, rien à défaire.
+La **dernière clé insérée** reçoit l'anneau et sa formule. Fais glisser le curseur : tu rejoues le
+hachage en avant, en arrière, et tu vois les bosses se former. Ça marche parce que la figure est une **fonction
+pure de `n`** : elle ne retient aucune animation, donc il n'y a rien à défaire.
 
 <HashBucketsFigure step={4} />
 
 ## Étape 5 : un meilleur hachage
 
-Mettez FNV-1a à côté, sur les mêmes clés, avec le même curseur :
+Je mets FNV-1a à côté, sur les mêmes clés, avec le même curseur :
 
 ```ts
 function fnv1a(key: string, seed = 0) {
@@ -124,22 +129,23 @@ function fnv1a(key: string, seed = 0) {
 }
 ```
 
-- **XOR puis multiplication.** L'ordre compte désormais : un caractère est mélangé, puis la
+- **XOR, puis multiplication.** Cette fois, l'ordre compte : un caractère est mélangé, puis la
   multiplication propage son effet vers les bits plus hauts avant l'arrivée du suivant. `user-12` et
-  `user-21` finissent loin l'une de l'autre. (Une réserve, que la leçon 9 rencontre : une
-  multiplication ne propage les bits que *vers le haut*, donc les bits les plus bas, ceux que garde
-  `% 16`, sont les plus faibles. Pour ces clés, ça va.)
+  `user-21` finissent loin l'une de l'autre. (Une réserve, qui m'attend à la leçon 9 : une
+  multiplication ne propage les bits que *vers le haut*. Les bits les plus bas, ceux que garde
+  `% 16`, sont donc les plus faibles. Pour ces clés, ça va.)
 - **`Math.imul`** fait une vraie multiplication entière sur 32 bits ; un simple `*` déborderait en
   virgule flottante. **`>>> 0`** ramène le résultat à un entier non signé de 32 bits.
 
-Deux détails rendent la comparaison honnête :
+Pour comparer sans tricher, je tiens à deux choses :
 
-1. **Un seul `max` partagé** par les deux grilles : `Math.max(1, ...counts.flat())`. Avec des maxima
-   séparés, les deux grilles sembleraient aussi « pleines » et la comparaison ne voudrait rien dire.
-2. **Les mêmes clés et le même curseur** pilotent les deux. Seul le hachage change.
+1. **Un seul `max` pour les deux grilles** : `Math.max(1, ...counts.flat())`. Avec un maximum
+   chacune, elles auraient l'air aussi « pleines » l'une que l'autre, et la comparaison ne voudrait
+   plus rien dire.
+2. **Les mêmes clés et le même curseur** pour les deux. Seul le hachage change.
 
-La ligne de statistiques sous chaque grille résume : **le compartiment le plus rempli de FNV-1a en
-contient 12, le moins rempli 7**, contre 16 et 3 pour la somme des caractères.
+La ligne sous chaque grille résume tout : **le compartiment le plus rempli de FNV-1a contient 12
+clés, le moins rempli 7**, contre 16 et 3 pour la somme des caractères.
 
 <HashBucketsFigure step={5} />
 
@@ -155,18 +161,19 @@ useEffect(() => {
 }, [playing]);
 ```
 
-- **L'intervalle vit dans un effet** pour que React le nettoie. Toucher au curseur met la lecture en
-  pause : les deux commandes ne se battent jamais.
-- La lecture est **déclenchée par l'utilisateur**, donc acceptable même avec la réduction des
-  animations. Rien ne bouge tout seul.
-- Les indices disparaissent, la grille de repère aussi. La figure finale ne garde que ce qui sert le message.
+- **L'intervalle vit dans un effet**, pour que React le nettoie. Si tu touches au curseur, la
+  lecture se met en pause : les deux commandes ne se battent jamais.
+- C'est **toi qui lances la lecture**. Rien ne bouge tout seul, donc elle reste acceptable même
+  quand on réduit les animations.
+- Les indices s'en vont, la grille de repère aussi. Je ne garde que ce qui sert le message.
 
 <HashBucketsFigure />
 
-## Ce que vous avez appris
+## Ce que je retiens
 
-1. **Des fonctions indice → position** (`cellAt`) gardent les calculs de mise en page au même endroit.
-2. **Des figures pilotées par les données** : exécutez le vrai algorithme sur de vraies données et
-   traduisez le résultat en propriétés visuelles.
-3. **Double encodage** (nuance + nombre) et **échelle partagée** pour une comparaison honnête.
-4. **Une figure comme fonction pure de son état** : le défilement est gratuit.
+1. **Une fonction indice → position** (`cellAt`) garde les calculs de mise en page au même endroit.
+2. **Une figure pilotée par les données** exécute le vrai algorithme sur de vraies données. Moi, je
+   décide seulement comment dessiner le résultat.
+3. **Une nuance, un nombre et une échelle partagée** : c'est ce qu'il faut pour comparer sans
+   tricher.
+4. **Quand une figure est une fonction pure de son état**, le curseur est offert.

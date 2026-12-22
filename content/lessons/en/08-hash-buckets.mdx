@@ -3,23 +3,25 @@ export const metadata = { title: "Hash Buckets, step by step" };
 
 # Hash Buckets, step by step
 
-**The idea to show:** a hash function's job is to spread keys *evenly* across buckets. A naive
-one piles them up. You see it in a glance: an even grid of greys, or a lumpy one.
+I expect one thing from a hash function: that it spreads keys *evenly* across buckets. A naive one
+piles them up, and you see it at a glance: an even grid of greys on one side, a lumpy grid on the
+other.
 
-**Inspired by** Sam Rose's [Hashing](https://samwho.dev/hashing/) ([catalog entry](/catalog/sam-hashing)),
-which maps hash outputs onto a 16-cell grid. This figure is our own, and it's the first
-**data-driven** figure in the course: nothing is hand-placed. Every shade comes from running real
-code on real keys. Code: `components/figures/HashBucketsFigure.tsx` and `lib/hash.ts`.
+The idea comes from Sam Rose's [Hashing](https://samwho.dev/hashing/)
+([catalog entry](/catalog/sam-hashing)), which maps hash outputs onto a 16-cell grid. My figure is
+the first one in the course to be **data-driven**: I don't place anything by hand. Every shade comes
+from real code, run on real keys. You'll find it in `components/figures/HashBucketsFigure.tsx` and
+`lib/hash.ts`.
 
 <Note title="New in this lesson">
-The figure is a **client component** (`"use client"`) because it has state: a slider and a play
-button. The SVG is still plain markup; React just re-renders it when the state changes.
+This figure is a **client component** (`"use client"`), because it has state: a slider and a play
+button. The SVG is still plain markup, and React re-renders it when the state changes.
 </Note>
 
 ## Step 1: Sixteen buckets
 
-Buckets are numbered 0–15 and laid out **row-major**: left to right, then the next row. One
-function turns an index into a position, and everything else uses it:
+I number the buckets from 0 to 15 and lay them out **row by row**: left to right, then the next row.
+One function turns an index into a position, and everything else uses it:
 
 ```tsx
 const COLS = 4, CELL = 28, GAP = 4;
@@ -31,16 +33,19 @@ const cellAt = (ox: number, i: number) => ({
 });
 ```
 
-- **28-unit cells with a 4-unit gap.** The gap is small enough that the grid reads as one object,
-  and large enough that each bucket is still countable.
-- **Centring.** A single grid sits at `(480 − 124) / 2 = 178`, so it's centred without any CSS.
-- The tiny numbers in each cell are bucket indices. They're scaffolding and disappear in the final figure.
+- **28-unit cells with a 4-unit gap.** The gap is small enough for you to see one single grid, and
+  large enough for you to count the cells.
+- **Centring.** A grid on its own sits at `(480 − 124) / 2 = 178`: it's centred without a line of
+  CSS.
+- The tiny numbers in the cells are the indices. They're my scaffolding: I take them away in the
+  final figure.
 
 <HashBucketsFigure step={1} />
 
 ## Step 2: One key, one bucket
 
-The naive hash adds up character codes. To pick a bucket, take the remainder after dividing by 16:
+I start with the most naive hash there is: adding up the character codes. To pick a bucket, I take
+the remainder after dividing by 16:
 
 ```ts
 function charSum(key: string) {
@@ -52,15 +57,16 @@ charSum("user-42")        // 594
 594 % 16                  // 2  → bucket 2
 ```
 
-The chosen bucket gets a **ring**: an accent-coloured rect 2 units bigger on every side
-(`x − 2`, `width + 4`, `rx + 2`), so it surrounds the cell instead of covering it. The
-formula is printed under the grid. A figure that shows its own arithmetic leaves nothing to guess.
+The chosen bucket gets a **ring**: an accent-coloured rect, 2 units bigger on every side (`x − 2`,
+`width + 4`, `rx + 2`). It surrounds the cell instead of covering it. And I write the formula under
+the grid: a figure that shows its arithmetic leaves you nothing to guess.
 
 <HashBucketsFigure step={2} />
 
 ## Step 3: All 160 keys
 
-The keys are `user-1` … `user-160`, the kind of IDs real systems hash every day. Count where they land:
+My keys are `user-1` … `user-160`, the kind of IDs a real system hashes every day. I count where
+they land:
 
 ```ts
 function bucketCounts(keys: string[], hash: (k: string) => number, buckets: number) {
@@ -70,26 +76,29 @@ function bucketCounts(keys: string[], hash: (k: string) => number, buckets: numb
 }
 ```
 
-Each bucket's count becomes **two encodings at once**:
+Then I show each bucket's count in **two ways at once**:
 
 ```tsx
 <rect className={s.dot} … fillOpacity={0.1 + 0.75 * (n / max)} />   {/* shade: see the pattern */}
 <text className={s.count} …>{n}</text>                                 {/* number: read the value */}
 ```
 
-- **Shade.** Opacity runs from 0.1 (one key) to 0.85 (the fullest bucket). It never reaches 0, so
-  a bucket with one key still differs from an empty one, and never 1, so the count stays readable on top.
-- **Number.** Shade shows the pattern, the number shows the value. Having both costs nothing here.
+- **The shade** shows the pattern. Opacity starts at 0.1 and goes up to 0.85 for the fullest bucket.
+  It never reaches 0, so that a single key stands out from nothing, and never 1, so that the count
+  stays readable on top.
+- **The number** gives the value. Having both costs nothing here.
 
-The character sum gives a lumpy wave: **16 keys in the fullest bucket, 3 in the emptiest.** Why?
-Every key shares `"user-"`, so only the digits vary, and digit sums cluster. It's worse than lumpy:
-`user-12` and `user-21` are anagrams, so they *always* collide (both sum to 591).
+With the character sum, I get a lumpy wave: **16 keys in the fullest bucket, 3 in the emptiest.**
+Why? Well, every key starts with `"user-"`. Only the digits change, and digit sums cluster. It gets
+worse: `user-12` and `user-21` have the same characters, so they *always* land in the same place
+(both sum to 591).
 
 <HashBucketsFigure step={3} />
 
 ## Step 4: Replay the insertions
 
-A slider controls how many keys are inserted. The figure re-renders from the first `n` keys:
+I add a slider that sets how many keys are inserted. The figure works itself out again from the
+first `n` keys:
 
 ```tsx
 const [n, setN] = useState(160);
@@ -97,15 +106,15 @@ const keys = USER_KEYS.slice(0, n);
 const counts = useMemo(() => bucketCounts(keys, charSum, 16), [keys]);
 ```
 
-The **last inserted key** gets the ring and its formula. Dragging the slider plays the hashing
-forwards and backwards, so you can watch the lumps form. This works because the figure is a
-**pure function of `n`**: no animation state, nothing to undo.
+The **last inserted key** gets the ring and its formula. Drag the slider: you replay the hashing
+forwards, backwards, and you watch the lumps form. It works because the figure is a **pure function
+of `n`**: it doesn't remember any animation, so there's nothing to undo.
 
 <HashBucketsFigure step={4} />
 
 ## Step 5: A better hash
 
-Put FNV-1a next to it, run on the same keys with the same slider:
+I put FNV-1a next to it, on the same keys, with the same slider:
 
 ```ts
 function fnv1a(key: string, seed = 0) {
@@ -118,21 +127,21 @@ function fnv1a(key: string, seed = 0) {
 }
 ```
 
-- **XOR then multiply.** Order now matters: a character is mixed in, then the multiply carries its
-  effect into higher bits before the next character arrives. `user-12` and `user-21` end up far apart.
-  (One caveat, which lesson 9 runs into: a multiply only carries bits *upward*, so the lowest bits,
-  the ones `% 16` keeps, are the weakest. For these keys it's fine.)
-- **`Math.imul`** is a true 32-bit integer multiply. Plain `*` would overflow into floating point.
-  **`>>> 0`** turns the result back into an unsigned 32-bit integer.
+- **XOR, then multiply.** This time, order matters: a character is mixed in, then the multiply
+  carries its effect into higher bits before the next one arrives. `user-12` and `user-21` end up
+  far apart. (One caveat, waiting for me in lesson 9: a multiply only carries bits *upward*. So the
+  lowest bits, the ones `% 16` keeps, are the weakest. For these keys, it's fine.)
+- **`Math.imul`** is a true 32-bit integer multiply; a plain `*` would overflow into floating point. **`>>> 0`**
+  turns the result back into an unsigned 32-bit integer.
 
-Two details make the comparison fair:
+To compare without cheating, I insist on two things:
 
-1. **One shared `max`** for both grids: `Math.max(1, ...counts.flat())`. With separate maxima,
-   both grids would look equally "full" and the comparison would mean nothing.
-2. **The same keys and slider** drive both. Only the hash differs.
+1. **One single `max` for both grids**: `Math.max(1, ...counts.flat())`. With a maximum each, they
+   would look equally "full", and the comparison wouldn't mean anything any more.
+2. **The same keys and the same slider** for both. Only the hash changes.
 
-The stats line under each grid gives the summary: **FNV-1a's fullest bucket holds 12 and its
-emptiest 7**, against 16 and 3 for the character sum.
+The line under each grid sums it all up: **FNV-1a's fullest bucket holds 12 keys, its emptiest 7**,
+against 16 and 3 for the character sum.
 
 <HashBucketsFigure step={5} />
 
@@ -148,17 +157,18 @@ useEffect(() => {
 }, [playing]);
 ```
 
-- **The interval lives in an effect** so React cleans it up. Touching the slider pauses playback, so
-  the two controls never fight.
-- Play is **user-initiated**, so it's fine under reduced-motion settings. Nothing moves on its own.
-- The bucket indices go and the grid overlay goes. The final figure carries only what supports the message.
+- **The interval lives in an effect**, so that React cleans it up. If you touch the slider, playback
+  pauses: the two controls never fight.
+- **You start the playback yourself.** Nothing moves on its own, so it stays acceptable even with
+  reduced motion.
+- The indices go away, and so does the grid overlay. I only keep what serves the message.
 
 <HashBucketsFigure />
 
-## What you learned
+## What I take away
 
-1. **Index → position functions** (`cellAt`) keep layout maths in one place.
-2. **Data-driven figures**: run the real algorithm on real data and map the result to visual properties.
-3. **Double encoding** (shade + number) and a **shared scale** so a comparison is honest.
-4. **A figure as a pure function of its state** makes scrubbing free.
-
+1. **One index → position function** (`cellAt`) keeps the layout maths in one place.
+2. **A data-driven figure** runs the real algorithm on real data. All I decide is how to draw the
+   result.
+3. **A shade, a number and a shared scale**: that's what it takes to compare without cheating.
+4. **When a figure is a pure function of its state**, the slider comes for free.
