@@ -1,7 +1,7 @@
 import { clamp, EASE, viewAt, way, type Stop, type View } from "./camera";
 import { all, box, buttonOf, carry, css, letter, mark, middle, onPage, put, rise, words } from "./page";
 import type { Film } from "./stage";
-import { FOUR, REWIND, SHOTS, type Lang } from "./storyboard";
+import { FOUR, HOST, REWIND, SHOTS, type Lang } from "./storyboard";
 import { later } from "./time";
 
 /** What each shot does that a camera alone can't. */
@@ -305,6 +305,46 @@ function wall(): Act {
   };
 }
 
+// ── the last word ────────────────────────────────────────────────────
+function end(): Act {
+  const TEXT: Record<Lang, string> = { fr: "21 leçons, étape par étape.", en: "21 lessons, step by step." };
+  let line: HTMLElement[];
+  let link: HTMLElement;
+  let logo: HTMLElement;
+  let off: { x: number; y: number }; // how far the nib is from the middle of the frame
+  return {
+    set({ lang, over }) {
+      mark("frame", 960, 540);
+      css(`
+        .end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--background-primary); }
+        .end .logo { --logo-mark-h: 210px; --logo-word-h: 128px; gap: 44px; opacity: 1; }
+        .end .line { margin-top: 88px; font-size: 64px; line-height: 1.1; font-weight: 500; letter-spacing: -0.035em; }
+        .end .link { margin-top: 56px; padding: 20px 34px; border-radius: 18px; background: var(--gray-12); color: var(--gray-1); font-size: 34px; line-height: 40px; font-weight: 500; }
+      `);
+      const card = put(over, "end", `${document.querySelector(".site-header .logo")!.outerHTML}<div class="line">${TEXT[lang]}</div><div class="link">${HOST}</div>`);
+      line = words(card.querySelector(".line")!);
+      link = card.querySelector(".link")!;
+      logo = card.querySelector(".logo")!;
+      const b = box(link);
+      mark("link", b.x + b.w / 2, b.y + b.h / 2);
+      const nib = middle(card.querySelector(".logo-nib")!);
+      off = { x: 960 - nib.x, y: 540 - nib.y };
+      const whole = box(logo);
+      logo.style.transformOrigin = `${nib.x - whole.x}px ${nib.y - whole.y}px`;
+    },
+    play(beat) {
+      // the nib is stamped in the middle, then makes room for the word it writes
+      const stamp = EASE.punch(clamp((beat - 95.9) / 0.4));
+      const alone = 1 - EASE.soft(clamp((beat - 96.75) / 0.75));
+      logo.style.transform = `translate(${(off.x * alone).toFixed(2)}px, ${(off.y * alone).toFixed(2)}px) scale(${((0.3 + 0.7 * stamp) * (1 + 0.6 * alone)).toFixed(4)})`;
+      line.forEach((word, i) => rise(word, (beat - 98 - i * 0.25) / 0.9));
+      const u = EASE.punch(clamp((beat - 99.5) / 0.7));
+      link.style.opacity = String(clamp((beat - 99.5) / 0.25));
+      link.style.transform = `scale(${(0.8 + 0.2 * u) * (beat >= 101 && beat < 101.28 ? 0.96 : 1)})`;
+    },
+  };
+}
+
 export const ACTS: Record<string, Act> = {
   landing: landing(),
   lessons: lessons(),
@@ -315,4 +355,5 @@ export const ACTS: Record<string, Act> = {
   epicycles: steps("epicycles", harmonics()),
   visibility: steps("visibility", lamp()),
   wall: wall(),
+  end: end(),
 };

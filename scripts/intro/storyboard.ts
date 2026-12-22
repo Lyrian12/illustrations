@@ -3,6 +3,7 @@ import type { Ease } from "./camera";
 /** The film, shot by shot. Every time is a beat (tempo.ts), every place is something on the page. */
 
 export type Lang = "fr" | "en";
+export const HOST = "illustrationsgallery.vercel.app";
 
 /** A stop of the camera. `at` is the beat it arrives on, `w` how many page pixels fill the frame's width. */
 export type Cue = {
@@ -158,6 +159,20 @@ export const SHOTS: Shot[] = [
       { at: 92, on: "cell 11", w: 1900, move: 0.5, ease: "punch", push: -0.02 },
       { at: 93.5, on: "cell 11", w: 2500, move: 0.5, ease: "punch", push: -0.02 },
       { at: 95, on: "cell 11", w: 3150, move: 0.5, ease: "punch", push: -0.012 },
+    ],
+  },
+  {
+    name: "end", from: 96, to: 104, page: "", camera: [{ at: 96, on: "frame", w: 1920 }],
+    clocks: [
+      { on: ".end .logo-nib", keys: [[96, 1.2]] }, // already traced: it is the last hit
+      { on: ".end .logo-drop", keys: [[96.4, 1], [97, 1.5]] },
+      { on: ".end .logo-word", keys: [[97.4, 1.35], [99.3, 2.6]] },
+    ],
+    hand: [
+      { at: 99.7, on: "link", dx: 520, dy: 260 },
+      { at: 100.8, on: "link", dx: 130, dy: 12 },
+      { at: 101, on: "link", dx: 130, dy: 12, down: true },
+      { at: 101.28, on: "link", dx: 130, dy: 12 },
     ],
   },
 ];
