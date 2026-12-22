@@ -1,5 +1,5 @@
 import { clamp, EASE, viewAt, type Stop, type View } from "./camera";
-import { css, letter, mark, rise, words } from "./page";
+import { all, box, css, letter, mark, onPage, put, rise, words } from "./page";
 import type { Film } from "./stage";
 import { REWIND, type Lang } from "./storyboard";
 import { later } from "./time";
@@ -69,6 +69,38 @@ function landing(): Act {
   };
 }
 
+// ── the list of lessons ──────────────────────────────────────────────
+const cards = () => all(".cards > .card");
+/** On the site a drawing of the list sleeps until it is pointed at. Here they all play. */
+async function wake() {
+  for (const host of all("[data-wakes]")) { host.dispatchEvent(new PointerEvent("pointerenter")); host.removeAttribute("data-wakes"); }
+  await Promise.all(all<HTMLImageElement>("img").map((img) => { img.loading = "eager"; return img.decode().catch(() => {}); }));
+}
+function lessons(): Act {
+  const LIGHT = { from: 42, for: 0.7 };
+  let ring: { x: number; y: number };
+  let light: HTMLElement;
+  return {
+    async set({ world }) {
+      await wake();
+      const header = box(".band--opening");
+      mark("opening", header.x + header.w / 2, header.y + header.h / 2 - 20);
+      all(".cards").forEach((list, i) => { const b = box(list); mark(`part ${i + 1}`, 1010, b.y + 400); });
+      ring = onPage(document.querySelector<SVGSVGElement>(".band--opening svg")!, 120, 110); // the first circle of the drawing
+      // the page is dark, then a disc of light opens from that circle
+      css(`.light { position: absolute; inset: -600px; z-index: 40; backdrop-filter: invert(1) hue-rotate(180deg) brightness(1.04); }`);
+      light = put(world, "light");
+    },
+    play(beat) {
+      const u = (beat - LIGHT.from) / LIGHT.for;
+      document.documentElement.dataset.theme = u < 1 ? "dark" : "light";
+      light.style.display = u > 0 && u < 1 ? "" : "none";
+      light.style.clipPath = `circle(${(1700 * EASE.soft(clamp(u))).toFixed(1)}px at ${ring.x + 600}px ${ring.y + 600}px)`;
+    },
+  };
+}
+
 export const ACTS: Record<string, Act> = {
   landing: landing(),
+  lessons: lessons(),
 };

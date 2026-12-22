@@ -80,4 +80,14 @@ export const SHOTS: Shot[] = [
       { at: 38.28, on: EXPLORE, dx: 170, dy: 90, out: true },
     ],
   },
+  {
+    name: "lessons", from: 40, to: 52, page: "/lessons",
+    camera: [
+      { at: 40, on: "opening", w: 1440, push: 0.02 },
+      { at: 44, on: "part 1", w: 1360, move: 0.6, ease: "whip", tilt: [28, 0, -5], pan: [0, 90] },
+      { at: 46, on: "part 2", w: 1360, move: 0.6, ease: "whip", tilt: [28, 0, 5], pan: [0, 90] },
+      { at: 48, on: "part 3", w: 1360, move: 0.6, ease: "whip", tilt: [28, 0, -5], pan: [0, 90] },
+      { at: 50, on: "part 4", w: 1360, move: 0.6, ease: "whip", tilt: [20, 0, 0], pan: [0, 40] },
+    ],
+  },
 ];
