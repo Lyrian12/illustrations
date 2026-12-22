@@ -3,19 +3,22 @@ export const metadata = { title: "Paywall and Free, step by step" };
 
 # Paywall and Free, step by step
 
-The idea to show: **behind a paywall, only one in four gets through; when it's free,
-everyone does.** Everything below is in `components/figures/PaywallFigure.tsx`. The
-`step` prop renders the figure at each stage, so every picture here is the real component.
+Here's what I want to show: **behind a paywall, only one in four gets through; when it's free,
+everyone does.** I could just write it. But once you've seen the dots stop at the wall, nobody has
+to explain it to you.
+
+Everything happens in `components/figures/PaywallFigure.tsx`. The `step` prop renders the figure at
+each stage of its construction: what you see on this page is always the real component.
 
 <Note title="Motion">
-Steps 5–8 animate. If your system has "reduce motion" turned on, you'll see the still frame
-instead. That's step 8, working as intended.
+Steps 5–8 animate. If your system has "reduce motion" turned on, you'll see the still frame instead.
+Nothing is broken: that's step 8 doing its job.
 </Note>
 
 ## Step 1: Pick the canvas
 
-Decide the coordinate system before drawing anything. The figure has two rows, each needing
-a label and a lane, so: 480 wide, 122 tall, starting at y = 6.
+Before the first line, I decide on the coordinate system. I need two rows, each with a label and a
+lane, so: 480 wide, 122 tall, starting at y = 6.
 
 ```tsx
 <svg viewBox="0 6 480 122" fill="none" aria-hidden="true">
@@ -25,8 +28,8 @@ a label and a lane, so: 480 wide, 122 tall, starting at y = 6.
 
 ## Step 2: A lane and its label
 
-A **lane** is a dashed guide line that dots will travel along. It runs from x = 24 to
-x = 456, so it's **432 units** long. Remember that number. The label sits 20 units above it.
+A **lane** is a dashed guide line that the dots will travel along. It runs from x = 24 to x = 456,
+so it's **432 units** long. Remember that number, it's coming back. The label sits 20 units above.
 
 ```tsx
 const START = 24, END = 456;
@@ -39,15 +42,15 @@ const START = 24, END = 456;
 .guide { stroke: var(--gray-9); stroke-width: 1px; stroke-dasharray: 2 4; }
 ```
 
-`M24 40H456` reads as "move to (24, 40), then a horizontal line to x = 456". The `H`
-command saves you repeating the y value.
+`M24 40H456` reads as "go to (24, 40), then draw a horizontal line to x = 456". The `H` command
+saves me repeating the y value.
 
 <PaywallFigure step={2} />
 
 ## Step 3: The wall
 
-Put the wall at the exact middle of the lane, `(24 + 456) / 2 = 240`. Draw it as a
-2px solid bar, 28 tall, centred on the lane.
+I put the wall at the exact middle of the lane, `(24 + 456) / 2 = 240`. It's a solid 2px bar, 28
+tall, centred on the lane.
 
 ```tsx
 const WALL = (START + END) / 2;   // 240
@@ -58,9 +61,9 @@ const WALL = (START + END) / 2;   // 240
 
 ## Step 4: Draw a still frame first
 
-Before animating anything, place dots by hand so the picture **already tells the story when
-nothing moves**. Five dots queue up at the wall, and the gaps tighten as they approach it
-(48, 48, 48, 40). One dot got through and is far ahead.
+I don't animate anything yet. First I place the dots by hand, until the picture **tells the story
+without moving**. Five dots queue at the wall, like at a bank counter, and the gaps tighten as they
+get close (48, 48, 48, 40). Only one got through, and it's already far ahead.
 
 ```tsx
 const PAYWALL_STILL = [40, 88, 136, 184, 224, 352];
@@ -68,13 +71,13 @@ const PAYWALL_STILL = [40, 88, 136, 184, 224, 352];
 
 <PaywallFigure step={4} />
 
-This frame is the one shown to people who prefer reduced motion (step 8). It's not a
-fallback added at the end. It's the design.
+This is the picture people see when they prefer reduced motion (step 8). I don't add it at the end
+to make up for something: I start with it.
 
 ## Step 5: One dot moving
 
-Every dot is drawn at the **start** of the lane (`cx={24}`) and moved only with
-`transform`. That's cheap to animate and keeps the SVG coordinates simple.
+I draw every dot at the **start** of the lane (`cx={24}`), and I only move it with `transform`. It's
+cheap to animate, and my SVG coordinates stay simple.
 
 ```css
 @keyframes flow {
@@ -85,17 +88,18 @@ Every dot is drawn at the **start** of the lane (`cx={24}`) and moved only with
 .flow { animation: flow 8s linear infinite; }
 ```
 
-- **`linear`**: things on a conveyor move at a constant speed. Easing would make them look
-  like they're thinking.
-- **Fade at both ends** (0 → 6% and 94 → 100%) hides the moment the loop restarts.
-- Inside an SVG, `translate(432px)` means 432 **viewBox units**, so it scales with the drawing.
+- **`linear`**, because things on a conveyor belt always move at the same speed. With easing, the
+  dots look like they're thinking.
+- **A fade at both ends** (0 → 6% and 94 → 100%) hides the moment the loop starts again.
+- Inside an SVG, `translate(432px)` means 432 **viewBox units**: the animation scales with the
+  drawing.
 
 <PaywallFigure step={5} />
 
 ## Step 6: Eight dots, one per second
 
-Eight dots share the same 8-second animation. Give each one an `animation-delay` of
-**−i seconds**:
+The eight dots share the same 8-second animation. I give each one an `animation-delay` of **−i
+seconds**:
 
 ```tsx
 {passes.map((ok, i) => (
@@ -104,16 +108,16 @@ Eight dots share the same 8-second animation. Give each one an `animation-delay`
 ))}
 ```
 
-A *negative* delay starts the animation as if it had already been running for that long.
-So on first paint the lane is already full, with one dot every 54 units, and a new one
-enters every second. Positive delays would leave the lane empty for 7 seconds.
+A *negative* delay starts the animation as if it had already been running for that long. From the
+very first paint the lane is full: one dot every 54 units, and a new one coming in every second.
+With positive delays, the lane would take 7 seconds to fill up.
 
 <PaywallFigure step={6} />
 
 ## Step 7: The paywall
 
-Now some dots get a second animation, `blocked`. They travel at the **same speed** and stop
-just before the wall:
+Some dots now get another animation, `blocked`. They travel at the **same speed** as the others and
+stop just before the wall:
 
 ```css
 @keyframes blocked {
@@ -124,30 +128,30 @@ just before the wall:
 }
 ```
 
-Check the speed. `flow` moves 432 units in 8s, which is **54 units/s**. `blocked` moves 204
-units in 47% of 8s = 3.76s, which is **54.3 units/s**. That's the same speed, so before the
-wall you can't tell which dots will make it, and none overtakes another. Getting this wrong
-is the most common reason a figure like this looks off.
+Check the speed with me. `flow` covers 432 units in 8s, which is **54 units/s**. `blocked` covers
+204 units in 47% of 8s = 3.76s, which is **54.3 units/s**. It's the same: before the wall, you can't
+guess who will make it, and nobody overtakes anybody. If a figure like this one looks off, look
+there first.
 
-Which dots get through:
+Now, who gets through?
 
 ```tsx
 const PAYWALL_PASSES = [false, false, true, false, false, false, true, false]; // 2 of 8
 ```
 
-Two of eight is **one in four**. The data *is* the message, so put it in an array you can
-read, not scattered through the markup.
+Two out of eight is **one in four**. The whole idea of the figure is in that line. So I keep it in
+an array you can read, instead of scattering it through the markup.
 
 <PaywallFigure step={7} />
 
 ## Step 8: Second lane, reduced motion, halos
 
-The finished figure:
+I have three things left to do:
 
-- A second lane, **"Free to read"**, 64 units below the first. All eight dots use `flow`.
-  Its wall is drawn with the **dashed guide** style: the wall is still marked, but open.
-- Two groups per lane. `.moving` holds the animated dots, and `.still` holds the hand-placed
-  frame from step 4. Animations only exist inside `prefers-reduced-motion: no-preference`:
+- A second lane, **"Free to read"**, 64 units below the first. Its eight dots all use `flow`. I draw
+  its wall with the **dashed guide** style: it's still there, but it's open.
+- Two groups per lane. `.moving` holds the animated dots, `.still` the frame placed by hand in step 4.
+  The animations only exist inside `prefers-reduced-motion: no-preference`:
 
 ```css
 .moving { display: none; }
@@ -161,16 +165,15 @@ The finished figure:
 }
 ```
 
-- The grid is gone, and labels get their halo back.
+- The grid goes away, and the labels get their halo back.
 
 <PaywallFigure />
 
-## Recap
+## What I take away
 
-1. Choose the viewBox and draw on a coarse grid.
-2. Draw the static structure: guides, labels, the wall.
-3. Design the still frame first. It has to tell the story with nothing moving.
-4. Animate with `transform` only, `linear`, one shared duration, and negative delays.
-5. Keep every moving thing at the same speed. Encode the idea (2 of 8) as data.
-6. Put motion behind `prefers-reduced-motion: no-preference`.
-
+1. I choose the viewBox and draw on a coarse grid.
+2. I put down what doesn't move first: the guides, the labels, the wall.
+3. I get the still frame right before the motion. It has to tell the story on its own.
+4. I animate with `transform`, in `linear`, with one shared duration and negative delays.
+5. Everything that moves goes at the same speed, and the idea (2 out of 8) is written in the data.
+6. Motion stays behind `prefers-reduced-motion: no-preference`.
