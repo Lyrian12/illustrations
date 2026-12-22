@@ -3,14 +3,15 @@ export const metadata = { title: "A motion video from a live page" };
 
 # A motion video from a live page
 
-**The idea to show:** the 404 page already tells a story, but you have to stay for thirty seconds and look
-in the right place. A film chooses for you **where to look, when, and how close**. That is what motion
-design is about. The rest is technique, and this lesson goes through it.
+My 404 page already tells a story. But you have to stay for thirty seconds, and look in the right
+place. A film chooses for you **where to look, when, and how close**. For me, that's the whole job
+of motion design. The rest is technique, and that's what I go through here.
 
 <FilmFigure />
 
-Nothing was redrawn in editing software. This is **the real page** running, with its real bead and its real
-confetti, and a script that photographs it 2,163 times. The files are in `scripts/film/`:
+I didn't redraw anything in editing software. This is **the real page** running, with its real bead
+and its real confetti, and a script that photographs it 2,163 times. The files are in
+`scripts/film/`:
 
 | File | Role |
 |---|---|
@@ -22,85 +23,90 @@ confetti, and a script that photographs it 2,163 times. The files are in `script
 
 ## Why not just record the screen?
 
+I had three ways to do it:
+
 | Method | Good for | Limit |
 |---|---|---|
 | Recording the screen | showing real use, quickly | dropped frames, blurry zoom, one mistake = start again |
 | After Effects, Rive, etc. | a film unrelated to any code | everything must be redrawn, and again when the page changes |
 | **Filming the page with a script** | a film about an interface that already exists | you have to write code |
 
-With the last one, a zoom stays sharp: the SVG is redrawn at every size instead of enlarging pixels. And
-when the page changes, you run one command. The French version of this film cost nothing more.
+I chose the last one. A zoom stays sharp: the SVG is redrawn at every size, I'm not enlarging
+pixels. And when the page changes, I run one command again. The French version of this film cost me
+nothing more.
 
 ## Step 1: write before you film
 
-A short film needs one sentence, then a list of shots. Our sentence: *"someone falls into a hole, their
-family looks for a solution, and you are the one who mends it"*.
+A short film needs one sentence, then a list of shots. Here's my sentence: *"someone falls into a
+hole, their family looks for a solution, and you are the one who mends it"*.
 
 | Time | Shot | What must be understood |
 |---|---|---|
-| 0 s | an address being typed | we are going to the wrong place |
+| 0 s | an address being typed | you're going to the wrong place |
 | 3 s | the 404 draws itself | this is an error page |
-| 5 s | we follow the bead | we grow fond of it |
+| 5 s | the camera follows the bead | you grow fond of it |
 | 10 s | close-up, a fall in slow motion | the path is broken |
 | 14 s | four quick portraits | each one searches in their own way |
 | 24 s | Baby, then the hand | here is the gesture |
 | 28 s | everybody jumps | it is mended |
 | 32 s | green fills the frame | where to go and see the page |
 
-Three rules helped us:
+I followed three rules:
 
 - **One idea per shot.** If a shot says two things, you need two shots.
-- **Alternate wide and close.** Wide says where we are, close says what it feels like.
-- **Change the pace.** The fall is slow, the portraits are quick. A film at constant speed sends people to sleep.
+- **Alternate wide and close.** Wide tells you where you are, close tells you what it feels like.
+- **Change the pace.** The fall is slow, the portraits are quick. A film at constant speed sends
+  people to sleep.
 
-In the code, the storyboard is a plain list of data. You can read and correct it without touching the technique:
+In the code, the storyboard is a plain list of data. I can read it again and correct it without
+touching the technique:
 
 ```ts
 { at: 6.7,  x: 8,   y: 4,  w: 112, move: 1.3, follow: 1, ease: "soft" }, // the edge, close
 { at: 11.9, x: 146, y: 18, w: 150, move: 0.5, ease: "whip" },            // Father
 ```
 
-`x, y` is the point aimed at and `w` the width of the frame, in the drawing's units (480 wide). A small `w`
-is a close-up.
+`x, y` is the point aimed at and `w` the width of the frame, in the drawing's units (480 wide). A
+small `w` is a close-up.
 
 ## Step 2: take control of time
 
-A web page moves with the real clock. If a picture takes 80 ms to take, the animation has moved on by 80 ms
-in the meantime, and the film stutters. So **time must only move when we say so**.
+A web page moves with the real clock. If a picture takes 80 ms to take, the animation has moved on
+by 80 ms in the meantime, and the film stutters. So **time must only move when I say so**.
 
-Three things make our page move, and each is controlled in its own way:
+Three things make my page move, and each is controlled in its own way:
 
 ```ts
-// 1. the bead's JavaScript: we replace the clock it reads
+// 1. the bead's JavaScript: I replace the clock it reads
 performance.now = () => now;
 window.requestAnimationFrame = (cb) => { queue.set(nextId, cb); return nextId++; };
 
-// 2. CSS animations: we pause them, and place them by hand
+// 2. CSS animations: I pause them, and place them by hand
 for (const a of document.getAnimations()) {
   if (!born.has(a)) { born.set(a, now); a.pause(); }
   a.currentTime = now - born.get(a);
 }
 
-// 3. React: we give it a moment to show what changed
+// 3. React: I give it a moment to show what changed
 await settle();
 ```
 
-This code is injected **before** the page's own scripts (`Page.addScriptToEvaluateOnNewDocument`).
+I inject this code **before** the page's own scripts (`Page.addScriptToEvaluateOnNewDocument`).
 Otherwise the bead would keep a reference to the real clock.
 
-`born` remembers when each animation appeared. The confetti is born at the 25th second: its time zero is
-there, not at the start of the film.
+`born` remembers when each animation appeared. The confetti is born at the 25th second: its time
+zero is there, not at the start of the film.
 
-To make a frame, we move the clock by 1/60 s and take the picture. It can take a whole second to arrive; the
-page waits.
+To make a frame, I move the clock by 1/60 s and I take the picture. It can take a whole second to
+arrive, the page waits for it.
 
 ## Step 3: two clocks, and slow motion is free
 
-Since we are the ones moving the page's time, nothing says it must move by 1/60 s per frame. With 1/180 s,
-everything goes three times slower. So there are two times:
+Since I'm the one moving the page's time, nothing forces me to move it by 1/60 s per frame. With
+1/180 s, everything goes three times slower. So I have two times:
 
 - **scene time**: the page's own. The bead always falls at 7.67 s;
-- **film time**: the viewer's.
+- **film time**: yours, the viewer's.
 
 ```ts
 export const SPEED = [
@@ -113,15 +119,15 @@ if (i / FPS >= OPENING) scene += speedAt(scene) / FPS;
 
 <FilmFigure view="clocks" />
 
-The slope of the curve is the speed. Flat at the start: the address is being typed, the scene hasn't begun.
-It flattens again around 10 s: that is the slow motion, just as the bead understands.
+The slope of the curve is the speed. Flat at the start: the address is being typed, the scene hasn't
+begun. It flattens again around 10 s. That's the slow motion, just as the bead understands.
 
-Every cue in the storyboard is written in **scene** time. This way the slow motion can be made longer without
-shifting a single word or sound.
+I write every cue of the storyboard in **scene** time. This way, I can make the slow motion longer
+without shifting a single word or sound.
 
 ## Step 4: the camera
 
-There is no camera. There is the drawing, moved and enlarged behind a fixed window:
+There is no camera. There is the drawing, which I move and enlarge behind a fixed window:
 
 ```ts
 const zoom = 480 / f.w;
@@ -130,17 +136,19 @@ svg.style.transform = `translate(${W / 2 - f.x * K * zoom}px, …) scale(${zoom}
 
 <FilmFigure view="camera" />
 
-Move the slider: the blue frame is what the camera aims at, and the film shows the result at the same moment.
+Move the slider: the blue frame is what the camera aims at, and the film shows you the result at the
+same moment.
 
-**Zoom is computed on its logarithm.** Going from 500 to 250 is "twice as close". So is going from 250 to
-125. Interpolate the widths directly, and the zoom seems to speed up sharply at the end.
+**I compute the zoom on its logarithm.** Going from 500 to 250 is "twice as close". So is going from
+250 to 125. If I interpolated the widths directly, the zoom would seem to speed up sharply at the
+end.
 
 ```ts
 w: Math.exp(Math.log(a.w) + (Math.log(b.w) - Math.log(a.w)) * u)
 ```
 
-**It follows the bead a little late.** Glued to it, the camera would tremble when the bead trembles. On each
-frame it only makes up 14% of the gap:
+**The camera follows the bead a little late.** Glued to it, it would tremble when the bead trembles.
+On each frame, it only makes up 14% of the gap:
 
 ```ts
 eye.x += (bead.x - eye.x) * 0.14;
@@ -155,53 +163,56 @@ eye.x += (bead.x - eye.x) * 0.14;
 | `punch` | goes a little too far, comes back | the repair |
 | `drift` | slow and constant | during a "still" shot |
 
-`drift` is discreet but matters a lot: a perfectly still camera makes the video look as if it had stopped.
+`drift` is discreet, but it matters a lot: a perfectly still camera makes the video look as if it
+had stopped.
 
 ## Step 5: blur on the fast moves
 
-Between two portraits, the drawing crosses the screen in half a second. Every frame is sharp, so the eye
-sees a series of positions instead of a movement. A real camera would show a blur, because its shutter stays
-open while the picture moves.
+Between two portraits, the drawing crosses the screen in half a second. Every frame is sharp, so
+your eye sees a series of positions instead of a movement. A real camera would show a blur, because
+its shutter stays open while the picture moves.
 
-We imitate it with an SVG blur **in one direction only**, proportional to the speed:
+I imitate it with an SVG blur **in one direction only**, proportional to the speed:
 
 ```ts
 blur.setAttribute("stdDeviation", `${vx * 0.15} ${vy * 0.15}`);
 world.style.filter = Math.max(vx, vy) > 24 ? "url(#motion)" : "";
 ```
 
-Below 24 px per frame we add nothing: the line must stay perfectly sharp.
+Below 24 px per frame I add nothing: the line must stay perfectly sharp.
 
-During that blur, the **paper changes colour**. We only change `--background-primary`, the page's own token.
-The anchors and the map, which are filled with it, follow by themselves.
+During that blur, the **paper changes colour**. I only change `--background-primary`, the page's own
+token. The anchors and the map, which are filled with it, follow by themselves.
 
 ## Step 6: the words
 
-Each word sits in a box with `overflow: hidden` and rises from below. Words follow each other 70 ms apart,
-which reads like a sentence being spoken.
+Each word sits in a box with `overflow: hidden` and rises from below. Words follow each other 70 ms
+apart: you read them like a sentence being spoken.
 
 ```ts
 const enter = 1 - (1 - clamp((since - i * 0.07) / 0.5)) ** 4;   // arrives fast, settles gently
 el.style.transform = `translateY(${(1 - enter) * 115}%)`;
 ```
 
-- **Two or three words per shot.** People read while they watch, not instead.
+- **Few words per shot**, often two or three. People read while they watch, not instead.
 - **Text arrives after the camera**, never during. The eye can't follow two movements.
-- **Always in an empty part of the drawing.** We moved the camera to make room for the text, not the reverse.
+- **Always in an empty part of the drawing.** I moved the camera to make room for the text, not the
+  reverse.
 
 ## Step 7: a hand, with real events
 
-For the repair, we didn't fake the result. We draw a pointer, and send the page the events a mouse would send:
+For the repair, I didn't fake the result. I draw a pointer, and I send the page the events a mouse
+would send:
 
 ```ts
 grip.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX, clientY, pointerId: 1 }));
 ```
 
-The path snaps on, the confetti bursts and the family jumps because **the page reacted**. A bonus: the bead's
-eyes follow the pointer, as they do for a real visitor.
+The path snaps on, the confetti bursts and the family jumps because **the page reacted**. As a
+bonus, the bead's eyes follow the pointer, as they do for a real visitor.
 
-One trap: `setPointerCapture` refuses a pointer that doesn't really exist, and the error blocks the gesture.
-On the set, we replace that function with an empty one.
+Watch out for one trap: `setPointerCapture` refuses a pointer that doesn't really exist, and the
+error blocks the gesture. On the set, I replace that function with an empty one.
 
 ## Step 8: the shoot
 
@@ -215,11 +226,12 @@ for (let i = 0; i < to; i++) {
 }
 ```
 
-**Why play frames we don't keep?** The bead is a *simulation*: where it is depends on the frame before. You
-can't jump straight to the 1,500th. But moving forward costs very little; the picture is the slow part. So we
-open several browsers: each replays the story from the start and only photographs its own share.
+**Why play frames I don't keep?** The bead is a *simulation*: where it is depends on the frame
+before. I can't jump straight to the 1,500th. But moving forward costs very little, the picture is
+the slow part. So I open several browsers: each one replays the story from the start and only
+photographs its own share.
 
-Before shooting everything, check a few frames. This is where framing gets corrected:
+Before shooting everything, I check a few frames. This is where I correct the framing:
 
 ```bash
 bun run film -- --lang en --stills 6.5,10.7,17.4,28.3 --out /tmp/tests
@@ -227,8 +239,8 @@ bun run film -- --lang en --stills 6.5,10.7,17.4,28.3 --out /tmp/tests
 
 ## Step 9: the sound
 
-Everything is computed, with no recording at all. A sound is a list of 48,000 numbers per second, and three
-recipes are enough:
+Everything is computed, with no recording at all. A sound is a list of 48,000 numbers per second,
+and three recipes are enough for me:
 
 | Recipe | Gives |
 |---|---|
@@ -241,16 +253,18 @@ const pluck = (at, hz, gain) =>
   voice(at, …, (t) => Math.sin(2 * Math.PI * hz * t) * Math.exp(-t * 7));
 ```
 
-**One scale for everything.** The notes come from a pentatonic scale (C, D, E, G, A). In that scale, any two
-notes go well together. A sound effect can land on the music without a wrong note.
+**One scale for everything.** My notes come from a pentatonic scale (C, D, E, G, A). In that scale,
+any two notes go well together. So a sound effect can land on the music without a wrong note.
 
-**Sound follows the slow motion.** Every cue is converted from scene time to film time. The impact always
-falls on the frame of the impact.
+**Sound follows the slow motion.** I convert every cue from scene time to film time. The impact
+always falls on the frame of the impact.
 
-Many people watch with the sound off. The film must make sense in silence, which is why ours has its
+Many people watch with the sound off. A film must make sense in silence, and that's why mine has its
 sentences on screen.
 
 ## Step 10: put it together
+
+All that's left is to join the pictures and the sound:
 
 ```bash
 ffmpeg -framerate 60 -i %05d.png -i sound.wav \
@@ -265,9 +279,10 @@ ffmpeg -framerate 60 -i %05d.png -i sound.wav \
 | `yuv420p` | the one colour format every player accepts |
 | `+faststart` | the video starts before it is fully downloaded |
 
-(The script also states the `bt709` colour space, or the green can shift slightly from one player to another.)
+(In the script, I also state the `bt709` colour space, or the green can shift slightly from one
+player to another.)
 
-## Make this film again, or your own
+## Make this film again, or make your own
 
 You need Google Chrome and ffmpeg (`sudo apt install ffmpeg` on Ubuntu).
 
@@ -276,28 +291,32 @@ bun run build && bun run start --port 3000
 bun run film -- --lang en      # writes public/films/404-en.mp4 and its poster
 ```
 
-To film another page:
+To film another page, here's the order I recommend:
 
 1. **Write the sentence**, then the table of shots. No code before that.
-2. **Change the address** in `render.ts`, and what is hidden or kept in `stage.ts` (`CSS` and `build`).
+2. **Change the address** in `render.ts`, and what you hide or keep in `stage.ts` (`CSS` and
+   `build`).
 3. **Place the wide shots**, take a few stills, then add the close-ups.
 4. **Add the words** in the empty areas.
 5. **Set the pace** with `SPEED`, watching the whole film.
 6. **Sound last**: it is set to the picture.
 
 <Note title="What this method doesn't control">
-Our set stops `performance.now`, `requestAnimationFrame` and CSS animations. A page that uses `setTimeout`,
-`Date.now()`, SMIL (`<animate>`) or a video needs one more replacement for each. For SMIL, that is
-`svg.pauseAnimations()` then `svg.setCurrentTime(t)` (lesson 19).
+My set stops `performance.now`, `requestAnimationFrame` and CSS animations. A page that uses
+`setTimeout`, `Date.now()`, SMIL (`<animate>`) or a video needs one more replacement for each. For
+SMIL, that is `svg.pauseAnimations()` then `svg.setCurrentTime(t)` (lesson 19).
 </Note>
 
-## What you learned
+## What I take away
 
-1. **A film chooses where to look.** Write a sentence and shots before touching the code.
-2. **Control time**: replace the clock, place animations by hand, and every frame waits for its picture.
-3. **Two clocks**: slow motion is only a smaller time step, and the cues stay in place.
-4. **The camera is a transform**; zoom is interpolated in logarithm and following lags behind.
+1. **A film chooses where to look.** I write a sentence and shots before touching the code.
+2. **I control time**: I replace the clock, I place the animations by hand, and every frame waits
+   for its picture.
+3. **I have two clocks**: slow motion is only a smaller time step, and the cues stay in place.
+4. **The camera is a transform.** Zoom is interpolated in logarithm, and following lags behind.
 5. **Blur goes the way of the movement**, only when it is fast.
 6. **Few words, after the camera, in the empty areas.**
 7. **Real events** rather than a faked result.
 8. **Sound set to the picture**, in a single scale, and a film that makes sense without it.
+
+At the end of the day, it takes a sentence, a clock and a window. Your turn to film.
