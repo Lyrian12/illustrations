@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useSvgDrag } from "@/components/figures/useSvgDrag";
 import s from "./not-found.module.css";
 import { startBead } from "./bead";
-import { Father, Grandfather, Hat, Mother } from "./Family";
+import { Father, Grandfather, Hat, Mother, Twins } from "./Family";
 
 /**
  * "404" as a pen-tool drawing whose path is broken: the 0 is missing most of its last quarter.
@@ -157,6 +157,7 @@ export default function BrokenPath({ mended, onMend, grabLabel }: Props) {
       <Four x={296} d={0.5} ref={lastFour}>
         <Grandfather />
       </Four>
+      <Twins />
 
       <path className={s.missing} d={MISSING} />
       {/* the visible line animates with pathLength=1; the bead measures the plain copy under it */}

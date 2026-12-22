@@ -116,3 +116,20 @@ export function Grandfather() {
     </>
   );
 }
+
+/* ─── The twins ─── on the baseline, carrying the very piece the 0 is missing (60° of it, laid flat) */
+export function Twins() {
+  return (
+    <g className={s.carry}>
+      <path className={`${s.piece} ${s.enter}`} style={{ animationDelay: "1.7s" }} d="M133 157Q164 141 195 157" />
+      {[{ x: 141, d: 1.6, look: [1, -0.6] as const }, { x: 187, d: 1.75, look: [0.6, -1] as const }].map(({ x, d, look }, i) => (
+        <Member key={x} x={x} y={164.5} d={d}>
+          <g className={i ? `${s.step} ${s.stepOther}` : s.step}>
+            <path className={`${s.arms} ${s.prop}`} d="M-3 -6V-10M3 -6V-11" />
+            <Body r={7.5} shade={shade.twins} look={[look[0], look[1]]} blink={0.4 + i * 1.4} />
+          </g>
+        </Member>
+      ))}
+    </g>
+  );
+}

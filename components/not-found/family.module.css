@@ -50,6 +50,15 @@
 .ripple { fill: none; stroke: var(--text-primary); stroke-width: 1.2; stroke-linecap: round; transform-box: fill-box; transform-origin: center; animation: ripple 2s ease-in-out infinite; }
 @keyframes ripple { 0%, 100% { transform: scaleX(0.5); opacity: 0.35; } 50% { transform: scaleX(1.15); opacity: 0.8; } }
 
+/* ─── The twins ─── */
+.carry { animation: carry 7s ease-in-out infinite; }
+@keyframes carry { 0%, 12%, 100% { transform: translateX(-13px); } 50%, 62% { transform: translateX(9px); } }
+.piece { fill: none; stroke: var(--text-primary); stroke-width: 1.8; stroke-linecap: round; }
+.arms { fill: none; stroke: var(--text-primary); stroke-width: 1.2; stroke-linecap: round; }
+.step { animation: step 0.5s ease-in-out infinite alternate; }
+.stepOther { animation-delay: -0.5s; }
+@keyframes step { from { transform: none; } to { transform: translateY(-1.8px); } }
+
 /* ─── The party ─── the 0 is mended: hats on, tools down, everybody jumps */
 .hat { fill: var(--background-primary); stroke: var(--text-primary); stroke-width: 1; stroke-linejoin: round; visibility: hidden; }
 [data-mended] .hat { visibility: visible; }
