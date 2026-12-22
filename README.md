@@ -16,6 +16,15 @@ It needs Google Chrome and ffmpeg:
 bun run film -- --lang fr
 ```
 
+The introduction film goes from the home page to the lessons. I cut it on its own music, and both are
+written in beats: the picture in `scripts/intro/storyboard.ts`, the music in `scripts/intro/sound.ts`.
+The band is the [TimGM6mb](https://timbrechbill.com/saxguru/Timidity.php) sound bank (`SOUNDFONT=file`),
+the shouts are cut out of the voices of alsa-utils (`VOICES=folder`):
+
+```bash
+bun run intro -- --lang fr
+```
+
 ## Lessons
 
 | # | Lesson | File |
