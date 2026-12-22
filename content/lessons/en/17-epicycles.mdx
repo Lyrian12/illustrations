@@ -3,20 +3,22 @@ export const metadata = { title: "Epicycles, step by step" };
 
 # Epicycles, step by step
 
-**The idea to show:** a square wave, which looks nothing like a circle, can be built from circles.
-Spin a circle, put a smaller, faster circle on its rim, then another, and the tip traces something
-closer and closer to a square. This is Fourier series, and you can watch it.
+A square wave looks nothing like a circle. **And yet, I can build it out of circles.** I spin a
+circle. I put a smaller, faster circle on its rim, then another, and the tip traces something more
+and more square. This is Fourier series, and you're going to watch it turn.
 
-**Inspired by** Bartosz Ciechanowski's [Sound](https://ciechanow.ski/sound/) ([catalog](/catalog/bartosz-sound)),
-which builds any drawn shape from 64 sine waves, and Jack Schaedler's
-[Circles, Sines and Signals](https://jackschaedler.github.io/circles-sines-signals/)
-([catalog](/catalog/jack-circles-sines-and-signals)). Ours is our own figure. The new technique is a
-**`requestAnimationFrame` loop**: motion that is *computed* every frame, because CSS can't express it.
-Code: `components/figures/EpicyclesFigure.tsx`.
+I started from two readings: Bartosz Ciechanowski's [Sound](https://ciechanow.ski/sound/)
+([catalog](/catalog/bartosz-sound)), which builds any drawn shape from 64 sine waves, and Jack
+Schaedler's [Circles, Sines and Signals](https://jackschaedler.github.io/circles-sines-signals/)
+([catalog](/catalog/jack-circles-sines-and-signals)). The figure itself is mine.
+
+Its new technique is a **`requestAnimationFrame` loop**: motion that is *computed* every frame,
+because CSS can't express it. The code is in `components/figures/EpicyclesFigure.tsx`.
 
 ## Step 1: A rotating arm
 
-A **phasor** is a circle with an arm from its centre. At time `t` the arm points at angle `ωt`:
+A **phasor** is a circle with an arm that starts from its centre. At time `t`, the arm points at
+angle `ωt`:
 
 ```ts
 const OMEGA = (2 * Math.PI) / 4;                 // one turn every 4 seconds
@@ -24,18 +26,19 @@ const tip = { x: c.x + r * Math.cos(OMEGA * t),
               y: c.y - r * Math.sin(OMEGA * t) }; // minus: SVG's y points down
 ```
 
-That minus sign is the most common bug in SVG maths. In school maths y goes up; in SVG it goes
-down. Without it the arm turns clockwise and every height comes out upside down.
+Look at that minus sign: it's the most common bug in SVG maths. At school, y goes up. In SVG, it
+goes down. Without that sign, the arm turns clockwise and every height comes out upside down.
 
-The radius is `4/π × 40 ≈ 50.9`. Why the 4/π? It's the first term of a square wave, explained in
-step 4. Here the figure is frozen at `t = 0.6 s`: 0.6 × 90° per second = the arm at 54°.
+The radius is `4/π × 40 ≈ 50.9`. Why 4/π? It's the first term of a square wave, I explain it in step 4.
+Here I froze the figure at `t = 0.6 s`: 0.6 × 90° per second, so the arm is at 54°.
 
 <EpicyclesFigure step={1} />
 
 ## Step 2: Its height over time
 
-Watch only the tip's **height**. Plotted against time, it's a sine wave. The trace on the right is that
-plot, with time running *leftwards*: the newest value enters at x = 244 and older values sit further right.
+Watch only the tip's **height**. If I plot it against time, I get a sine wave: that's the trace on
+the right. Time runs *leftwards* in it. The newest value enters at x = 244, and older values sit
+further right.
 
 ```ts
 for (let x = 244; x <= 456; x += 2) {
@@ -45,24 +48,25 @@ for (let x = 244; x <= 456; x += 2) {
 }
 ```
 
-**The trace is computed, not recorded.** We know the signal as a formula, so the whole curve is just
-"the signal at earlier times". There's no array of past positions to store, trim or reset, and the
-wave is already complete on the very first frame.
+**I compute the trace, I don't record it.** I have the signal's formula, so the whole curve is
+simply "the signal at earlier times". I have no array of past positions to store, trim or reset, and
+the wave is complete from the very first frame.
 
-A dashed leader carries the tip's height across to the start of the trace, where a second accent dot
-sits. **Same colour, same height**: the eye reads them as one value.
+A dashed leader carries the tip's height across to the start of the trace, where I put a second
+accent dot. **Same colour, same height**: you read one single value.
 
-Why is the first circle centred at x = 120 with the trace starting at 244? Because of step 5: with 12
-circles all lined up (which happens at t = 0), the arms reach 50.9 × (1 + ⅓ + ⅕ + … + 1/23) ≈ 113 units
-from the centre, from x = 7 to x = 233. The first version used bigger circles, and in testing the arms
-ran off the left edge. **Size the layout for the worst case**, not the first frame.
+Why did I centre the first circle at x = 120, and start the trace at 244? Because of step 5. With 12
+circles all lined up (which happens at t = 0), the arms reach 50.9 × (1 + ⅓ + ⅕ + … + 1/23) ≈ 113
+units from the centre, from x = 7 to x = 233. In my first version the circles were bigger, and in
+testing, the arms ran off the left edge. **I size the layout for the worst case**, not for the first
+frame.
 
 <EpicyclesFigure step={2} />
 
 ## Step 3: Animate it
 
-CSS can rotate one arm, but it can't make a second arm ride on the first's tip, or compute a trace.
-So we drive `t` ourselves, once per screen refresh:
+CSS can rotate one arm. It can't put a second arm on the tip of the first, or compute a trace. So I
+drive `t` myself, once per screen refresh:
 
 ```ts
 useEffect(() => {
@@ -78,25 +82,26 @@ useEffect(() => {
 }, [playing]);
 ```
 
-- **Advance by elapsed time, not by frames.** A 120 Hz screen calls `frame` twice as often as a 60 Hz
-  one; adding `dt` keeps the speed the same on both.
-- **Cap `dt` at 0.1 s.** Browsers pause rAF in background tabs; without the cap, coming back would jump
-  the animation by minutes in one frame.
-- Re-rendering a small SVG 60 times a second is fine. For thousands of elements you'd write attributes
-  directly or use canvas.
+- **I advance by elapsed time, not by frames.** A 120 Hz screen calls `frame` twice as often as a 60
+  Hz one. I add `dt`, and the speed is the same on both.
+- **I cap `dt` at 0.1 s.** A browser pauses rAF in a background tab. Without the cap, when you come
+  back, the animation would jump by minutes in one frame.
+- Re-rendering a small SVG 60 times a second is fine. With thousands of elements, I'd write the
+  attributes directly, or move to canvas.
 
 <EpicyclesFigure step={3} />
 
 ## Step 4: Add a second circle
 
-A square wave is a sum of sines at **odd** multiples of the base frequency, each smaller:
+A square wave is a sum of sines, at **odd** multiples of the base frequency, each one smaller:
 
 ```
 square(t) = 4/π · ( sin(ωt) + sin(3ωt)/3 + sin(5ωt)/5 + … )
 ```
 
-Each term is a phasor: harmonic `k` spins `k` times as fast with radius `4/(πk) × 40`. Adding
-sines is adding arms **tip to tail**: the second circle is centred on the first arm's tip.
+Each term is a phasor: harmonic `k` spins `k` times as fast, with a radius of `4/(πk) × 40`. And
+adding sines means putting the arms **tip to tail**: the second circle is centred on the first arm's
+tip.
 
 ```ts
 let c = C0;
@@ -108,26 +113,26 @@ for (const { k, r } of terms) {
 }
 ```
 
-With two circles (k = 1, 3) the trace already flattens at the top and bottom. Only the tip of the
-**last** arm is the signal, so only it gets the accent dot. Inner centres are small ink dots.
+With only two circles (k = 1, 3), the trace already flattens at the top and the bottom. The signal
+is the tip of the **last** arm: only that one gets the accent dot. The centres in between stay small
+ink dots.
 
 <EpicyclesFigure step={4} />
 
 ## Step 5: More circles, squarer wave
 
-A slider sets how many circles (1–12). Each extra circle is smaller and faster, and the trace gets
-squarer. Notice the little overshoot at each corner that never goes away, however many circles you
-add: the **Gibbs phenomenon**, about 9% of the jump. The figure shows it without a single line of
-extra code, because it's in the maths.
+Here's a slider to choose the number of circles (1–12). Each extra circle is smaller and faster, and
+the trace gets squarer. Look closely at the corners: a little overshoot always remains, however many
+circles you add. That's the **Gibbs phenomenon**, about 9% of the jump. I didn't write a single line
+of code for it, it's in the maths.
 
-The caption under the figure lists the harmonics currently in use, so the reader can tie each circle
-to its term.
+The caption under the figure lists the harmonics in use: you can tie each circle to its term.
 
 <EpicyclesFigure step={5} />
 
 ## Step 6: Be a good citizen
 
-A figure that animates forever has two responsibilities:
+A figure that animates forever owes you two things:
 
 ```ts
 // 1. Respect reduced motion: start paused (Play still works — the reader chose it).
@@ -138,16 +143,16 @@ const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
 io.observe(wrapper);
 ```
 
-The rAF effect depends on `playing` **and** `visible`, so scrolling past the figure stops the loop
-completely: no re-renders and no battery drain. Paused, it's still a complete static figure: circles,
-arms, and the full trace at the current `t`.
+The rAF effect depends on `playing` **and** `visible`. As soon as you scroll past the figure, the
+loop stops completely: no more rendering, no more battery drain. Paused, it's still a complete
+picture, with its circles, its arms and its whole trace at the current `t`.
 
 <EpicyclesFigure />
 
-## What you learned
+## What I take away
 
-1. **SVG's y points down**: negate sines when converting angles to positions.
-2. **Compute history from a formula** instead of storing it, whenever the signal is known.
-3. **rAF loops advance by elapsed time**, capped, and cancel themselves.
-4. **Animate responsibly**: reduced motion starts paused, and off-screen means stopped.
-
+1. **In SVG, y points down**: I negate the sines when I go from an angle to a position.
+2. **When I know the formula, I compute the history** instead of storing it.
+3. **A rAF loop advances by elapsed time**, capped, and cancels itself.
+4. **I animate without getting in the way**: paused if you reduce motion, stopped when it's
+   off-screen.
