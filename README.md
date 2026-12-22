@@ -9,6 +9,13 @@ bun install
 bun run dev        # http://localhost:3000
 ```
 
+The film of the 404 page (`public/films/`) is rendered from the running site; lesson 21 explains how.
+It needs Google Chrome and ffmpeg:
+
+```bash
+bun run film -- --lang fr
+```
+
 ## Lessons
 
 | # | Lesson | File |
