@@ -263,6 +263,26 @@ function harmonics(): Act {
   };
 }
 
+function lamp(): Act {
+  const WAY: [number, number, number][] = [[86.5, 196, 128], [86.95, 262, 134], [87.35, 338, 112], [87.7, 352, 52], [88, 300, 44]];
+  let move: ReturnType<typeof carry>;
+  let page: DOMMatrix;
+  return {
+    set() {
+      const grip = document.querySelector('.band--pair circle[role="slider"]')!;
+      page = grip.closest("svg")!.getScreenCTM()!;
+      move = carry(grip);
+      mark("light", 0, 0);
+    },
+    play(beat) {
+      const p = way(WAY, beat);
+      const there = new DOMPoint(p.x, p.y).matrixTransform(page);
+      mark("light", there.x, there.y); // for the hand
+      if (beat >= WAY[0][0]) move(p);
+    },
+  };
+}
+
 export const ACTS: Record<string, Act> = {
   landing: landing(),
   lessons: lessons(),
@@ -271,4 +291,5 @@ export const ACTS: Record<string, Act> = {
   gears: steps("gears"),
   copies: steps("copies"),
   epicycles: steps("epicycles", harmonics()),
+  visibility: steps("visibility", lamp()),
 };

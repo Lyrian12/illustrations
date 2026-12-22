@@ -135,4 +135,18 @@ export const SHOTS: Shot[] = [
       { at: 82, on: "figure", dx: -30, dy: 24, w: 800, move: 6, ease: "drift", tilt: [4, 14, 0], lens: 900 },
     ],
   },
+  {
+    name: "visibility", from: 82, to: 88, page: "/lessons/18-visibility",
+    steps: [82, 83, 84, 85, 85.5, 86].map((at, i) => ({ at, step: i + 1 })),
+    camera: [
+      { at: 82, on: "figure", w: 760, tilt: [38, 0, -8], lens: 900 },
+      { at: 86, on: "figure", w: 700, move: 4, ease: "drift", tilt: [20, 0, 4], lens: 900 },
+      { at: 88, on: "figure", w: 660, move: 2, ease: "drift" },
+    ],
+    hand: [
+      { at: 85.8, on: "light", dx: 420, dy: 420 },
+      { at: 86.45, on: "light", down: true },
+      { at: 88, on: "light", down: true },
+    ],
+  },
 ];
