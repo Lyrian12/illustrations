@@ -8,7 +8,7 @@ import { isLang, localHref, type Lang } from "@/lib/i18n";
 import { figuresIn } from "@/components/figures/registry";
 import LessonFigure from "@/components/lesson/LessonFigure";
 import { LessonFooter } from "@/components/lesson/LessonNav";
-import { LessonFacts } from "@/components/lesson/LessonPlan";
+import { LessonFacts, LessonPlan } from "@/components/lesson/LessonPlan";
 
 export function generateStaticParams() {
   return LESSONS.map((l) => ({ slug: l.slug })); // × every lang from the root layout
@@ -59,9 +59,10 @@ export default async function LessonPage({ params }: { params: Promise<{ lang: s
           // props.components wins over mdx-components.tsx: figures and links that know the language…
           ...figuresIn(l.lang),
           a: linkIn(l.lang),
-          // …and the two parts of the opening the plugin leaves to the page
+          // …and the three parts of the opening the plugin leaves to the page
           LessonFacts: () => <LessonFacts {...at} />,
           LessonFigure: ({ children }: { children?: ReactNode }) => <LessonFigure {...at}>{children}</LessonFigure>,
+          LessonPlan: () => <LessonPlan {...at} />,
         }}
       />
       <LessonFooter slug={slug} lang={l.lang} />

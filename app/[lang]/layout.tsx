@@ -28,7 +28,7 @@ export default async function RootLayout({ children, params }: { children: React
   if (!isLang(lang)) notFound();
   return (
     // data-theme is set by THEME_SCRIPT before React hydrates, hence suppressHydrationWarning
-    <html lang={lang} className={allo.variable} suppressHydrationWarning>
+    <html lang={lang} className={allo.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

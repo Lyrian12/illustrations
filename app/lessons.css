@@ -9,6 +9,8 @@
    Loaded right after globals.css: at equal weight, `.course p` wins over `.prose p`. */
 :root:has(.course) { --content: 1344px; }
 @media (max-width: 1239px) { :root:has(.course) { --content: 760px; } }
+/* the plan's links glide to their section (data-scroll-behavior in app/[lang]/layout.tsx keeps navigations instant) */
+@media (prefers-reduced-motion: no-preference) { :root:has(.course) { scroll-behavior: smooth; } }
 
 .course {
   --rule-dashed: color-mix(in oklab, var(--text-primary) 14%, transparent);
@@ -31,7 +33,7 @@
    a dashed guide, as on the landing page. */
 .band { position: relative; padding: var(--band-y) var(--gutter); border-top: 1px solid var(--rule); }
 .band--opening { border-top: 0; } /* the header's own rule is above it */
-.band-text, .band-title { padding-inline: var(--text-x) var(--cell-x); min-width: 0; }
+.band-text, .band-title, .plan { padding-inline: var(--text-x) var(--cell-x); min-width: 0; }
 .band-figure { padding-inline: var(--cell-x); min-width: 0; }
 
 @media (min-width: 1240px) {
@@ -42,23 +44,24 @@
   /* where there is more to read than to look at, the text takes the wide side */
   .lesson--essay .band:not(.band--opening) { --columns: minmax(0, 4fr) minmax(0, 7fr); }
 
-  .band > :is(.band-text, .band-title) { grid-column: 1; }
+  .band > :is(.band-text, .band-title, .plan) { grid-column: 1; }
   /* the right column, behind its dashed guide, as tall as the band */
-  .band > :is(.band-figure, .band-title + *) {
+  .band > :is(.band-figure, .band-title + *, .plan + .band-text, .band-text + .plan) {
     grid-column: 2; grid-row: 1 / span 2;
     margin-block: calc(-1 * var(--band-y)); padding-block: var(--band-y);
     border-left: 1px dashed var(--rule-dashed);
   }
-  .band > .band-title + .band-text { padding-left: var(--cell-x); }
+  .band > :is(.band-title, .plan) + .band-text { padding-left: var(--cell-x); }
 
   /* What you need in sight stays there while the rest goes by: a step's figure, at eye level; in
      the essays, the section's title. */
   .band--pair > .band-figure > * { position: sticky; top: clamp(48px, calc(50vh - 280px), 200px); }
-  .band > .band-title:not(:last-child) { position: sticky; top: 64px; align-self: start; }
+  .band > :is(.band-title, .plan):not(:last-child) { position: sticky; top: 64px; align-self: start; }
 }
 @media (max-width: 1239px) {
   .band-text + .band-figure, .band-figure + .band-text { margin-top: 40px; }
   .band-title + .band-text { margin-top: 20px; }
+  .band-text + .plan, .plan + .band-text { margin-top: 48px; }
 }
 
 /* ─── Figures ──
@@ -90,8 +93,8 @@
 .course h2 { margin: 0 0 20px; font-size: clamp(23px, 2vw, 28px); line-height: 1.2; letter-spacing: -0.022em; }
 .course h3 { margin: 56px 0 14px; font-size: 18px; line-height: 26px; letter-spacing: -0.01em; }
 .course h3[id] { scroll-margin-top: 40px; }
-.course :is(.band-text, .band-title) > :first-child { margin-top: 0; }
-.course :is(.band-text, .band-title) > :last-child { margin-bottom: 0; }
+.course :is(.band-text, .band-title, .plan) > :first-child { margin-top: 0; }
+.course :is(.band-text, .band-title, .plan) > :last-child { margin-bottom: 0; }
 
 /* essays: a line of text stops around 75 characters; code and figures use the whole column */
 .lesson--essay .bands .band-text > :is(p, ul, ol, h3) { max-width: 660px; }
@@ -127,9 +130,31 @@
 /* ─── Links between sections ── */
 .course .band-parts { margin: 20px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 21px; }
 .course .band-parts li { margin: 9px 0; }
-.course .band-parts a { color: var(--text-tertiary); text-decoration: none; transition: color 150ms ease; }
-.course .band-parts a:hover { color: var(--text-primary); }
+.course :is(.band-parts, .plan) a { color: var(--text-tertiary); text-decoration: none; transition: color 150ms ease; }
+.course :is(.band-parts, .plan) a:hover { color: var(--text-primary); }
 @media (max-width: 1239px) { .course .band-parts { display: none; } }
+
+/* the plan: the lesson's sections as rings along a wire */
+.course .plan-title { margin: 0 0 14px; color: var(--text-primary); font-weight: 500; }
+.course .plan ol { margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 22px; }
+.course .plan li { position: relative; margin: 0; }
+.plan li::before {
+  content: ""; position: absolute; left: 0; top: 13px; width: 9px; height: 9px;
+  border: 1px solid var(--rule-strong); border-radius: 50%; pointer-events: none; transition: background-color 150ms ease, border-color 150ms ease;
+}
+.plan li:not(:last-child)::after { content: ""; position: absolute; left: 4px; top: 22px; height: calc(100% - 9px); width: 1px; background: var(--rule-strong); pointer-events: none; }
+.plan li:has(a:is(:hover, :focus-visible))::before { background: var(--green); border-color: var(--green); }
+.plan li a { display: block; padding: 6px 0 6px 28px; } /* the whole row, ring included */
+
+/* a lesson whose introduction is one paragraph has nothing to set beside the plan: it takes the band */
+@media (min-width: 1240px) {
+  .band--plan > .plan { display: grid; grid-column: 1 / -1; grid-template-columns: var(--columns); padding: 0; }
+  .course .band--plan .plan-title { padding-left: var(--text-x); }
+  .course .band--plan ol {
+    margin-block: calc(-1 * var(--band-y)); padding: var(--band-y) var(--cell-x);
+    border-left: 1px dashed var(--rule-dashed);
+  }
+}
 
 /* ─── The way on ── */
 .course .pager { margin: 0; padding: 28px calc(var(--gutter) + var(--text-x)); border-top-color: var(--rule); line-height: 24px; }
