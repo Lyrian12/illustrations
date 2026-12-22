@@ -3,38 +3,43 @@ export const metadata = { title: "Ségrégation, étape par étape" };
 
 # Ségrégation, étape par étape
 
-**L'idée à montrer :** si chacun est content dès qu'au moins un tiers de ses voisins lui ressemblent
-(une préférence légère), un quartier mélangé finit quand même fortement ségrégué. Personne ne veut ce
-résultat ; il **émerge** de la règle. L'émergence ne se dessine pas, il faut la faire tourner.
+Imagine un quartier où chacun est content dès qu'un tiers de ses voisins lui ressemblent. C'est une
+préférence légère. Et pourtant, le quartier mélangé finit fortement ségrégué. **Personne ne veut ce
+résultat : il *émerge* de la règle.** Ça, je ne peux pas te le dessiner. Il faut le faire tourner.
 
-**Inspiré de** [Parable of the Polygons](https://ncase.me/polygons/) de Vi Hart et Nicky Case
-([catalogue](/catalog/vi-parable-of-the-polygons)), lui-même fondé sur le modèle de Thomas Schelling
-de 1971. Notre figure en est une version compacte. La nouvelle technique est une **simulation à base
-d'agents** : beaucoup de petits acteurs, une règle, et un graphique qui mesure ce qui se passe.
-Code : `components/figures/SegregationFigure.tsx`.
+Je suis parti de [Parable of the Polygons](https://ncase.me/polygons/) de Vi Hart et Nicky Case
+([catalogue](/catalog/vi-parable-of-the-polygons)), construit lui-même sur le modèle de Thomas
+Schelling, de 1971. Ma figure en est une version compacte.
 
-## Étape 1 : deux sortes d'agents
+Ce qui est nouveau, c'est une **simulation où chacun suit la même règle** : beaucoup de petits
+habitants, et un graphique qui mesure ce qui leur arrive. Le code est dans
+`components/figures/SegregationFigure.tsx`.
 
-Un plateau de 20 × 12 cases de 13 unités : 45 % de triangles, 45 % de carrés, 10 % de cases vides.
+## Étape 1 : deux sortes d'habitants
+
+Mon plateau fait 20 × 12 cases de 13 unités : 45 % de triangles, 45 % de carrés, 10 % de cases
+vides.
 
 ```ts
 const cells = [...Array(108).fill(TRI), ...Array(108).fill(SQR), ...Array(24).fill(EMPTY)];
 shuffle(cells, mulberry32(seed));   // Fisher–Yates à graine (leçon 12) : le même plateau à chaque visite
 ```
 
-- **Le plateau est un tableau plat** de 240 nombres (0 vide, 1 triangle, 2 carré). L'indice `i` est la
-  case `(i % 20, ⌊i / 20⌋)`, le même principe ligne par ligne que pour les compartiments de hachage.
-- **La sorte est montrée par la forme, pas seulement par la couleur.** Les triangles sont à l'encre et
-  les carrés en bleu, mais quelqu'un qui ne distingue pas les couleurs distingue un triangle d'un carré.
-- **Les cases vides comptent** : sans elles, personne ne pourrait bouger. 10 % suffit pour se déplacer
-  sans diluer les quartiers.
+- **Le plateau est un tableau plat** de 240 nombres (0 vide, 1 triangle, 2 carré). L'indice `i` est
+  la case `(i % 20, ⌊i / 20⌋)` : le même rangement ligne par ligne que pour les compartiments de
+  hachage.
+- **C'est la forme qui dit la sorte, pas seulement la couleur.** Les triangles sont à l'encre, les
+  carrés en bleu. Si tu ne distingues pas les couleurs, tu distingues quand même un triangle d'un
+  carré.
+- **Les cases vides comptent** : sans elles, personne ne pourrait bouger. 10 %, c'est assez pour se
+  déplacer sans diluer les quartiers.
 
 <SegregationFigure step={1} />
 
 ## Étape 2 : huit voisins
 
-Le voisinage d'un agent est le bloc de 3 × 3 qui l'entoure, sans lui-même : jusqu'à 8 cases, moins sur
-les bords. On précalcule une fois la liste des voisins de chaque case :
+Le voisinage d'un habitant, c'est le bloc de 3 × 3 qui l'entoure, sans lui-même : jusqu'à 8 cases,
+moins sur les bords. Je calcule une seule fois la liste des voisins de chaque case :
 
 ```ts
 for (let dy = -1; dy <= 1; dy++)
@@ -42,22 +47,22 @@ for (let dy = -1; dy <= 1; dy++)
     if ((dx || dy) && inside(x + dx, y + dy)) out.push((y + dy) * W + (x + dx));
 ```
 
-Ensuite, « à quel point les voisins se ressemblent » ne compte que les voisins **occupés**. Une case
-vide ne vote pas :
+Ensuite, pour savoir « à quel point les voisins se ressemblent », je ne compte que les cases **occupées**.
+Une case vide ne vote pas :
 
 ```ts
 frac = occupied ? same / occupied : 1;   // personne autour → aucune raison d'être mécontent
 ```
 
-Le carré mis en évidence a 6 voisins occupés, dont 3 carrés : **50 % de semblables**. Deux anneaux
-(le bloc et l'agent) montrent exactement à quelles cases se rapporte ce nombre.
+Le carré que j'entoure a 6 voisins, dont 3 carrés : **50 % de semblables**. Deux anneaux, un autour
+du bloc et un autour de lui, montrent exactement de quelles cases parle ce nombre.
 
 <SegregationFigure step={2} />
 
 ## Étape 3 : la règle
 
-Un agent est **mécontent si moins d'⅓ de ses voisins lui ressemblent**. Les mécontents sont dessinés
-**évidés** : même forme, même couleur, sans remplissage.
+Un habitant est **mécontent si moins d'⅓ de ses voisins lui ressemblent**. Je dessine les mécontents **évidés** :
+même forme, même couleur, mais rien à l'intérieur.
 
 ```css
 .unhappy { fill: var(--figure-surface); stroke: currentColor; stroke-width: 1.2px; }
@@ -65,20 +70,21 @@ path.unhappy { color: var(--ink); }   /* triangles */
 rect.unhappy { color: var(--blue); }  /* carrés    */
 ```
 
-Plein ou évidé se lit instantanément et garde la sorte visible. Sur ce plateau de départ, **48** des
-216 agents sont mécontents. La légende énonce la règle en mots : la figure se comprend sans le texte
-qui l'entoure.
+Plein ou évidé, ça se lit tout de suite, et la sorte reste visible. Sur ce plateau de départ, **48**
+des 216 habitants sont mécontents. La légende dit la règle en mots : la figure se comprend même sans
+mon texte.
 
 <SegregationFigure step={3} />
 
 ## Étape 4 : les mécontents déménagent
 
-Un **tour** : chaque agent mécontent, dans un ordre aléatoire, déménage vers une case vide au hasard.
+À chaque **tour**, tous les mécontents déménagent, dans un ordre aléatoire, vers une case vide prise
+au hasard.
 
 ```ts
 function tick(cells, threshold, rand) {
   const next = cells.slice();                                  // ne jamais muter l'état React
-  const unhappy = shuffle(indicesOf(next, isUnhappy), rand);   // ordre aléatoire : aucun agent n'est avantagé par sa position
+  const unhappy = shuffle(indicesOf(next, isUnhappy), rand);   // ordre aléatoire : aucun habitant n'est avantagé par sa position
   const empties = indicesOf(next, isEmpty);
   for (const i of unhappy) {
     const k = randInt(rand, empties.length);
@@ -90,46 +96,53 @@ function tick(cells, threshold, rand) {
 }
 ```
 
-- **Mettre à jour `empties` sur place** (`empties[k] = i`) garde la liste juste sans la reconstruire.
-- **Lecture** programme le tour suivant 350 ms après chaque rendu, et **s'arrête d'elle-même quand plus
-  personne n'est mécontent**. Une simulation qui se stabilise doit avoir l'air stable, pas continuer à tourner.
-- Un détail React : `tick` utilise le générateur aléatoire, ce qui est un effet de bord. Il s'exécute
-  donc dans le gestionnaire d'événement, **pas dans une fonction de mise à jour de `setState`**. Ces
-  fonctions doivent être pures ; React les exécute deux fois en développement.
+- **Je mets `empties` à jour sur place** (`empties[k] = i`) : la liste reste juste sans que je la
+  reconstruise.
+- **Lecture** prévoit le tour suivant 350 ms après chaque rendu, et **s'arrête d'elle-même quand
+  plus personne n'est mécontent**. Une simulation qui a trouvé son équilibre doit en avoir l'air.
+- Un détail React : `tick` utilise le générateur aléatoire, et c'est un effet de bord. Je l'exécute
+  donc dans le gestionnaire d'événement, **jamais dans une fonction de mise à jour de `setState`**.
+  Ces fonctions doivent être pures ; React les exécute deux fois en développement.
 
 <SegregationFigure step={4} />
 
 ## Étape 5 : mesurer
 
-Le plateau montre *ce qui* se passe ; un nombre montre *combien*. La mesure est la moyenne de la part
-de voisins semblables sur tous les agents, enregistrée après chaque tour et dessinée en ligne :
+Le plateau montre *ce qui* se passe. Il me faut un nombre pour dire *combien*. Je prends la part de
+voisins semblables, en moyenne sur tous les habitants. Je la note après chaque tour, et j'en fais
+une courbe :
 
 ```tsx
 <path d={history.map((v, k) => `${k ? "L" : "M"}${chartX(k)} ${chartY(v)}`).join("")} />
 ```
 
-- **`M` pour le premier point, `L` pour les autres** : une polyligne à partir d'un tableau, en une expression.
-- **Des lignes de repère à 25 / 50 / 75 %**, étiquetées à droite, donnent à la courbe de quoi être lue.
+- **`M` pour le premier point, `L` pour les autres** : une seule expression pour passer d'un tableau
+  à une ligne.
+- **Des lignes de repère à 25 / 50 / 75 %**, avec leur valeur à droite. Une courbe a besoin de
+  quelque chose à quoi se mesurer.
 - Un **point d'accent** marque la dernière valeur.
 
-Sur ce plateau, la courbe monte de **46 %** à **75 %** en cinq tours, puis s'arrête. Chaque agent ne
-demandait que 33 %, et pourtant les quartiers finissent semblables aux trois quarts.
+Sur ce plateau, la courbe monte de **46 %** à **75 %** en cinq tours, puis s'arrête. Chacun ne
+demandait que 33 %. Et pourtant, les quartiers finissent semblables aux trois quarts.
 
 <SegregationFigure step={5} />
 
 ## Étape 6 : un curseur pour le seuil
 
-Confiez au lecteur l'unique paramètre de la règle. À 50 %, le plateau se stabilise vers **87 %** de
-semblables ; avec des seuils très élevés, il ne se stabilise jamais, parce que les agents continuent de
-déménager sans trouver d'endroit qui leur convienne. C'est le « bac à sable » par lequel Nicky Case
-termine chaque explication interactive : une fois le mécanisme compris, on l'explore soi-même.
+La règle n'a qu'un réglage, et je te le confie. À 50 %, le plateau se stabilise vers **87 %** de
+semblables. Avec un seuil très élevé, il ne se stabilise jamais : les habitants déménagent sans fin,
+sans trouver d'endroit qui leur convienne.
+
+C'est le « bac à sable » que Nicky Case met à la fin de ses explications interactives : une fois le
+mécanisme compris, c'est à toi d'explorer.
 
 <SegregationFigure />
 
-## Ce que vous avez appris
+## Ce que je retiens
 
-1. **Des agents dans un tableau plat** avec des listes de voisins précalculées : simple et rapide.
-2. **Encodez la sorte par la forme et l'état par le remplissage**, pour que la couleur ne soit jamais le seul signal.
-3. **Les simulations avancent avec des fonctions pures** ; les effets de bord (l'aléatoire) vont dans les
-   gestionnaires, pas dans les fonctions de mise à jour.
-4. **Associez l'image à une mesure** dans le temps, et **arrêtez-vous quand c'est stable**.
+1. **Des habitants dans un tableau plat**, avec leurs voisins calculés d'avance : c'est simple, et
+   c'est rapide.
+2. **La forme dit la sorte, le remplissage dit l'état.** La couleur n'est jamais le seul signal.
+3. **Une simulation avance avec des fonctions pures.** Les effets de bord, comme le hasard, vont
+   dans les gestionnaires d'événements.
+4. **J'associe l'image à une mesure** dans le temps, et **je m'arrête quand c'est stable**.
