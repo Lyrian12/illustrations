@@ -245,6 +245,24 @@ function steps(name: string, more: Act = {}): Act {
   };
 }
 
+/** More and more circles: the wave gets its corners. */
+function harmonics(): Act {
+  const COUNT: [number, number][] = [[81, 4], [81.25, 6], [81.5, 9], [81.75, 12]];
+  const write = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!; // React watches its own
+  let slider: HTMLInputElement;
+  let n = 4;
+  return {
+    set() { slider = bands()[5].querySelector('input[type="range"]')!; },
+    play(beat) {
+      const wanted = COUNT.findLast(([at]) => at <= beat)?.[1] ?? n;
+      if (wanted === n) return;
+      n = wanted;
+      write.call(slider, String(n));
+      slider.dispatchEvent(new Event("input", { bubbles: true }));
+    },
+  };
+}
+
 export const ACTS: Record<string, Act> = {
   landing: landing(),
   lessons: lessons(),
@@ -252,4 +270,5 @@ export const ACTS: Record<string, Act> = {
   flight: flight(),
   gears: steps("gears"),
   copies: steps("copies"),
+  epicycles: steps("epicycles", harmonics()),
 };

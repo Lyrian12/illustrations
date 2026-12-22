@@ -127,4 +127,12 @@ export const SHOTS: Shot[] = [
     ],
     clocks: [{ on: 'svg[data-step="5"]', keys: [[75, 0.4], [75.95, 3.1]] }],
   },
+  {
+    name: "epicycles", from: 76, to: 82, page: "/lessons/17-epicycles",
+    steps: [1, 2, 3, 4, 5, 6].map((step, i) => ({ at: 76 + i, step })),
+    camera: [
+      { at: 76, on: "figure", dx: -100, w: 620, tilt: [6, 36, 0], lens: 900 },
+      { at: 82, on: "figure", dx: -30, dy: 24, w: 800, move: 6, ease: "drift", tilt: [4, 14, 0], lens: 900 },
+    ],
+  },
 ];
