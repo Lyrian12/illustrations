@@ -172,9 +172,9 @@ export const SHOTS: Shot[] = [
     ],
     hand: [
       { at: 99.7, on: "link", dx: 520, dy: 260 },
-      { at: 100.8, on: "link", dx: 130, dy: 12 },
-      { at: 101, on: "link", dx: 130, dy: 12, down: true },
-      { at: 101.28, on: "link", dx: 130, dy: 12 },
+      { at: 100.8, on: "link", dx: 222, dy: 14 }, // at the edge: the address stays readable
+      { at: 101, on: "link", dx: 222, dy: 14, down: true },
+      { at: 101.28, on: "link", dx: 222, dy: 14 },
     ],
   },
 ];
