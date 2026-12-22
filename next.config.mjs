@@ -5,6 +5,9 @@ import createMDX from "@next/mdx";
 const nextConfig = {
   // Let .md / .mdx files be routes (app/**/page.mdx) and importable modules.
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
+  // app/global-not-found.tsx answers every URL that matches no page. A plain app/not-found.tsx can't:
+  // the root layout lives under [lang], so there is no layout above it to render the 404 in.
+  experimental: { globalNotFound: true },
 };
 
 const withMDX = createMDX({
