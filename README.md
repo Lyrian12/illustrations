@@ -67,10 +67,21 @@ bun run inspect content/lessons/en/03-paywall-and-free.mdx mdast
 ## Layout
 
 ```
-next.config.mjs          @next/mdx: .mdx files become routes and modules
+next.config.mjs          @next/mdx: .mdx files become modules; the remark and rehype plugins
 mdx-components.tsx       overrides for markdown elements + global components (<Note>)
-app/lessons/*/page.mdx   one lesson per folder
-components/figures/      Figure frame, Grid overlay, the three figures (each takes a `step` prop)
-  figure.module.css      every style and keyframe
+content/lessons/{en,fr}/ one .mdx file per lesson and per language
+lib/mdx/                 our two build plugins:
+  remark-prettier.mjs      formats the code blocks
+  rehype-lesson.mjs        groups a lesson into bands (a step beside its figure), finds its plan
+lib/lessons.ts           the lessons in order, and the parts of the course
+app/[lang]/              the pages: landing, lessons, catalog
+app/lessons.css          the look of the lessons and of their list
+components/lesson/       opening, plan, code blocks, end of a lesson, reading progress
+components/figures/      Figure frame, Grid overlay, one component per figure (each takes a `step` prop)
+  figure.module.css        every style and keyframe
 scripts/inspect-mdx.mjs  prints the MDX pipeline stages for any file
 ```
+
+A lesson is plain markdown: a title, an introduction, then one `##` section per step with its figure.
+Nothing in the text says how it is laid out: a section that holds exactly one figure gets it on the
+side, where it stays in sight while the text goes by.
