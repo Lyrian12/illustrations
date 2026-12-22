@@ -10,6 +10,9 @@ export const localHref = (lang: Lang, path: string) => `/${lang}${path === "/" ?
 /** French sets a space before : ; ! ? » and after «, but a line must not break there (same rule in lib/mdx/rehype-lesson.mjs). */
 export const unbroken = (text: string) => text.replace(/ (?=[:;!?»])/g, "\u00a0").replace(/« /g, "«\u00a0");
 
+/** "de Sam Rose", but "d'Amit Patel": French drops the "e" before a vowel. */
+const de = (name: string) => (/^[aeiouàâéèêëîïôöùûü]/i.test(name) ? `d'${name}` : `de ${name}`);
+
 export const UI = {
   en: {
     site: "Illustrations",
@@ -19,7 +22,7 @@ export const UI = {
     catalogCta: (n: number) => `How ${n} illustrations were built →`,
     catalogCtaText: "Breakdowns of work by design and software engineers, step by step, each with references to the original.",
     lessons: "Lessons",
-    source: { after: "After", by: "by", and: "and", own: "Written for this course." },
+    source: { after: "After", by: (author: string) => `by ${author}`, and: "and", own: "Written for this course." },
     lessonsCatalog: {
       title: "Catalog",
       intro:
@@ -130,7 +133,7 @@ export const UI = {
     catalogCta: (n: number) => `Comment ${n} illustrations ont été construites →`,
     catalogCtaText: "Le travail de design engineers et de développeurs décortiqué étape par étape, avec à chaque fois les références vers l'original.",
     lessons: "Leçons",
-    source: { after: "D'après", by: "de", and: "et", own: "Écrit pour ce cours." },
+    source: { after: "D'après", by: de, and: "et", own: "Écrit pour ce cours." },
     lessonsCatalog: {
       title: "Catalogue",
       intro:
@@ -221,7 +224,7 @@ export const UI = {
     notes: "Notes",
     references: "Références",
     fineprint: (author: string) =>
-      `Cette fiche résume le travail de ${author} avec mes propres mots, pour que tu puisses en apprendre. Tout le mérite de l'illustration revient à son auteur ; lis l'original pour l'explication complète.`,
+      `Cette fiche résume le travail ${de(author)} avec mes propres mots, pour que tu puisses en apprendre. Tout le mérite de l'illustration revient à son auteur ; lis l'original pour l'explication complète.`,
     categories: {
       "explorable-essay": "Essai interactif",
       "ui-component": "Composant d'interface",

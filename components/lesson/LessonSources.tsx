@@ -17,7 +17,7 @@ export default function LessonSources({ sources, lang, className }: { sources: S
           <a href={s.url} target="_blank" rel="noreferrer">
             {s.title} ↗
           </a>{" "}
-          {t.by} {s.author}
+          {t.by(s.author)}
           {s.year ? `, ${s.year}` : ""}
         </span>
       ))}
