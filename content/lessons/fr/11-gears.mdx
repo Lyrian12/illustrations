@@ -3,48 +3,52 @@ export const metadata = { title: "Engrenages, étape par étape" };
 
 # Engrenages, étape par étape
 
-**L'idée à montrer :** une petite roue qui entraîne une grande tourne plus vite, en sens inverse,
-exactement dans le rapport de leurs nombres de dents.
+Une petite roue entraîne une grande. **Elle tourne plus vite, dans l'autre sens, et toujours dans le
+même rapport : celui de leurs nombres de dents.** C'est ce que je veux te faire voir.
 
-**Inspiré de** [Gears](https://ciechanow.ski/gears/) de Bartosz Ciechanowski ([catalogue](/catalog/bartosz-gears)),
-qui va jusqu'aux profils de dents en développante de cercle. Nous nous arrêtons à des dents
-trapézoïdales plus simples, pour nous concentrer sur ce dont la figure a besoin : **générer des formes
-en coordonnées polaires** et **tourner en synchronisation**. Code : `components/figures/GearsFigure.tsx`.
-Toute la figure est générée par une soixantaine de lignes de JavaScript, sans aucun tracé dessiné à la main.
+Ma figure s'inspire de [Gears](https://ciechanow.ski/gears/) de Bartosz Ciechanowski
+([catalogue](/catalog/bartosz-gears)), qui va jusqu'aux profils de dents en développante de cercle.
+Moi, je m'arrête plus tôt, à des dents en trapèze. Ça me suffit pour les deux choses que je veux
+transmettre ici : **générer des formes en coordonnées polaires** et **faire tourner deux pièces
+ensemble**.
+
+Aucun tracé n'est dessiné à la main, tout sort du calcul. Le code est dans
+`components/figures/GearsFigure.tsx`.
 
 ## Étape 1 : les cercles primitifs
 
-Commencez par les cercles sur lesquels les roues « roulent » : les **cercles primitifs**. Si deux
-d'entre eux se touchent et roulent sans glisser, leurs bords avancent à la même vitesse. Les dents
-n'existent que pour empêcher le glissement.
+Je commence par les cercles sur lesquels les roues « roulent » : les **cercles primitifs**. Si deux
+d'entre eux se touchent et roulent sans glisser, leurs bords avancent à la même vitesse. Alors, à
+quoi servent les dents ? À une seule chose : empêcher le glissement.
 
-Chaque dimension découle d'un seul nombre, le **module** (la taille des dents), et du nombre de dents
-`z` de chaque roue :
+Toutes mes dimensions viennent d'un seul nombre, le **module** (la taille des dents), et du nombre
+de dents `z` de chaque roue :
 
 ```ts
 const MODULE = 6;
 const r = (MODULE * z) / 2;    // rayon primitif : 12 dents → 36, 24 dents → 72
 ```
 
-Placez les centres à `r₁ + r₂ = 108` l'un de l'autre et les cercles se touchent en un point :
-(186, 100). Utiliser le même module pour les deux roues garantit des dents de même taille, la seule
+Je place les centres à `r₁ + r₂ = 108` l'un de l'autre, et les cercles se touchent en un point :
+(186, 100). Avec le même module pour les deux roues, les dents ont la même taille. C'est la seule
 façon pour elles de s'engrener.
 
 <GearsFigure step={1} />
 
 ## Étape 2 : une dent
 
-Chaque dent vit entre deux autres cercles, eux aussi déduits du module :
+Chaque dent vit entre deux autres cercles, que je déduis eux aussi du module :
 
 ```ts
 const ra = r + MODULE;           // cercle de tête (« saillie ») : 42
 const rr = r - 1.25 * MODULE;    // cercle de pied (« creux ») : 28,5
 ```
 
-Le cercle de pied est *plus profond* (1,25 × module) que la tête ne dépasse (1 × module) : une tête
-ne touche jamais le fond du creux dans lequel elle entre.
+Le creux est *plus profond* (1,25 × module) que la tête n'est haute (1 × module) : une tête ne
+touche jamais le fond du creux dans lequel elle entre.
 
-Une dent, c'est quatre points en **coordonnées polaires** (rayon, angle), convertis en x et y :
+Une dent, c'est quatre points. Je les place en **coordonnées polaires** (un rayon, un angle), puis
+je les convertis en x et y :
 
 ```ts
 const polar = (r, a) => ({ x: r * Math.cos(a), y: r * Math.sin(a) });
@@ -57,13 +61,13 @@ const a = k * p;                 // axe de la dent k
   polar(rr, a + 0.27 * p) ]     // pied, droite
 ```
 
-La dent est **plus large au pied (±0,27 pas) qu'à la tête (±0,12)** : ses flancs sont inclinés, ce
-qui lui permet d'entrer dans les creux de l'autre roue et d'en sortir en roulant. Les points bleus
-sont les quatre points.
+Je fais la dent **plus large au pied (±0,27 pas) qu'à la tête (±0,12)**. Ses flancs sont inclinés,
+et c'est ce qui lui permet d'entrer dans les creux de l'autre roue et d'en sortir en roulant. Les
+points bleus sont mes quatre points.
 
 <Note title="En SVG, les angles tournent dans le sens horaire">
-L'axe y du SVG pointe *vers le bas* : augmenter l'angle fait tourner dans le sens des aiguilles d'une
-montre à l'écran, l'inverse des maths du lycée. C'est pourquoi les arcs ci-dessous utilisent
+L'axe y du SVG pointe *vers le bas*. Quand l'angle augmente, tu tournes donc dans le sens des
+aiguilles d'une montre : l'inverse des maths du lycée. C'est pour ça que mes arcs utilisent
 `sweep-flag = 1` (sens horaire) pour aller d'un point au suivant.
 </Note>
 
@@ -71,9 +75,9 @@ montre à l'écran, l'inverse des maths du lycée. C'est pourquoi les arcs ci-de
 
 ## Étape 3 : une roue entière
 
-Répétez la dent `z` fois et reliez le tout en **un seul tracé**. Pour chaque dent : une ligne qui monte
-le flanc gauche, un **arc sur la tête**, une ligne qui descend le flanc droit, un **arc le long du pied**
-jusqu'à la dent suivante :
+Je répète la dent `z` fois et je relie le tout en **un seul tracé**. Pour chaque dent : une ligne
+qui monte le flanc gauche, un **arc sur la tête**, une ligne qui descend le flanc droit, un **arc le
+long du pied** jusqu'à la dent suivante :
 
 ```ts
 d += `L${tipLeft} A${ra} ${ra} 0 0 1 ${tipRight} L${rootRight}`;   // monter, traverser, descendre
@@ -82,39 +86,41 @@ d += `A${rr} ${rr} 0 0 1 ${nextRootLeft}`;                          // le long d
 
 La commande d'arc s'écrit `A rx ry rotation grand-arc sens x y`. Les deux rayons valent le rayon du
 cercle, la rotation vaut 0, grand-arc vaut 0 (toujours le chemin court) et le sens vaut 1 (horaire).
-Utiliser des arcs plutôt que des droites garde des têtes et des pieds arrondis : la roue a l'air
-usinée plutôt que dessinée.
+J'aurais pu relier les points par des droites. J'ai choisi des arcs : les têtes et les pieds restent
+ronds, et la roue a l'air usinée, pas dessinée.
 
-Le tracé est dessiné autour de **(0, 0)** et mis en place avec `translate(150 100)`. Dessiner autour
-de l'origine est ce qui rendra la rotation simple à l'étape 5. Un moyeu et un point central
-terminent la roue.
+Je dessine le tracé autour de **(0, 0)**, puis je le mets en place avec `translate(150 100)`. Garde
+ce détail en tête : c'est lui qui rendra la rotation facile à l'étape 5. Un moyeu, un point au
+centre, et la roue est finie.
 
 <GearsFigure step={3} />
 
 ## Étape 4 : l'engrènement
 
-La seconde roue (24 dents, r = 72) utilise la même fonction au second centre. Dessinée telle quelle,
-pourtant, une dent de la grande roue pointerait droit sur une dent de la petite. Les dents doivent
-tomber dans des **creux** :
+La seconde roue (24 dents, r = 72) sort de la même fonction, au second centre. Le problème, c'est
+que telle quelle, une de ses dents pointerait droit sur une dent de la petite. Or une dent doit
+tomber dans un **creux** :
 
 - La dent 0 de la roue 1 pointe à droite (angle 0), droit sur le point de contact.
-- La roue 2 voit le point de contact à l'angle π (180°). Avec 24 dents, 180° = 12 × 15° : une *dent* s'y trouve.
-- **Tournez la roue 2 d'un demi-pas : 360° / 24 / 2 = 7,5°.** C'est maintenant un creux qui fait face au point de contact.
+- La roue 2 voit ce point à l'angle π (180°). Avec 24 dents, 180° = 12 × 15° : une *dent* s'y
+  trouve.
+- **Je tourne donc la roue 2 d'un demi-pas : 360° / 24 / 2 = 7,5°.** C'est maintenant un creux qui
+  fait face au point de contact.
 
 ```tsx
 <g transform={`translate(258 100) rotate(7.5)`}> … </g>
 ```
 
-Vérifiez le jeu : les têtes de la roue 1 atteignent x = 150 + 42 = 192 ; le pied de la roue 2 au
-contact est à 258 − 72 + 7,5 = 193,5. Il reste 1,5 unité : les roues ne se chevauchent pas.
+Vérifie le jeu avec moi. Les têtes de la roue 1 arrivent à x = 150 + 42 = 192. Le pied de la roue 2,
+au contact, est à 258 − 72 + 7,5 = 193,5. Il reste 1,5 unité : les roues ne se chevauchent pas.
 
 <GearsFigure step={4} />
 
 ## Étape 5 : tourner dans le bon rapport
 
-Les deux roues tournent avec une seule keyframe CSS, `to { transform: rotate(360deg) }`, sur un `<g>`
-intérieur. Le `<g>` extérieur porte la position (et le décalage de 7,5° de la roue 2), l'intérieur
-ne fait que tourner :
+Les deux roues tournent avec la même keyframe CSS, `to { transform: rotate(360deg) }`, posée sur un
+`<g>` intérieur. Le `<g>` extérieur porte la position (et le décalage de 7,5° de la roue 2).
+L'intérieur ne fait que tourner :
 
 ```tsx
 <g transform="translate(258 100) rotate(7.5)">          {/* où elle est */}
@@ -130,27 +136,32 @@ ne fait que tourner :
 .spinCcw { animation: spin var(--period) linear infinite reverse; }
 ```
 
-- **Des périodes dans le rapport des dents.** La roue de 12 dents fait un tour en 4 s ; celle de 24 dents
-  a besoin de 4 × 24/12 = **8 s**. Vérification au bord : 2π·36 / 4 ≈ 56,5 unités/s et 2π·72 / 8 ≈ 56,5
-  unités/s. C'est égal : les dents restent engrenées pour toujours.
-- **`linear`**, parce que les machines ne font pas d'easing.
-- **Des sens opposés** avec les mêmes keyframes : `reverse` les joue à l'envers.
-- **Une seule propriété personnalisée** (`--period`) par roue : une seule règle CSS sert toutes les roues.
-- L'animation est dans `prefers-reduced-motion: no-preference` ; sinon, les roues restent simplement immobiles.
+- **Le temps suit les dents.** La roue de 12 dents fait un tour en 4 s ; celle de 24 dents a besoin
+  de 4 × 24/12 = **8 s**. Je vérifie au bord : 2π·36 / 4 ≈ 56,5 unités/s et 2π·72 / 8 ≈ 56,5
+  unités/s. C'est égal, donc les dents restent engrenées pour toujours.
+- **`linear`**, parce qu'une machine tourne à vitesse constante.
+- **Deux sens opposés** avec les mêmes keyframes : `reverse` les joue à l'envers.
+- **Une propriété personnalisée** (`--period`) par roue, et les mêmes règles CSS servent pour
+  toutes.
+- L'animation est dans `prefers-reduced-motion: no-preference`. Sinon, les roues restent simplement
+  immobiles.
 
 <GearsFigure step={5} />
 
 ## Étape 6 : repères et libellés
 
-Une roue qui tourne a le même aspect sous tous les angles : impossible de *voir* le rapport. Un
-**point d'accent** sur chaque roue règle ce problème : celui de la petite roue repasse deux fois
-pendant que celui de la grande repasse une fois. Les libellés énoncent les nombres que le mouvement démontre.
+Une roue qui tourne a le même aspect sous tous les angles. Alors, comment *voir* le rapport ? Eh
+bien, je pose un **point d'accent** sur chaque roue : celui de la petite repasse deux fois pendant
+que celui de la grande repasse une fois. Les libellés donnent les nombres, le mouvement les prouve.
 
 <GearsFigure />
 
-## Ce que vous avez appris
+## Ce que je retiens
 
-1. **Un seul paramètre (le module) dimensionne tout**, donc les pièces qui doivent s'emboîter s'emboîtent toujours.
+1. **Un seul paramètre, le module, dimensionne tout.** Les pièces qui doivent s'emboîter s'emboîtent
+   toujours.
 2. **Les coordonnées polaires** transforment « répéter autour d'un cercle » en une boucle.
-3. **Dessinez autour de l'origine, positionnez avec un groupe extérieur, faites tourner un groupe intérieur.**
-4. **Déduisez le minutage de la physique** (périodes ∝ dents), et ajoutez un repère pour que le mouvement se lise.
+3. **Je dessine autour de l'origine, je place avec un groupe extérieur, je fais tourner un groupe
+   intérieur.**
+4. **Le rythme vient de la physique** (deux fois plus de dents, deux fois plus de temps), et un
+   repère le rend visible.
