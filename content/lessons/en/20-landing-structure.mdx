@@ -3,23 +3,23 @@ export const metadata = { title: "How the landing page is built" };
 
 # How the landing page is built
 
-**The idea to show:** the landing page is drawn like one of our figures, with a **construction frame**.
-Two vertical rails bound the content, horizontal rules separate the bands, and a small ring marks each
-crossing. The illustrations (lesson 19) sit inside this frame, and the frame gives them their place.
+I drew my home page like one of my figures, with a **construction frame**. Two vertical rails bound
+the content, horizontal rules separate the bands, and a small ring marks each crossing. The
+illustrations (lesson 19) sit inside this frame, and the frame is what gives them their place.
 
-This lesson is not about the drawings but about **the page**: how the margins and paddings are computed,
-the grids, the choice of solid and dashed lines, how it is all written, and the method that comes out of
-it. Code: `app/[lang]/page.tsx` (the structure) and `app/globals.css`, sections "Tokens", "Frame",
-"Landing", "Hero", "Explanation", "Skill" and "Footer".
+Here I'm not talking about the drawings but about **the page**: how I compute the margins and
+paddings, how I make the grids, why a line is solid or dashed, and the method I take from it. The
+code is in `app/[lang]/page.tsx` (the structure) and `app/globals.css`, sections "Tokens", "Frame",
+"Landing", "Hero", "Explanation", "Install" and "Footer".
 
 ## The reference: Pond, by Raphael Salaja
 
-The frame comes from a site we admire: [Pond](https://pond.raphaelsalaja.com), by Raphael Salaja. Its
+The frame comes from a site I admire: [Pond](https://pond.raphaelsalaja.com), by Raphael Salaja. The
 page is built with great precision of line: rails, sections separated by rules, small markers at the
-crossings, solid lines for structure and dashed ones for subdivisions, all of it nearly invisible (about
-7 % ink).
+crossings, solid lines for structure and dashed ones for subdivisions, all of it nearly invisible
+(about 7 % ink).
 
-As in lesson 6, we didn't trace screenshots: we **read its CSS**. Here are the real values, as served:
+As in lesson 6, I didn't trace screenshots: I **read its CSS**. Here are the real values, as served:
 
 ```css
 :root {
@@ -41,10 +41,10 @@ As in lesson 6, we didn't trace screenshots: we **read its CSS**. Here are the r
 
 And for subdivisions inside a section: `border-top: 1px dashed var(--rule)`.
 
-`#00000012` is black at `0x12 / 0xFF = 18 / 255 ≈ 7 %` opacity. The markers are 7 px **squares** with a
-border at `0x24 / 0xFF ≈ 14 %`.
+`#00000012` is black at `0x12 / 0xFF = 18 / 255 ≈ 7 %` opacity. The markers are 7 px **squares**
+with a border at `0x24 / 0xFF ≈ 14 %`.
 
-**What we kept, what we changed.** We took **the principle**, not the recipe:
+**What I kept, what I changed.** I took **the principle**, not the recipe:
 
 | | Pond | This site | Why |
 |---|---|---|---|
@@ -53,14 +53,14 @@ border at `0x24 / 0xFF ≈ 14 %`.
 | padding inside the frame | 32 px | **24 px** | same reason |
 | gutter | `100vw` | **`100%`** | see "The gutter" |
 | rule | 7 % | **8 %** | one notch more on an always-white ground |
-| marker | 7 px square, 14 % | **9 px ring, 18 %** | the ring is our mark for a point (lesson 19) |
+| marker | 7 px square, 14 % | **9 px ring, 18 %** | the ring is my mark for a point (lesson 19) |
 | dashes | same colour as the rule | **14 %**, darker | a dashed line only inks half its length |
-| type | 60 / 36 / 17 px | **the same**, as `clamp()` | the scale is right; we make it fluid |
+| type | 60 / 36 / 17 px | **the same**, as `clamp()` | the scale is right, I make it fluid |
 
 ## Step 1: the tokens
 
-The whole frame fits in a few variables. Nothing else on the page sets a margin against the edge of the
-screen:
+The whole frame fits in a few variables. Nothing else on the page sets a margin against the edge of
+the screen:
 
 ```css
 :root {
@@ -74,21 +74,21 @@ screen:
 @media (max-width: 640px) { :root { --page-inset: 12px; --frame-pad: 16px; } }
 ```
 
-**Why `color-mix(… transparent)` and not a grey?** An opaque grey (`#ebebeb`) only works on white. A
-**transparent** ink at 8 % stays "8 % of the ink" on any ground: on the hero's paper as on a slightly
-tinted slot, the rule always has the same weight. `in oklab` mixes in a space where lightness steps look
-even to the eye.
+**Why `color-mix(… transparent)` and not a grey?** An opaque grey (`#ebebeb`) only works on white. A **transparent**
+ink at 8 % stays "8 % of the ink" on any ground: on the hero's paper as on a slightly tinted slot,
+the rule always has the same weight. `in oklab` mixes in a space where lightness steps look even to
+the eye.
 
-**The landing page is always white.** It is paper. The dark theme exists in the lessons, but not here:
+**My home page is always white.** It's paper. The dark theme exists in the lessons, but not here:
 
 ```css
 :root:has(.landing) { color-scheme: light; --gray-1: #ffffff; /* … */ --gray-12: #080808; }
 ```
 
 `:has(.landing)` is true when the page contains `<main className="landing">`. Its specificity is
-`:root`'s plus `.landing`'s, that is (0, 2, 0). That is exactly the dark rules' specificity
-(`:root:not([data-theme="light"])`, `:root[data-theme="dark"]`). With equal specificity, **the rule written
-last wins**: this one comes after, so the landing page stays light. The theme toggle isn't shown there
+`:root`'s plus `.landing`'s, that is (0, 2, 0). That's exactly the dark rules' specificity
+(`:root:not([data-theme="light"])`, `:root[data-theme="dark"]`). With equal specificity, **the rule
+written last wins**. I put mine after, so the page stays light. The theme toggle isn't shown there
 either.
 
 <FrameFigure step={1} />
@@ -103,12 +103,12 @@ The **gutter** is the distance from the viewport edge to a rail:
 
 Read it in two parts:
 
-- `(100% − 1080px) / 2`: on a wide screen, the room left on each side once the 1080 px are set in the
-  middle. The content is centred.
-- `max(24px, …)`: on a narrow screen the subtraction would get small, then negative. `max()` stops it at
-  24 px: the content never touches the edge.
+- `(100% − 1080px) / 2`: on a wide screen, the room left on each side once the 1080 px are set in
+  the middle. The content is centred.
+- `max(24px, …)`: on a narrow screen the subtraction would get small, then negative. `max()` stops
+  it at 24 px: the content never touches the edge.
 
-A few values:
+A few values, to check:
 
 | viewport width | sum | gutter |
 |---|---|---|
@@ -118,16 +118,17 @@ A few values:
 | 1000 | (1000 − 1080) / 2 = −40 → max | 24 |
 | 600 | `--page-inset` becomes 12 | 12 |
 
-Above **1128 px** (`1080 + 2 × 24`), the gutter grows and the content stays at 1080. Below it, the gutter
-stays at 24 and the content shrinks instead.
+Above **1128 px** (`1080 + 2 × 24`), the gutter grows and the content stays at 1080. Below it, the
+gutter stays at 24, and the content shrinks instead.
 
-**Why `100%` and not `100vw` like Pond?** On systems with classic scrollbars (Windows, Linux), `100vw`
-**includes** the scrollbar, about 15 px, which the page can't use. With `100vw` the rails would sit
-7.5 px too far right and the page would overflow. `100%` is the element's real width. A CSS variable is
-substituted **where it is used**, so the `100%` in `--gutter` resolves against the element that reads the
-variable. Here those are always full-width bands, so everyone gets the same value. We measured it in
-Chrome at 1440 px with a 15 px scrollbar: the gutter is `(1425 − 1080) / 2 = 172.5 px`, and the rail
-lands exactly there.
+**Why `100%` and not `100vw` like Pond?** On systems with classic scrollbars (Windows, Linux),
+`100vw` **includes** the scrollbar, about 15 px, which the page can't use. With `100vw`, my rails
+would sit 7.5 px too far right, and the page would overflow. `100%` is the element's real width.
+
+A CSS variable is substituted **where it is used**, so the `100%` in `--gutter` resolves against the
+element that reads the variable. Here those are always full-width bands, so they all get the same
+value. I measured it in Chrome at 1440 px, with a 15 px scrollbar: the gutter is
+`(1425 − 1080) / 2 = 172.5 px`, and the rail lands exactly there.
 
 Drag the width:
 
@@ -143,29 +144,30 @@ Drag the width:
 }
 ```
 
-The two rails are **one empty box**: a pseudo-element that covers the page from top to bottom (`inset: 0`
-vertically) and stops at the gutter on each side. Only its left and right borders are drawn.
-`pointer-events: none` makes it transparent to clicks: it sits over the content without getting in the way.
+The two rails are **one empty box**: a pseudo-element that covers the page from top to bottom
+(`inset: 0` vertically) and stops at the gutter on each side. I only draw its left and right
+borders. `pointer-events: none` makes it transparent to clicks: it goes over the content without
+getting in the way.
 
-There are **two** of them: one on `<main className="landing framed">` and one on the header. The header is
-`position: fixed`, out of the flow, so `<main>`'s rails wouldn't run through it. It carries its own,
-computed with the same formula. Since it is full width too, both pairs of rails land on the same pixel and
-you only see one continuous line.
+There are **two** of them: one on `<main className="landing framed">`, and one on the header. Why
+two? The header is `position: fixed`, out of the flow, so `<main>`'s rails wouldn't run through it.
+It carries its own, computed with the same formula. Since it's full width too, both pairs of rails
+land on the same pixel, and you only see one continuous line.
 
-Content is placed with **the same two variables**, and nothing else:
+I place the content with **the same two variables**, and nothing else:
 
 ```css
 .section-inner { margin: 0 var(--gutter); padding: 0 var(--frame-pad); }
 .site-header--framed .site-header-inner { margin: 0 var(--gutter); padding: 0 var(--frame-pad); height: var(--nav-h); }
 ```
 
-The margin brings the box's edge onto the rail, the padding moves the content away from the rail. So the
-logo, the hero title, the slots and the footer word all line up on **the same invisible vertical**, at
-`gutter + frame-pad` from the edge, without any of them knowing about the others.
+The margin brings the box's edge onto the rail, the padding moves the content away from the rail. So
+the logo, the hero title, the slots and the footer word all line up on **the same invisible
+vertical**, at `gutter + frame-pad` from the edge, without any of them knowing about the others.
 
-In Pond, `--gutter` names the **content** edge and the rails are at `--rail`, 32 px further out. Here the
-gutter names the **rail**, and the content is `--frame-pad` inside it. Same geometry, named from the
-other side. We start from the rail because it is the line you see.
+In Pond, `--gutter` names the **content** edge, and the rails are at `--rail`, 32 px further out. In
+mine, the gutter names the **rail**, and the content is `--frame-pad` inside it. Same geometry,
+named from the other side. I chose to start from the rail, because it's the line you see.
 
 ## Step 4: rules and rings
 
@@ -195,45 +197,47 @@ and puts a ring on each rail, with two `<span>`s in the JSX:
 .joint--end { right: calc(var(--gutter) - 4px); }
 ```
 
-**Why `<span>`s and not `::before`/`::after` like Pond?** An element only has two pseudo-elements, and
-`.framed` already uses `::before` for its rails. The spans are reused as they are in the header and in the
-footer (whose rings are at the **top**: `.joint--top`). They are `aria-hidden`: they are drawing, not content.
+**Why `<span>`s and not `::before`/`::after` like Pond?** An element only has two pseudo-elements,
+and `.framed` already uses `::before` for its rails. My spans are reused as they are in the header
+and in the footer (whose rings are at the **top**: `.joint--top`). They are `aria-hidden`: they are
+drawing, not content.
 
-**The background is opaque** (`background: var(--background-primary)`): the ring **cuts** the rule and the
-rail running under it. You see a small empty circle sitting on the crossing, like the rings that mark
-points on our figures.
+**The background is opaque** (`background: var(--background-primary)`): the ring **cuts** the rule
+and the rail running under it. You see a small empty circle sitting on the crossing, like the rings
+that mark points on my figures.
 
 ### The maths, to the pixel
 
-**Horizontally.** The left rail is the rails box's left border: it covers pixels `gutter → gutter + 1`,
-its centre is at `gutter + 0.5`. The ring is 9 px: for its centre to sit on the rail's, its left edge must
-be at `gutter + 0.5 − 4.5 = gutter − 4`. Hence `left: calc(var(--gutter) − 4px)`. On the right, the same
-sum by symmetry. **9 is odd**: exactly 4 px are left on each side of a 1 px line, and no centre falls on a
-half pixel.
+**Horizontally.** The left rail is the rails box's left border: it covers pixels
+`gutter → gutter + 1`, its centre is at `gutter + 0.5`. My ring is 9 px: for its centre to sit on
+the rail's, its left edge must be at `gutter + 0.5 − 4.5 = gutter − 4`. Hence
+`left: calc(var(--gutter) − 4px)`. On the right, the same sum by symmetry. And I chose 9 because **9
+is odd**: exactly 4 px are left on each side of a 1 px line, and no centre falls on a half pixel.
 
-**Vertically** there is a trap, and we found it while writing this lesson. `bottom` is measured from the
-bottom of the section's **padding box**. But a border is drawn **outside** the padding box: the rule
-covers pixels `0 → +1` below that edge, and its centre is at `+0.5`. For the ring's centre to be there
-too, its bottom edge must be `0.5 + 4.5 = 5` px below the edge: `bottom: -5px`.
+**Vertically** there's a trap, and I found it while writing this lesson. `bottom` is measured from
+the bottom of the section's **padding box**. But a border is drawn **outside** the padding box: the
+rule covers pixels `0 → +1` below that edge, and its centre is at `+0.5`. For the ring's centre to
+be there too, its bottom edge must be `0.5 + 4.5 = 5` px below the edge: `bottom: -5px`.
 
-The original code said `bottom: -4px`, a value that "looks right", and the ring sat **1 px too high**. We
-measured it in Chrome before fixing it: ring centre at 795.5, rule centre at 796.5. The footer has the
-opposite case (`top` is measured from the top of the padding box, the rule is above it): `top: -5px` as well.
+At first, my code said `bottom: -4px`, a value that "looks right", and the ring sat **1 px too
+high**. I measured it in Chrome before fixing it: ring centre at 795.5, rule centre at 796.5. The
+footer has the opposite case (`top` is measured from the top of the padding box, the rule is above
+it): `top: -5px` as well.
 
 <FrameFigure step={3} />
 
-That is this step's lesson: **a construction frame doesn't forgive "about right".** In a drawing made of
-1 px lines, a 1 px shift is half a stroke width. The eye can't say what is wrong, but it sees that
-something is off.
+**A construction frame doesn't forgive "about right".** In a drawing made of 1 px lines, a 1 px
+shift is a whole stroke width. Your eye can't say what is wrong, but it sees that something is off.
 
 ## Step 5: solid or dashed
 
-The page follows our figures' convention (lesson 19):
+The page follows the same convention as my figures (lesson 19):
 
-- **solid = structure.** The rails, the rules between bands, the illustrations' frames. These are the
-  page's walls.
-- **dashed = a guide inside a band.** In the explanation, a dashed line separates the three steps, and
-  another one separates, within each step, the text from the drawing. They are layout guides, not walls.
+- **solid = structure.** The rails, the rules between bands, the illustrations' frames. These are
+  the page's walls.
+- **dashed = a guide inside a band.** In the explanation, a dashed line separates the three steps,
+  and another one separates, within each step, the text from the drawing. They are layout guides,
+  not walls.
 
 ```css
 .explain { --rule-dashed: color-mix(in oklab, var(--text-primary) 14%, transparent); }
@@ -241,15 +245,16 @@ The page follows our figures' convention (lesson 19):
 .step-visual { border-left: 1px dashed var(--rule-dashed); }
 ```
 
-`.step + .step`: "a step that follows a step". The first one gets no line above it, since the hero band's
-rule is already there. No `:first-child` or special class needed.
+`.step + .step` reads "a step that follows a step". The first one gets no line above it, since the
+hero's rule is already there. I need neither `:first-child` nor a special class.
 
-**Why 14 % and not 8 %?** A dashed line alternates stroke and gap: it only inks about half its length, and
-the eye reads it roughly twice as light as a solid line of the same colour. At 8 % the dashes would
-vanish. At 14 % they read like a rule, more quietly.
+**Why 14 % and not 8 %?** A dashed line alternates stroke and gap: it only inks about half its
+length, and your eye reads it roughly twice as light as a solid line of the same colour. At 8 % my
+dashes would vanish. At 14 % they read like a rule, more quietly.
 
-**One strong rule.** The whole frame is at 8 %, except **one** line at 18 %: the one that opens the footer.
-The drawing ends there, and the strong rule says so, like the line that closes the title block of a plan.
+**One strong rule.** The whole frame is at 8 %, except **one** line at 18 %: the one that opens the
+footer. The drawing ends there, and the strong rule tells you so, like the line that closes the
+title block of a plan.
 
 ```css
 .landing-footer { border-top: 1px solid var(--rule-strong); }
@@ -257,8 +262,9 @@ The drawing ends there, and the strong rule says so, like the line that closes t
 
 ## Step 6: the bands, one by one
 
-The page is a stack of bands. Each is a full-width `<section className="section …">`, and its content is
-held between the rails by `.section-inner`. Here are their measurements, and the reasoning behind each.
+My page is a stack of bands. Each is a full-width `<section className="section …">`, and
+`.section-inner` holds its content between the rails. Here are their measurements, and my reasoning
+behind each.
 
 ### The navigation bar
 
@@ -272,10 +278,11 @@ held between the rails by `.section-inner`. Here are their measurements, and the
 .landing { min-height: 100vh; padding-top: var(--nav-h); }
 ```
 
-64 px tall, fixed at the top. Its ground is paper **at 86 %** with a 12 px blur: content passing under it
-can be guessed at, but never read through the button labels. Since it is fixed, it pushes nothing: the
-page reserves its room with `padding-top: var(--nav-h)`, or the hero would start under the bar. Its bottom
-rule crosses the rails, with two rings: the bar is part of the drawing.
+64 px tall, fixed at the top. Its ground is paper **at 86 %**, with a 12 px blur: you can guess at
+the content passing under it, but you never read it through the button labels. Since it's fixed, it
+pushes nothing. So the page reserves its room with `padding-top: var(--nav-h)`, or the hero would
+start under the bar. Its bottom rule crosses the rails, with two rings: the bar is part of the
+drawing.
 
 ### The hero
 
@@ -285,18 +292,21 @@ rule crosses the rails, with two rings: the bar is part of the drawing.
 .hero-sub   { margin: 20px 0 0; max-width: 44ch; font-size: 17px; line-height: 26px; text-wrap: balance; }
 ```
 
-**120 above, 96 below.** The asymmetry is deliberate: above the title it needs air to come away from the
-bar; below, the slots already make a heavy block, and 120 px would make them float. Every spacing on the
-page is a multiple of 8 (16, 24, 40, 48, 56, 64, 72, 96, 120), except the 20 px between title and subtitle,
-which sits on a 4 grid: a title and its subtitle belong together, closer than anything else.
+**120 above, 96 below.** The asymmetry is deliberate. Above the title, it needs air to come away
+from the bar. Below, the slots already make a heavy block, and 120 px would make them float. Between
+my blocks, every spacing is a multiple of 8 (16, 24, 40, 48, 56, 64, 72, 96, 120), except the 20 px
+between a title and its subtitle, which sit on a 4 grid: those two belong together, so I bring them
+closer.
 
-**`clamp(36px, 5.2vw, 60px)`**: the size follows the viewport (5.2 % of its width), with a floor of 36 px
-and a ceiling of 60 px. It reaches 60 px at `60 / 0.052 ≈ 1154 px` wide, and 36 px at
-`36 / 0.052 ≈ 692 px`. 60 px and `-0.035em` are Pond's hero values: we kept them and made them fluid.
+**`clamp(36px, 5.2vw, 60px)`**: the size follows the viewport (5.2 % of its width), with a floor of
+36 px and a ceiling of 60 px. It reaches 60 px at `60 / 0.052 ≈ 1154 px` wide, and 36 px at
+`36 / 0.052 ≈ 692 px`. 60 px and `-0.035em` are Pond's hero values: I kept them, and I made them
+fluid.
 
-**`max-width: 16ch`**: `ch` is the width of a "0" in the font. 16 ch breaks the title into two or three
-short lines instead of one long one. **`text-wrap: balance`** spreads the words so the lines are about the
-same length: no single word alone on the last line. The subtitle is capped at 44 ch, a good short measure.
+**`max-width: 16ch`**: `ch` is the width of a "0" in the font. 16 ch breaks the title into two or
+three short lines, instead of one long one. **`text-wrap: balance`** spreads the words so the lines
+are about the same length: no single word alone on the last one. I cap the subtitle at 44 ch, a good
+short measure.
 
 ```css
 .hero-stage { margin: 72px 0 0; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
@@ -304,15 +314,15 @@ same length: no single word alone on the last line. The subtitle is capped at 44
 ```
 
 **Four equal columns.** At 1440 px the content is `1080 − 2 × 24 = 1032` px, so the slots are
-`(1032 − 3 × 16) / 4 = 246` px. **`minmax(0, 1fr)`, not `1fr`**: `1fr` really means `minmax(auto, 1fr)`,
-and a column then never shrinks below its content's minimum width. An SVG or a long word can widen one
-column and break the equality. `minmax(0, 1fr)` lets columns go down to 0: they stay equal whatever is
-inside.
+`(1032 − 3 × 16) / 4 = 246` px. Why **`minmax(0, 1fr)` and not `1fr`**? `1fr` really means
+`minmax(auto, 1fr)`, and a column then never shrinks below its content's minimum width. An SVG or a
+long word can widen one column and break the equality. With `minmax(0, 1fr)`, I let the columns go
+down to 0: they stay equal, whatever is inside.
 
-**`aspect-ratio: 1 / 1`**: the slot is square whatever its width, and the drawings' 240 × 240 viewBox fills
-it exactly (lesson 19). The frame is `--rule-strong` (18 %): a slot is an object lying on the paper, more
-present than a rule. The 5 px radius is the frame's only rounding. It says these are objects, not
-construction lines.
+**`aspect-ratio: 1 / 1`**: the slot is square whatever its width, and the drawings' 240 × 240
+viewBox fills it exactly (lesson 19). Its frame is `--rule-strong` (18 %): a slot is an object lying
+on the paper, more present than a rule. Apart from the rings, this 5 px radius is the frame's only
+rounding. It tells you these are objects, not construction lines.
 
 ### The explanation: three alternating steps
 
@@ -324,21 +334,22 @@ construction lines.
 .step--flip .step-visual { order: -1; border-left: 0; border-right: 1px dashed var(--rule-dashed); }
 ```
 
-**`margin: 0 var(--gutter)`, without `--frame-pad`.** The steps run from rail to rail: that is what lets the
-horizontal dashes **meet the rails**. With `.section-inner`, they would stop 24 px short of the rails, like
-floating lines. So each column is `1080 / 2 = 540` px.
+**`margin: 0 var(--gutter)`, without `--frame-pad`.** The steps run from rail to rail: that's what
+lets the horizontal dashes **meet the rails**. With `.section-inner`, they would stop 24 px short of
+the rails, like floating lines. So each column is `1080 / 2 = 540` px.
 
 **The columns' padding.** The drawing is `--frame-pad` (24 px) from its edges: its frame is
-`540 − 48 = 492` px wide, and at 4:3, `492 × 3 / 4 = 369` px tall. Whole numbers, so crisp edges. The text
-is at **twice** `--frame-pad` (48 px): further from the central dashes than the drawing, so it doesn't seem
-stuck to a line. It is centred vertically (`justify-content: center`) opposite the drawing.
+`540 − 48 = 492` px wide, and at 4:3, `492 × 3 / 4 = 369` px tall. Whole numbers, so crisp edges. I
+put the text at **twice** `--frame-pad` (48 px): further from the central dashes than the drawing,
+so it doesn't look stuck to a line. It's centred vertically (`justify-content: center`) opposite the
+drawing.
 
-**The alternation: text | drawing, drawing | text, text | drawing.** A page that repeats the same side
-reads like a list; alternating makes the eye zigzag, and each step gets its own weight. The second step
-gets `step--flip` (`i % 2` in the JSX), and **`order: -1`** puts the drawing first **on screen only**. In
-the HTML, the text stays before the drawing. A screen reader always reads the heading before the picture,
-and the tab order doesn't jump. The dashed line moves with it (`border-left` → `border-right`) to stay
-between the two columns.
+**The alternation: text | drawing, drawing | text, text | drawing.** A page that repeats the same
+side reads like a list. By alternating, I make your eye zigzag, and each step gets its own weight.
+The second one gets `step--flip` (`i % 2` in the JSX), and **`order: -1`** puts the drawing first **on
+screen only**. In the HTML, the text stays before the drawing: a screen reader always reads the
+heading before the picture, and the tab order doesn't jump. The dashed line changes sides too
+(`border-left` → `border-right`), to stay between the two columns.
 
 ```css
 .step-title { max-width: 18ch; font-size: clamp(26px, 3.2vw, 36px); line-height: 1.1; letter-spacing: -0.025em; }
@@ -346,21 +357,22 @@ between the two columns.
 .system     { aspect-ratio: 4 / 3; width: 100%; border: 1px solid var(--rule-strong); border-radius: 5px; overflow: hidden; }
 ```
 
-36 px and `-0.025em` are Pond's section size. 42 ch is a comfortable measure. `text-wrap: pretty` (for a
-paragraph) mainly avoids a lone word at the end of a paragraph, where `balance` (for a heading) evens out
-every line. The 4:3 `.system` frame takes the 440 × 330 viewBoxes.
+36 px and `-0.025em` are Pond's section size. 42 ch is a comfortable measure. `text-wrap: pretty`
+(for a paragraph) mainly avoids a lone word at the end of a paragraph, where `balance` (for a
+heading) evens out every line. The 4:3 `.system` frame takes the 440 × 330 viewBoxes.
 
-### The skill
+### The command
 
 ```css
-.skill .section-inner { display: flex; flex-direction: column; align-items: center; text-align: center; padding-block: 120px; }
-.command { width: min(100%, 540px); margin-top: 40px; border: 1px solid var(--rule-strong); border-radius: 5px; }
+.install .section-inner { display: flex; flex-direction: column; align-items: center; text-align: center; padding-block: 120px; }
+.command { width: min(100%, 640px); margin-top: 40px; border: 1px solid var(--rule-strong); border-radius: 5px; }
 ```
 
-The call-to-action band is centred like the hero: the page starts and ends on an axis. 120 px on each side,
-because it is a moment of its own. The command is **at most 540 px** (one step column's width) and at most
-100 % on a small screen. Its frame follows the slots' recipe (18 %, 5 px): an object lying on the page. This
-band isn't "ruled": the rule that closes it is the footer's strong rule.
+The call-to-action band is centred like the hero: the page starts and ends on an axis. I put 120 px
+on each side, because it's a moment of its own. The command is **at most 640 px**, just enough to
+fit on one line, and at most 100 % on a small screen. Its frame follows the slots' recipe (18 %, 5
+px): an object lying on the page. This band isn't "ruled": the rule that closes it is the footer's
+strong rule.
 
 ### The footer
 
@@ -375,10 +387,10 @@ band isn't "ruled": the rule that closes it is the footer's strong rule.
 }
 ```
 
-The word "Illustration" spans **the full content width**, from one `frame-pad` to the other: 1032 px at
-1440 px. `aspect-ratio: 65.2 / 15` is the ratio of the word's cropped viewBox: the height follows,
-`1032 × 15 / 65.2 ≈ 237` px. The 16 % → 3 % gradient puts stronger ink at the top of the letters, fading
-toward the baseline: a watermark pressed into the paper, not a heading.
+The word "Illustration" spans **the full content width**, from one `frame-pad` to the other: 1032 px
+at 1440 px. `aspect-ratio: 65.2 / 15` is the ratio of the word's cropped viewBox: the height
+follows, `1032 × 15 / 65.2 ≈ 237` px. With a 16 % → 3 % gradient, the ink is stronger at the top of
+the letters and fades toward the baseline: it's a watermark pressed into the paper, not a heading.
 
 ```css
 @supports (animation-timeline: view()) {
@@ -389,21 +401,21 @@ toward the baseline: a watermark pressed into the paper, not a heading.
 @keyframes footer-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 ```
 
-**A scroll-driven animation.** `animation-timeline: view()` replaces time with the element's position in
-the viewport. `animation-range: entry 15% entry 100%`: the writing starts when 15 % of the word has entered
-the viewport and ends when it has fully entered. The word writes itself **at the pace you scroll**, and
-goes back if you scroll up. `@supports` protects browsers that don't know `view()`: there, the word is
-simply there.
+**A scroll-driven animation.** `animation-timeline: view()` replaces time with the element's
+position in the viewport. `animation-range: entry 15% entry 100%`: the writing starts when 15 % of
+the word has entered the viewport, and ends when it has fully entered. So the word writes itself **at
+the pace you scroll**, and goes back if you scroll up. `@supports` protects browsers that don't know
+`view()`: there, the word is simply there.
 
-The next figure puts the bands together. **Horizontally it is to scale**: every width comes from the
-formulas above. **Vertically it is a diagram**: heights are fixed so the page fits in the figure, which is
-why the hero slots aren't square in it. The numbers on the left are the real paddings.
+The next figure puts the bands together. **Horizontally it's to scale**: every width comes from the
+formulas above. **Vertically it's a diagram**: I fixed the heights so the page fits in the figure,
+which is why the hero slots aren't square in it. The numbers on the left are the real paddings.
 
 <FrameFigure step={4} />
 
 ## Step 7: when the screen narrows
 
-Two breakpoints, and only two:
+Two breakpoints for the frame, and only two:
 
 ```css
 @media (max-width: 860px) {
@@ -415,15 +427,15 @@ Two breakpoints, and only two:
 @media (max-width: 640px) { :root { --page-inset: 12px; --frame-pad: 16px; } }
 ```
 
-**At 860 px** a hero slot would be `(860 − 96 − 48) / 4 ≈ 179` px, too small to read a 240-unit drawing.
-It switches to **two columns**, so two rows of two. The steps go to **one column**: text above, drawing
-below. Alternation means nothing in a single column, so `order: 0` restores the HTML order. The dashed line
-between the columns goes (`border: 0`), since there are no columns any more. Only the dashes between steps
-remain.
+**At 860 px** a hero slot would be `(860 − 96 − 48) / 4 ≈ 179` px, too small to read a 240-unit
+drawing. I switch to **two columns**, so two rows of two. The steps go to **one column**: text
+above, drawing below. Alternation means nothing in a single column, so `order: 0` restores the HTML
+order. The dashed line between the columns goes (`border: 0`), since there are no columns any more.
+Only the one between the steps remains.
 
-**At 640 px** it is the **tokens** that change, not the rules: the minimum margin goes to 12 px, the
-padding to 16 px. The whole page follows, because everything is written with these variables. That is the
-pay-off of putting every frame measurement in tokens.
+**At 640 px** I change the **tokens**, not the rules: the minimum margin goes to 12 px, the padding
+to 16 px. The whole page follows, because everything is written with these variables. That's why I
+put every frame measurement in tokens.
 
 Drag the width through 860 and 640:
 
@@ -431,24 +443,24 @@ Drag the width through 860 and 640:
 
 ## Step 8: the method
 
-Here is how the page is structured, in the order we built it. It is the method to follow to add a band or
-to rebuild a page in the same spirit:
+Here is how I structured the page, in the order I built it. It's the method I recommend to add a
+band, or to rebuild a page in the same spirit:
 
-1. **Tokens first.** Content width, minimum margin, padding, bar height, and the rules' ink (8 %, 18 %,
-   14 % for dashes). No other value refers to the edge of the screen.
-2. **Then the frame.** The gutter (`max()` + `100%`), the rails (one box, two borders), on `<main>` and on
-   the header.
-3. **The bands.** Each band is `section` + `section-inner`. If a rule closes it, it gets `section--ruled`
-   and its two `joint`s. Only the footer has the strong rule.
-4. **The subdivisions**, dashed, inside a band only, and from rail to rail (`margin: 0 var(--gutter)`) so
-   they meet the structure.
+1. **Tokens first.** Content width, minimum margin, padding, bar height, and the rules' ink (8 %, 18
+   %, 14 % for dashes). No other value refers to the edge of the screen.
+2. **Then the frame.** The gutter (`max()` + `100%`), the rails (one box, two borders), on `<main>`
+   and on the header.
+3. **The bands.** Each band is `section` + `section-inner`. If a rule closes it, it gets
+   `section--ruled` and its two `joint`s. Only the footer has the strong rule.
+4. **The subdivisions**, dashed, inside a band only, and from rail to rail
+   (`margin: 0 var(--gutter)`) so they meet the structure.
 5. **The content**: type sizes in `clamp()`, measures in `ch`, grids in `minmax(0, 1fr)`.
-6. **The illustrations last**, in fixed-ratio frames (`aspect-ratio` equal to their viewBox). The frame
-   gives the drawing its shape, never the other way round.
-7. **Measure.** A frame of 1 px lines is checked in the browser, not by eye. That is how we found the ring
-   1 px out of place.
+6. **The illustrations last**, in fixed-ratio frames (`aspect-ratio` equal to their viewBox). The
+   frame gives the drawing its shape, never the other way round.
+7. **Measure.** A frame of 1 px lines is checked in the browser, not by eye. That's how I found the
+   ring 1 px out of place.
 
-In `page.tsx`, this structure reads directly:
+In `page.tsx`, you read this structure directly:
 
 ```tsx
 <main className="landing framed">
@@ -460,7 +472,7 @@ In `page.tsx`, this structure reads directly:
     {steps.map((step, i) => <article className={i % 2 ? "step step--flip" : "step"}>…</article>)}
     <span className="joint joint--start" /><span className="joint joint--end" />
   </section>
-  <section className="section skill">…</section>          {/* no rule: the next one is the strong one */}
+  <section className="section install">…</section>          {/* no rule: the next one is the strong one */}
   <footer className="section landing-footer">              {/* the strong rule, rings on top */}
     <span className="joint joint--top joint--start" /><span className="joint joint--top joint--end" />
     <div className="section-inner"><span className="footer-word" role="img" aria-label="Illustration" /></div>
@@ -468,17 +480,19 @@ In `page.tsx`, this structure reads directly:
 </main>
 ```
 
-## What you learned
+## What I take away
 
-1. **Read your reference's CSS** and keep the principle, not the recipe. Every departure needs its reason.
-2. **The gutter** is `max(minimum margin, (100% − content) / 2)`. `100%` rather than `100vw` avoids the
-   scrollbar trap.
-3. **The rails are a single box** with two borders. Content is placed with the same gutter plus a padding.
+1. **I read my reference's CSS**, and I keep the principle, not the recipe. Every departure has its
+   reason.
+2. **The gutter** is `max(minimum margin, (100% − content) / 2)`. `100%` rather than `100vw` avoids
+   the scrollbar trap.
+3. **The rails are a single box** with two borders. Content is placed with the same gutter, plus a
+   padding.
 4. **A marker is centred to the half pixel**: a border is drawn outside the padding box, hence
-   `bottom: -5px` for a 9 px ring. Pick odd sizes.
-5. **Solid = structure, dashed = guide**, and one strong rule to end the drawing. A dashed line needs about
-   twice the ink.
-6. **`minmax(0, 1fr)`**, **`aspect-ratio`**, **`clamp()`**, **`ch`**, **`text-wrap`**: grid and text adapt
-   without breaking.
+   `bottom: -5px` for a 9 px ring. I pick odd sizes.
+5. **Solid = structure, dashed = guide**, and one strong rule to end the drawing. A dashed line
+   needs about twice the ink.
+6. **`minmax(0, 1fr)`**, **`aspect-ratio`**, **`clamp()`**, **`ch`**, **`text-wrap`**: grid and text
+   adapt without breaking.
 7. **`order` to alternate on screen**, without touching the reading order.
-8. **Few breakpoints**, and at 640 px you change the tokens, not the rules.
+8. **Few breakpoints**, and at 640 px I change the tokens, not the rules.

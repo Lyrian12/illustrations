@@ -3,25 +3,25 @@ export const metadata = { title: "Comment le landing page est construit" };
 
 # Comment le landing page est construit
 
-**L'idée à montrer :** le landing page est dessiné comme une de nos figures, avec un **cadre de
-construction**. Deux rails verticaux bornent le contenu, des règles horizontales séparent les bandes,
-et un petit anneau marque chaque croisement. Les illustrations (leçon 19) se posent dans ce cadre, et
-le cadre leur donne leur place.
+J'ai dessiné ma page d'accueil comme une de mes figures, avec un **cadre de construction**. Deux
+rails verticaux bornent le contenu, des règles horizontales séparent les bandes, et un petit anneau
+marque chaque croisement. Les illustrations (leçon 19) se posent dans ce cadre, et c'est lui qui
+leur donne leur place.
 
-Cette leçon ne parle pas des dessins mais de **la page** : les calculs des marges et des paddings, les
-grilles, le choix des traits pleins et pointillés, la façon dont tout cela est écrit, et la méthode qui en
-découle. Code : `app/[lang]/page.tsx` (la structure) et `app/globals.css`, sections « Tokens », « Frame »,
-« Landing », « Hero », « Explanation », « Skill » et « Footer ».
+Ici, je ne te parle pas des dessins mais de **la page** : comment je calcule les marges et les
+paddings, comment je fais les grilles, pourquoi un trait est plein ou pointillé, et la méthode que
+j'en tire. Le code est dans `app/[lang]/page.tsx` (la structure) et `app/globals.css`, sections «
+Tokens », « Frame », « Landing », « Hero », « Explanation », « Install » et « Footer ».
 
 ## La référence : Pond, de Raphael Salaja
 
-Le cadre vient d'un site qu'on admire : [Pond](https://pond.raphaelsalaja.com), de Raphael Salaja. Sa
-page est construite avec une grande précision de trait : des rails, des sections séparées par des
-règles, de petits marqueurs aux croisements, des traits pleins pour la structure et des pointillés pour
-les subdivisions, le tout presque invisible (environ 7 % d'encre).
+Le cadre vient d'un site que j'admire : [Pond](https://pond.raphaelsalaja.com), de Raphael Salaja.
+La page est construite avec une grande précision de trait : des rails, des sections séparées par des
+règles, de petits marqueurs aux croisements, du plein pour la structure, du pointillé pour les
+subdivisions, le tout presque invisible (environ 7 % d'encre).
 
-Comme à la leçon 6, on n'a pas décalqué des captures d'écran : on a **lu son CSS**. Voici les vraies
-valeurs, telles qu'elles sont servies :
+Comme à la leçon 6, je n'ai pas décalqué des captures d'écran : j'ai **lu son CSS**. Voici les
+vraies valeurs, telles qu'elles sont servies :
 
 ```css
 :root {
@@ -43,10 +43,10 @@ valeurs, telles qu'elles sont servies :
 
 Et pour les subdivisions à l'intérieur d'une section : `border-top: 1px dashed var(--rule)`.
 
-`#00000012` est un noir à `0x12 / 0xFF = 18 / 255 ≈ 7 %` d'opacité. Les marqueurs sont des **carrés** de
-7 px bordés à `0x24 / 0xFF ≈ 14 %`.
+`#00000012` est un noir à `0x12 / 0xFF = 18 / 255 ≈ 7 %` d'opacité. Les marqueurs sont des **carrés**
+de 7 px, bordés à `0x24 / 0xFF ≈ 14 %`.
 
-**Ce qu'on a gardé, ce qu'on a changé.** On a pris **le principe**, pas la recette :
+**Ce que j'ai gardé, ce que j'ai changé.** J'ai pris **le principe**, pas la recette :
 
 | | Pond | Ce site | Pourquoi |
 |---|---|---|---|
@@ -55,14 +55,14 @@ Et pour les subdivisions à l'intérieur d'une section : `border-top: 1px dashed
 | padding dans le cadre | 32 px | **24 px** | même raison |
 | gouttière | `100vw` | **`100%`** | voir « La gouttière » |
 | règle | 7 % | **8 %** | un cran de plus sur fond toujours blanc |
-| marqueur | carré 7 px, 14 % | **anneau 9 px, 18 %** | l'anneau est notre marque de point (leçon 19) |
+| marqueur | carré 7 px, 14 % | **anneau 9 px, 18 %** | l'anneau est ma marque de point (leçon 19) |
 | pointillés | même couleur que la règle | **14 %**, plus foncés | un pointillé n'encre que la moitié du trait |
-| typographie | 60 / 36 / 17 px | **la même**, en `clamp()` | l'échelle est juste, on la rend fluide |
+| typographie | 60 / 36 / 17 px | **la même**, en `clamp()` | l'échelle est juste, je la rends fluide |
 
 ## Étape 1 : les tokens
 
-Tout le cadre tient en quelques variables. Rien d'autre dans la page ne fixe une marge par rapport au bord
-de l'écran :
+Tout le cadre tient en quelques variables. Rien d'autre dans la page ne fixe une marge par rapport
+au bord de l'écran :
 
 ```css
 :root {
@@ -76,13 +76,13 @@ de l'écran :
 @media (max-width: 640px) { :root { --page-inset: 12px; --frame-pad: 16px; } }
 ```
 
-**Pourquoi `color-mix(… transparent)` et pas un gris ?** Un gris opaque (`#ebebeb`) ne se voit que sur le
-blanc. Une encre **transparente** à 8 % reste « 8 % de l'encre » sur n'importe quel fond : sur le fond
-du hero comme sur une case légèrement teintée, la règle a toujours le même poids. `in oklab` mélange dans
-un espace où les pas de clarté sont réguliers pour l'œil.
+**Pourquoi `color-mix(… transparent)` et pas un gris ?** Un gris opaque (`#ebebeb`) ne marche que
+sur du blanc. Une encre **transparente** à 8 % reste « 8 % de l'encre » sur n'importe quel fond :
+sur le papier du hero comme sur une case légèrement teintée, la règle a toujours le même poids.
+`in oklab` mélange dans un espace où les pas de clarté sont réguliers pour l'œil.
 
-**Le landing page est toujours blanc.** C'est du papier. Le thème sombre existe dans les leçons, mais
-pas ici :
+**Ma page d'accueil est toujours blanche.** C'est du papier. Le thème sombre existe dans les leçons,
+mais pas ici :
 
 ```css
 :root:has(.landing) { color-scheme: light; --gray-1: #ffffff; /* … */ --gray-12: #080808; }
@@ -90,28 +90,28 @@ pas ici :
 
 `:has(.landing)` est vrai quand la page contient `<main className="landing">`. Sa spécificité est
 celle de `:root` plus celle de `.landing`, soit (0, 2, 0). C'est exactement celle des règles sombres
-(`:root:not([data-theme="light"])`, `:root[data-theme="dark"]`). À spécificité égale, **la dernière règle
-écrite l'emporte** : elle est placée après, donc le landing page reste clair. Le bouton de thème n'y est
-d'ailleurs pas affiché.
+(`:root:not([data-theme="light"])`, `:root[data-theme="dark"]`). À spécificité égale, **la dernière
+règle écrite l'emporte**. J'ai placé la mienne après, donc la page reste claire. Le bouton de thème
+n'y est d'ailleurs pas affiché.
 
 <FrameFigure step={1} />
 
 ## Étape 2 : la gouttière
 
-La **gouttière** est la distance entre le bord de la fenêtre et un rail :
+La **gouttière**, c'est la distance entre le bord de la fenêtre et un rail :
 
 ```css
 .framed, .site-header--framed { --gutter: max(var(--page-inset), calc((100% - var(--content)) / 2)); }
 ```
 
-Lisez-la en deux parties :
+Lis-la en deux parties :
 
 - `(100% − 1080px) / 2` : sur un écran large, la place qui reste de chaque côté une fois les 1080 px
   posés au milieu. Le contenu est centré.
-- `max(24px, …)` : sur un écran étroit, la soustraction deviendrait petite puis négative. `max()` la
-  bloque à 24 px : le contenu ne touche jamais le bord.
+- `max(24px, …)` : sur un écran étroit, la soustraction deviendrait petite, puis négative. `max()`
+  la bloque à 24 px : le contenu ne touche jamais le bord.
 
-Quelques valeurs :
+Quelques valeurs, pour vérifier :
 
 | largeur de fenêtre | calcul | gouttière |
 |---|---|---|
@@ -121,18 +121,20 @@ Quelques valeurs :
 | 1000 | (1000 − 1080) / 2 = −40 → max | 24 |
 | 600 | `--page-inset` passe à 12 | 12 |
 
-Au-dessus de **1128 px** (`1080 + 2 × 24`), la gouttière grandit et le contenu reste à 1080. En dessous,
-la gouttière reste à 24 et c'est le contenu qui rétrécit.
+Au-dessus de **1128 px** (`1080 + 2 × 24`), la gouttière grandit et le contenu reste à 1080. En
+dessous, la gouttière reste à 24, et c'est le contenu qui rétrécit.
 
-**Pourquoi `100%` et pas `100vw` comme Pond ?** Sur les systèmes à barre de défilement classique (Windows,
-Linux), `100vw` **inclut** la barre, environ 15 px, alors que la page ne peut pas l'utiliser. Avec `100vw`,
-les rails seraient décalés de 7,5 px vers la droite et la page déborderait. `100%` est la largeur réelle
-de l'élément. Une variable CSS est substituée **là où on l'utilise** : le `100%` de `--gutter` se résout
-donc par rapport à l'élément qui lit la variable. Ici, ce sont toujours des bandes pleine largeur, donc
-tout le monde obtient la même valeur. On l'a mesuré dans Chrome à 1440 px avec une barre de 15 px : la
+**Pourquoi `100%` et pas `100vw` comme Pond ?** Sur les systèmes à barre de défilement classique
+(Windows, Linux), `100vw` **inclut** la barre, environ 15 px, alors que la page ne peut pas
+l'utiliser. Avec `100vw`, mes rails seraient décalés de 7,5 px vers la droite, et la page
+déborderait. `100%`, c'est la largeur réelle de l'élément.
+
+Une variable CSS est substituée **là où on l'utilise** : le `100%` de `--gutter` se résout donc par
+rapport à l'élément qui lit la variable. Ici, ce sont toujours des bandes pleine largeur, alors
+toutes obtiennent la même valeur. Je l'ai mesuré dans Chrome à 1440 px, avec une barre de 15 px : la
 gouttière vaut `(1425 − 1080) / 2 = 172,5 px`, et le rail tombe bien là.
 
-Faites varier la largeur :
+Fais varier la largeur :
 
 <FrameFigure step={2} />
 
@@ -147,29 +149,31 @@ Faites varier la largeur :
 ```
 
 Les deux rails sont **une seule boîte vide** : un pseudo-élément qui couvre la page de haut en bas
-(`inset: 0` en vertical) et s'arrête à la gouttière de chaque côté. Seules ses bordures gauche et droite
-sont dessinées. `pointer-events: none` le rend transparent aux clics : il est par-dessus le contenu sans
-le gêner.
+(`inset: 0` en vertical) et s'arrête à la gouttière de chaque côté. Je ne dessine que ses bordures
+gauche et droite. `pointer-events: none` le rend transparent aux clics : il passe par-dessus le
+contenu sans le gêner.
 
-Il y en a **deux** : un sur `<main className="landing framed">` et un sur l'en-tête. L'en-tête est
-`position: fixed`, donc sorti du flux, et les rails de `<main>` ne le traverseraient pas. Il porte donc ses
-propres rails, calculés avec la même formule. Comme il est pleine largeur lui aussi, les deux paires de
-rails tombent au même pixel et on ne voit qu'une seule ligne continue.
+Il y en a **deux** : un sur `<main className="landing framed">`, et un sur l'en-tête. Pourquoi deux ?
+L'en-tête est en `position: fixed`, donc sorti du flux, et les rails de `<main>` ne le
+traverseraient pas. Il porte donc ses propres rails, calculés avec la même formule. Comme il est
+pleine largeur lui aussi, les deux paires de rails tombent au même pixel, et tu ne vois qu'une seule
+ligne continue.
 
-Le contenu se place avec les **mêmes deux variables**, et rien d'autre :
+Je place le contenu avec les **mêmes deux variables**, et rien d'autre :
 
 ```css
 .section-inner { margin: 0 var(--gutter); padding: 0 var(--frame-pad); }
 .site-header--framed .site-header-inner { margin: 0 var(--gutter); padding: 0 var(--frame-pad); height: var(--nav-h); }
 ```
 
-La marge amène le bord de la boîte sur le rail, le padding écarte le contenu du rail. Le logo, le titre du
-hero, les cases et le mot du pied de page s'alignent donc tous sur la **même verticale invisible**, à
-`gutter + frame-pad` du bord, sans qu'aucun d'eux ne connaisse les autres.
+La marge amène le bord de la boîte sur le rail, le padding écarte le contenu du rail. Le logo, le
+titre du hero, les cases et le mot du pied de page s'alignent donc tous sur la **même verticale
+invisible**, à `gutter + frame-pad` du bord, sans qu'aucun d'eux ne connaisse les autres.
 
-Chez Pond, la variable `--gutter` désigne le bord du **contenu** et les rails sont à `--rail`, 32 px plus à
-l'extérieur. Ici, la gouttière désigne le **rail**, et le contenu est à `--frame-pad` à l'intérieur. La
-géométrie est la même, nommée depuis l'autre côté. Nous partons du rail parce que c'est la ligne qu'on voit.
+Chez Pond, la variable `--gutter` désigne le bord du **contenu**, et les rails sont à `--rail`, 32
+px plus à l'extérieur. Chez moi, la gouttière désigne le **rail**, et le contenu est à `--frame-pad`
+à l'intérieur. La géométrie est la même, nommée depuis l'autre côté. J'ai choisi de partir du rail,
+parce que c'est la ligne que tu vois.
 
 ## Étape 4 : les règles et les anneaux
 
@@ -200,48 +204,49 @@ et pose un anneau sur chaque rail, avec deux `<span>` dans le JSX :
 ```
 
 **Pourquoi des `<span>` et pas `::before`/`::after` comme Pond ?** Un élément n'a que deux
-pseudo-éléments, et `.framed` utilise déjà `::before` pour ses rails. Les spans se réutilisent tels quels
-dans l'en-tête et dans le pied de page (qui a ses anneaux **en haut** : `.joint--top`). Ils sont
-`aria-hidden` : c'est du dessin, pas du contenu.
+pseudo-éléments, et `.framed` utilise déjà `::before` pour ses rails. Mes spans se réutilisent tels
+quels dans l'en-tête et dans le pied de page (qui a ses anneaux **en haut** : `.joint--top`). Ils
+sont `aria-hidden` : c'est du dessin, pas du contenu.
 
-**Le fond est opaque** (`background: var(--background-primary)`) : l'anneau **coupe** la règle et le rail
-qui passent dessous. On voit un petit cercle vide posé sur le croisement, comme les anneaux qui marquent
-les points sur nos figures.
+**Le fond est opaque** (`background: var(--background-primary)`) : l'anneau **coupe** la règle et le
+rail qui passent dessous. Tu vois un petit cercle vide posé sur le croisement, comme les anneaux qui
+marquent les points sur mes figures.
 
 ### Le calcul, au pixel près
 
-**Horizontalement.** Le rail gauche est la bordure gauche de la boîte des rails : il occupe les pixels
-`gutter → gutter + 1`, son centre est à `gutter + 0,5`. L'anneau fait 9 px : pour que son centre soit sur
-celui du rail, son bord gauche doit être à `gutter + 0,5 − 4,5 = gutter − 4`. D'où
-`left: calc(var(--gutter) − 4px)`. À droite, le calcul est le même par symétrie. **9 est impair** : il
-reste exactement 4 px de chaque côté d'une ligne de 1 px, et aucun centre ne tombe sur un demi-pixel.
+**Horizontalement.** Le rail gauche est la bordure gauche de la boîte des rails : il occupe les
+pixels `gutter → gutter + 1`, son centre est à `gutter + 0,5`. Mon anneau fait 9 px : pour que son
+centre soit sur celui du rail, son bord gauche doit être à `gutter + 0,5 − 4,5 = gutter − 4`. D'où
+`left: calc(var(--gutter) − 4px)`. À droite, le calcul est le même par symétrie. Et si j'ai choisi
+9, c'est parce que **9 est impair** : il reste exactement 4 px de chaque côté d'une ligne de 1 px,
+et aucun centre ne tombe sur un demi-pixel.
 
-**Verticalement**, il y a un piège, et on l'a découvert en écrivant cette leçon. `bottom` se mesure
-depuis le bas de la **boîte de padding** de la section. Or une bordure est dessinée **à l'extérieur** de
-la boîte de padding : la règle occupe donc les pixels `0 → +1` sous ce bord, et son centre est à
-`+0,5`. Pour que le centre de l'anneau soit là aussi, son bord bas doit être à `0,5 + 4,5 = 5` px sous le
-bord : `bottom: -5px`.
+**Verticalement**, il y a un piège, et je l'ai découvert en écrivant cette leçon. `bottom` se mesure
+depuis le bas de la **boîte de padding** de la section. Or une bordure est dessinée **à
+l'extérieur** de la boîte de padding : la règle occupe donc les pixels `0 → +1` sous ce bord, et son
+centre est à `+0,5`. Pour que le centre de l'anneau soit là aussi, son bord bas doit être à
+`0,5 + 4,5 = 5` px sous le bord : `bottom: -5px`.
 
-Le code d'origine disait `bottom: -4px`, une valeur qui « a l'air juste », et l'anneau était **1 px trop
-haut**. On l'a mesuré dans Chrome avant de corriger : centre de l'anneau à 795,5, centre de la règle à
-796,5. Le pied de page a le problème inverse (`top` se mesure depuis le haut de la boîte de padding, la
-règle est au-dessus) : `top: -5px` également.
+Au départ, mon code disait `bottom: -4px`, une valeur qui « a l'air juste », et l'anneau était **1
+px trop haut**. Je l'ai mesuré dans Chrome avant de corriger : centre de l'anneau à 795,5, centre de
+la règle à 796,5. Le pied de page a le problème inverse (`top` se mesure depuis le haut de la boîte
+de padding, la règle est au-dessus) : `top: -5px` également.
 
 <FrameFigure step={3} />
 
-C'est la leçon de cette étape : **un cadre de construction ne pardonne pas l'à-peu-près.** Sur un
-dessin fait de lignes de 1 px, un décalage de 1 px est la moitié d'une épaisseur de trait. L'œil ne sait
-pas dire ce qui ne va pas, mais il voit que quelque chose cloche.
+**Un cadre de construction ne pardonne pas l'à-peu-près.** Sur un dessin fait de lignes de 1 px, un
+décalage de 1 px, c'est toute l'épaisseur d'un trait. Ton œil ne sait pas dire ce qui ne va pas,
+mais il voit que quelque chose cloche.
 
 ## Étape 5 : plein ou pointillé
 
-La page applique la convention de nos figures (leçon 19) :
+La page suit la même convention que mes figures (leçon 19) :
 
-- **plein = structure.** Les rails, les règles entre les bandes, les cadres des illustrations. Ce sont
-  les murs de la page.
-- **pointillé = repère à l'intérieur d'une bande.** Dans l'explication, une ligne pointillée sépare les
-  trois étapes, et une autre sépare dans chaque étape le texte du dessin. Ce sont des guides de mise en
-  page, pas des murs.
+- **plein = structure.** Les rails, les règles entre les bandes, les cadres des illustrations. Ce
+  sont les murs de la page.
+- **pointillé = repère à l'intérieur d'une bande.** Dans l'explication, une ligne pointillée sépare
+  les trois étapes, et une autre sépare, dans chaque étape, le texte du dessin. Ce sont des guides
+  de mise en page, pas des murs.
 
 ```css
 .explain { --rule-dashed: color-mix(in oklab, var(--text-primary) 14%, transparent); }
@@ -249,16 +254,16 @@ La page applique la convention de nos figures (leçon 19) :
 .step-visual { border-left: 1px dashed var(--rule-dashed); }
 ```
 
-`.step + .step` : « une étape qui suit une étape ». La première n'a pas de trait au-dessus, puisque la
-règle de la bande du hero est déjà là. Pas besoin de `:first-child` ni de classe spéciale.
+`.step + .step` se lit « une étape qui suit une étape ». La première n'a pas de trait au-dessus,
+puisque la règle du hero est déjà là. Je n'ai besoin ni de `:first-child`, ni d'une classe spéciale.
 
-**Pourquoi 14 % et pas 8 % ?** Un pointillé alterne trait et vide : il n'encre qu'environ la moitié de sa
-longueur, et l'œil le lit à peu près deux fois plus clair qu'un trait plein de même couleur. À 8 %, les
-pointillés disparaîtraient. À 14 %, ils se lisent comme une règle, en plus discret.
+**Pourquoi 14 % et pas 8 % ?** Un pointillé alterne trait et vide : il n'encre qu'environ la moitié
+de sa longueur, et ton œil le lit à peu près deux fois plus clair qu'un trait plein de même couleur.
+À 8 %, mes pointillés disparaîtraient. À 14 %, ils se lisent comme une règle, en plus discret.
 
-**Une seule règle forte.** Tout le cadre est à 8 %, sauf **une** ligne à 18 % : celle qui ouvre le pied de
-page. Le dessin s'arrête là, et la règle forte le signale, comme le trait qui ferme le cartouche d'un
-plan.
+**Une seule règle forte.** Tout le cadre est à 8 %, sauf **une** ligne à 18 % : celle qui ouvre le
+pied de page. Le dessin s'arrête là, et la règle forte te le dit, comme le trait qui ferme le
+cartouche d'un plan.
 
 ```css
 .landing-footer { border-top: 1px solid var(--rule-strong); }
@@ -266,9 +271,9 @@ plan.
 
 ## Étape 6 : les bandes, une par une
 
-La page est une pile de bandes. Chacune est une `<section className="section …">` pleine largeur, et son
-contenu est tenu entre les rails par `.section-inner`. Voici leurs mesures, et le raisonnement derrière
-chacune.
+Ma page est une pile de bandes. Chacune est une `<section className="section …">` pleine largeur, et
+`.section-inner` tient son contenu entre les rails. Voici leurs mesures, et mon raisonnement
+derrière chacune.
 
 ### La barre de navigation
 
@@ -282,10 +287,11 @@ chacune.
 .landing { min-height: 100vh; padding-top: var(--nav-h); }
 ```
 
-64 px de haut, fixée en haut. Son fond est du papier **à 86 %** avec un flou de 12 px : le contenu qui
-passe dessous reste deviné, mais jamais lisible à travers le texte des boutons. Comme elle est fixe, elle
-ne pousse rien : la page réserve sa place avec `padding-top: var(--nav-h)`, sinon le hero commencerait
-sous la barre. Sa règle basse croise les rails, avec deux anneaux : la barre fait partie du dessin.
+64 px de haut, fixée en haut. Son fond est du papier **à 86 %**, avec un flou de 12 px : tu devines
+le contenu qui passe dessous, mais tu ne le lis jamais à travers le texte des boutons. Comme elle
+est fixe, elle ne pousse rien. La page réserve donc sa place avec `padding-top: var(--nav-h)`, sinon
+le hero commencerait sous la barre. Sa règle basse croise les rails, avec deux anneaux : la barre
+fait partie du dessin.
 
 ### Le hero
 
@@ -295,21 +301,21 @@ sous la barre. Sa règle basse croise les rails, avec deux anneaux : la barre fa
 .hero-sub   { margin: 20px 0 0; max-width: 44ch; font-size: 17px; line-height: 26px; text-wrap: balance; }
 ```
 
-**120 au-dessus, 96 en dessous.** L'asymétrie est voulue : au-dessus du titre, il faut de l'air pour le
-détacher de la barre ; en dessous, les cases forment déjà un bloc lourd, et 120 px les feraient flotter.
-Tous les espacements de la page sont des multiples de 8 (16, 24, 40, 48, 56, 64, 72, 96, 120), sauf les
-20 px entre le titre et le sous-titre, qui sont sur une grille de 4 : un titre et son sous-titre vont
-ensemble, plus près que tout le reste.
+**120 au-dessus, 96 en dessous.** L'asymétrie est voulue. Au-dessus du titre, il faut de l'air pour
+le détacher de la barre. En dessous, les cases forment déjà un bloc lourd, et 120 px les feraient
+flotter. Entre mes blocs, tous les espacements sont des multiples de 8 (16, 24, 40, 48, 56, 64, 72,
+96, 120), sauf les 20 px entre un titre et son sous-titre, qui sont sur une grille de 4 : ces
+deux-là vont ensemble, alors je les rapproche.
 
-**`clamp(36px, 5.2vw, 60px)`** : la taille suit la fenêtre (5,2 % de sa largeur), avec un plancher de
-36 px et un plafond de 60 px. On atteint 60 px à `60 / 0,052 ≈ 1154 px` de large, et 36 px à
-`36 / 0,052 ≈ 692 px`. 60 px et `-0.035em` sont les valeurs du hero de Pond : on les a gardées et
-rendues fluides.
+**`clamp(36px, 5.2vw, 60px)`** : la taille suit la fenêtre (5,2 % de sa largeur), avec un plancher
+de 36 px et un plafond de 60 px. Elle atteint 60 px à `60 / 0,052 ≈ 1154 px` de large, et 36 px à
+`36 / 0,052 ≈ 692 px`. 60 px et `-0.035em` sont les valeurs du hero de Pond : je les ai gardées, et
+je les ai rendues fluides.
 
-**`max-width: 16ch`** : `ch` est la largeur d'un « 0 » dans la police. 16 ch coupe le titre en deux ou trois
-lignes courtes au lieu d'une longue ligne. **`text-wrap: balance`** répartit les mots pour que les deux lignes aient à
-peu près la même longueur : pas de mot seul sur la dernière ligne. Le sous-titre est limité à 44 ch, une
-bonne longueur de ligne courte.
+**`max-width: 16ch`** : `ch` est la largeur d'un « 0 » dans la police. 16 ch coupe le titre en deux
+ou trois lignes courtes, au lieu d'une longue. **`text-wrap: balance`** répartit les mots pour que
+les lignes aient à peu près la même longueur : pas de mot seul sur la dernière. Je limite le
+sous-titre à 44 ch, une bonne longueur de ligne courte.
 
 ```css
 .hero-stage { margin: 72px 0 0; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
@@ -317,15 +323,16 @@ bonne longueur de ligne courte.
 ```
 
 **Quatre colonnes égales.** À 1440 px, le contenu fait `1080 − 2 × 24 = 1032` px, d'où des cases de
-`(1032 − 3 × 16) / 4 = 246` px. **`minmax(0, 1fr)` et pas `1fr`** : `1fr` veut dire en réalité
-`minmax(auto, 1fr)`, et une colonne ne descend alors jamais sous la largeur minimale de son contenu. Un
-SVG ou un long mot peut ainsi élargir une colonne et casser l'égalité. `minmax(0, 1fr)` autorise les
-colonnes à descendre jusqu'à 0 : elles restent égales quoi qu'il y ait dedans.
+`(1032 − 3 × 16) / 4 = 246` px. Pourquoi **`minmax(0, 1fr)` et pas `1fr`** ? `1fr` veut dire en
+réalité `minmax(auto, 1fr)`, et une colonne ne descend alors jamais sous la largeur minimale de son
+contenu. Un SVG ou un long mot peut ainsi élargir une colonne et casser l'égalité. Avec
+`minmax(0, 1fr)`, j'autorise les colonnes à descendre jusqu'à 0 : elles restent égales, quoi qu'il y
+ait dedans.
 
-**`aspect-ratio: 1 / 1`** : la case est carrée quelle que soit sa largeur, et la viewBox 240 × 240 des
-dessins la remplit exactement (leçon 19). Le cadre est en `--rule-strong` (18 %) : une case est un objet
-posé sur le papier, plus présent qu'une règle. Le rayon de 5 px est le seul arrondi du cadre. Il signale
-que ce sont des objets, pas des lignes de construction.
+**`aspect-ratio: 1 / 1`** : la case est carrée quelle que soit sa largeur, et la viewBox 240 × 240
+des dessins la remplit exactement (leçon 19). Son cadre est en `--rule-strong` (18 %) : une case est
+un objet posé sur le papier, plus présent qu'une règle. À part les anneaux, ce rayon de 5 px est le
+seul arrondi du cadre. Il te dit que ce sont des objets, pas des lignes de construction.
 
 ### L'explication : trois étapes en alternance
 
@@ -337,22 +344,23 @@ que ce sont des objets, pas des lignes de construction.
 .step--flip .step-visual { order: -1; border-left: 0; border-right: 1px dashed var(--rule-dashed); }
 ```
 
-**`margin: 0 var(--gutter)`, sans `--frame-pad`.** Les étapes s'étendent d'un rail à l'autre : c'est ce
-qui permet aux pointillés horizontaux de **toucher les rails**. Avec `.section-inner`, ils s'arrêteraient
-à 24 px des rails, comme des traits qui flottent. Chaque colonne fait donc `1080 / 2 = 540` px.
+**`margin: 0 var(--gutter)`, sans `--frame-pad`.** Les étapes vont d'un rail à l'autre : c'est ce
+qui permet aux pointillés horizontaux de **toucher les rails**. Avec `.section-inner`, ils
+s'arrêteraient à 24 px des rails, comme des traits qui flottent. Chaque colonne fait donc
+`1080 / 2 = 540` px.
 
 **Le padding des colonnes.** Le dessin est à `--frame-pad` (24 px) de ses bords : son cadre fait
-`540 − 48 = 492` px de large, et en 4:3, `492 × 3 / 4 = 369` px de haut. Des nombres entiers, donc des
-bords nets. Le texte est à **deux fois** `--frame-pad` (48 px) : il est plus loin du pointillé central
-que le dessin, pour ne pas sembler collé à une ligne. Il est centré verticalement (`justify-content:
-center`) face au dessin.
+`540 − 48 = 492` px de large, et en 4:3, `492 × 3 / 4 = 369` px de haut. Des nombres entiers, donc
+des bords nets. J'ai mis le texte à **deux fois** `--frame-pad` (48 px) : plus loin du pointillé
+central que le dessin, pour qu'il n'ait pas l'air collé à une ligne. Il est centré verticalement
+(`justify-content: center`) face au dessin.
 
-**L'alternance : texte | dessin, dessin | texte, texte | dessin.** Une page qui répète le même côté se
-lit comme une liste ; en alternant, l'œil fait un zigzag et chaque étape a son propre poids. La deuxième
-étape reçoit `step--flip` (`i % 2` dans le JSX), et **`order: -1`** place le dessin en premier **à
-l'écran seulement**. Dans le HTML, le texte reste avant le dessin. Un lecteur d'écran lit donc toujours
-le titre avant l'image, et l'ordre de tabulation ne saute pas. Le pointillé change de côté avec lui
-(`border-left` → `border-right`) pour rester entre les deux colonnes.
+**L'alternance : texte | dessin, dessin | texte, texte | dessin.** Une page qui répète le même côté
+se lit comme une liste. En alternant, je fais faire un zigzag à ton œil, et chaque étape a son
+propre poids. La deuxième reçoit `step--flip` (`i % 2` dans le JSX), et **`order: -1`** place le
+dessin en premier **à l'écran seulement**. Dans le HTML, le texte reste avant le dessin : un lecteur
+d'écran lit toujours le titre avant l'image, et l'ordre de tabulation ne saute pas. Le pointillé
+change de côté lui aussi (`border-left` → `border-right`), pour rester entre les deux colonnes.
 
 ```css
 .step-title { max-width: 18ch; font-size: clamp(26px, 3.2vw, 36px); line-height: 1.1; letter-spacing: -0.025em; }
@@ -361,20 +369,22 @@ le titre avant l'image, et l'ordre de tabulation ne saute pas. Le pointillé cha
 ```
 
 36 px et `-0.025em` sont la taille de section de Pond. 42 ch est une longueur de ligne confortable.
-`text-wrap: pretty` (pour un paragraphe) évite surtout le mot seul en fin de paragraphe, là où `balance`
-(pour un titre) égalise toutes les lignes. Le cadre `.system` en 4:3 reçoit les viewBox 440 × 330.
+`text-wrap: pretty` (pour un paragraphe) évite surtout le mot seul en fin de paragraphe, là où
+`balance` (pour un titre) égalise toutes les lignes. Le cadre `.system`, en 4:3, reçoit les viewBox
+440 × 330.
 
-### Le skill
+### La commande
 
 ```css
-.skill .section-inner { display: flex; flex-direction: column; align-items: center; text-align: center; padding-block: 120px; }
-.command { width: min(100%, 540px); margin-top: 40px; border: 1px solid var(--rule-strong); border-radius: 5px; }
+.install .section-inner { display: flex; flex-direction: column; align-items: center; text-align: center; padding-block: 120px; }
+.command { width: min(100%, 640px); margin-top: 40px; border: 1px solid var(--rule-strong); border-radius: 5px; }
 ```
 
-La bande de l'appel à l'action est centrée comme le hero : la page commence et finit sur un axe. 120 px de
-chaque côté, car c'est un moment à part. La commande fait **au plus 540 px** (la largeur d'une colonne
-d'étape) et au plus 100 % sur un petit écran. Son cadre a la même recette que les cases (18 %, 5 px) : un
-objet posé. Cette bande n'est pas « réglée » : la règle qui la ferme est la règle forte du pied de page.
+La bande de l'appel à l'action est centrée comme le hero : la page commence et finit sur un axe.
+J'ai mis 120 px de chaque côté, parce que c'est un moment à part. La commande fait **au plus 640
+px**, juste ce qu'il faut pour tenir sur une ligne, et au plus 100 % sur un petit écran. Son cadre a
+la même recette que les cases (18 %, 5 px) : un objet posé. Cette bande n'est pas « réglée » : la
+règle qui la ferme, c'est la règle forte du pied de page.
 
 ### Le pied de page
 
@@ -389,10 +399,11 @@ objet posé. Cette bande n'est pas « réglée » : la règle qui la ferme est l
 }
 ```
 
-Le mot « Illustration » occupe **toute la largeur du contenu**, d'un `frame-pad` à l'autre : à 1440 px,
-1032 px de large. `aspect-ratio: 65.2 / 15` est le rapport de la viewBox recadrée du mot : la hauteur
-suit, `1032 × 15 / 65,2 ≈ 237` px. Le dégradé de 16 % à 3 % donne une encre plus forte en haut des
-lettres, qui s'efface vers la ligne de base : un filigrane pressé dans le papier, pas un titre.
+Le mot « Illustration » occupe **toute la largeur du contenu**, d'un `frame-pad` à l'autre : à 1440
+px, 1032 px de large. `aspect-ratio: 65.2 / 15` est le rapport de la viewBox recadrée du mot : la
+hauteur suit, `1032 × 15 / 65,2 ≈ 237` px. Avec un dégradé de 16 % à 3 %, l'encre est plus forte en
+haut des lettres et s'efface vers la ligne de base : c'est un filigrane pressé dans le papier, pas
+un titre.
 
 ```css
 @supports (animation-timeline: view()) {
@@ -404,20 +415,21 @@ lettres, qui s'efface vers la ligne de base : un filigrane pressé dans le papie
 ```
 
 **Une animation liée au défilement.** `animation-timeline: view()` remplace le temps par la position
-de l'élément dans la fenêtre. `animation-range: entry 15% entry 100%` : l'écriture commence quand 15 % du
-mot est entré dans la fenêtre, et finit quand il est entièrement entré. Le mot s'écrit **au rythme où on
-fait défiler**, et revient si on remonte. `@supports` protège les navigateurs qui ne connaissent pas
-`view()` : chez eux, le mot est simplement là.
+de l'élément dans la fenêtre. `animation-range: entry 15% entry 100%` : l'écriture commence quand 15
+% du mot est entré dans la fenêtre, et finit quand il est entièrement entré. Le mot s'écrit donc **au
+rythme où tu fais défiler**, et s'efface si tu remontes. `@supports` protège les navigateurs qui ne
+connaissent pas `view()` : chez eux, le mot est simplement là.
 
-La figure suivante rassemble les bandes. **Horizontalement, elle est à l'échelle** : chaque largeur vient
-des formules ci-dessus. **Verticalement, c'est un schéma** : les hauteurs sont fixes pour que la page tienne
-dans la figure, et les cases du hero n'y sont donc pas carrées. Les nombres à gauche sont les paddings réels.
+La figure suivante rassemble les bandes. **Horizontalement, elle est à l'échelle** : chaque largeur
+vient des formules ci-dessus. **Verticalement, c'est un schéma** : j'ai fixé les hauteurs pour que
+la page tienne dans la figure, et les cases du hero n'y sont donc pas carrées. Les nombres à gauche
+sont les vrais paddings.
 
 <FrameFigure step={4} />
 
 ## Étape 7 : quand l'écran se rétrécit
 
-Deux points de rupture, et seulement deux :
+Deux points de rupture pour le cadre, et seulement deux :
 
 ```css
 @media (max-width: 860px) {
@@ -430,40 +442,41 @@ Deux points de rupture, et seulement deux :
 ```
 
 **À 860 px**, une case du hero ferait `(860 − 96 − 48) / 4 ≈ 179` px, trop petit pour lire un dessin
-de 240 unités. On passe à **deux colonnes**, donc deux rangées de deux. Les étapes passent à **une
+de 240 unités. Je passe à **deux colonnes**, donc deux rangées de deux. Les étapes passent à **une
 colonne** : le texte au-dessus, le dessin en dessous. L'alternance n'a plus de sens dans une seule
-colonne, donc `order: 0` rétablit l'ordre du HTML. Le pointillé entre les colonnes disparaît
-(`border: 0`), puisqu'il n'y a plus de colonnes. Seul reste le pointillé entre les étapes.
+colonne, alors `order: 0` rétablit l'ordre du HTML. Le pointillé entre les colonnes disparaît
+(`border: 0`), puisqu'il n'y a plus de colonnes. Il ne reste que celui entre les étapes.
 
-**À 640 px**, ce sont les **tokens** qui changent, et pas les règles : la marge minimale passe à 12 px,
-le padding à 16 px. Toute la page suit, car tout est écrit avec ces variables. C'est le bénéfice d'avoir
-mis toutes les mesures du cadre dans des tokens.
+**À 640 px**, je change les **tokens**, et pas les règles : la marge minimale passe à 12 px, le
+padding à 16 px. Toute la page suit, parce que tout est écrit avec ces variables. Voilà pourquoi
+j'ai mis toutes les mesures du cadre dans des tokens.
 
-Faites glisser la largeur à travers 860 et 640 :
+Fais glisser la largeur à travers 860 et 640 :
 
 <FrameFigure />
 
 ## Étape 8 : la méthode
 
-Voici comment la page est structurée, dans l'ordre où on l'a construite. C'est la méthode à suivre pour
-ajouter une bande ou refaire une page dans le même esprit :
+Voici comment j'ai structuré la page, dans l'ordre où je l'ai construite. C'est la méthode que je te
+conseille pour ajouter une bande, ou pour refaire une page dans le même esprit :
 
-1. **Les tokens d'abord.** La largeur du contenu, la marge minimale, le padding, la hauteur de barre, et
-   l'encre des règles (8 %, 18 %, 14 % pour les pointillés). Aucune autre valeur ne parle du bord de l'écran.
-2. **Le cadre ensuite.** La gouttière (`max()` + `100%`), les rails (une boîte, deux bordures), sur `<main>`
-   et sur l'en-tête.
-3. **Les bandes.** Chaque bande est `section` + `section-inner`. Si elle est fermée par une règle, elle
-   reçoit `section--ruled` et ses deux `joint`. Le pied de page seul a la règle forte.
+1. **Les tokens d'abord.** La largeur du contenu, la marge minimale, le padding, la hauteur de
+   barre, et l'encre des règles (8 %, 18 %, 14 % pour les pointillés). Aucune autre valeur ne parle
+   du bord de l'écran.
+2. **Le cadre ensuite.** La gouttière (`max()` + `100%`), les rails (une boîte, deux bordures), sur
+   `<main>` et sur l'en-tête.
+3. **Les bandes.** Chaque bande est `section` + `section-inner`. Si une règle la ferme, elle reçoit
+   `section--ruled` et ses deux `joint`. Seul le pied de page a la règle forte.
 4. **Les subdivisions**, en pointillé, à l'intérieur d'une bande seulement, et de rail à rail
    (`margin: 0 var(--gutter)`) pour qu'elles rejoignent la structure.
-5. **Le contenu** : des tailles de texte en `clamp()`, des longueurs de ligne en `ch`, des grilles en
-   `minmax(0, 1fr)`.
+5. **Le contenu** : des tailles de texte en `clamp()`, des longueurs de ligne en `ch`, des grilles
+   en `minmax(0, 1fr)`.
 6. **Les illustrations en dernier**, dans des cadres à proportion fixe (`aspect-ratio` égal à leur
    viewBox). Le cadre impose sa forme au dessin, jamais l'inverse.
-7. **Mesurer.** Un cadre de lignes de 1 px se vérifie dans le navigateur, pas à l'œil. C'est ainsi qu'on a
-   trouvé l'anneau à 1 px de sa place.
+7. **Mesurer.** Un cadre de lignes de 1 px se vérifie dans le navigateur, pas à l'œil. C'est comme
+   ça que j'ai trouvé l'anneau à 1 px de sa place.
 
-Dans `page.tsx`, cette structure se lit directement :
+Dans `page.tsx`, tu lis cette structure directement :
 
 ```tsx
 <main className="landing framed">
@@ -475,7 +488,7 @@ Dans `page.tsx`, cette structure se lit directement :
     {steps.map((step, i) => <article className={i % 2 ? "step step--flip" : "step"}>…</article>)}
     <span className="joint joint--start" /><span className="joint joint--end" />
   </section>
-  <section className="section skill">…</section>          {/* pas de règle : la suivante est la forte */}
+  <section className="section install">…</section>          {/* pas de règle : la suivante est la forte */}
   <footer className="section landing-footer">              {/* la règle forte, anneaux en haut */}
     <span className="joint joint--top joint--start" /><span className="joint joint--top joint--end" />
     <div className="section-inner"><span className="footer-word" role="img" aria-label="Illustration" /></div>
@@ -483,17 +496,19 @@ Dans `page.tsx`, cette structure se lit directement :
 </main>
 ```
 
-## Ce que vous avez appris
+## Ce que je retiens
 
-1. **Lisez le CSS de votre référence** et gardez le principe, pas la recette. Chaque écart doit avoir sa raison.
-2. **La gouttière** est `max(marge minimale, (100% − contenu) / 2)`. `100%` plutôt que `100vw` évite le
-   piège de la barre de défilement.
-3. **Les rails sont une seule boîte** à deux bordures. Le contenu se place avec la même gouttière plus un padding.
-4. **Un marqueur se centre au demi-pixel près** : une bordure est dessinée hors de la boîte de padding,
-   d'où `bottom: -5px` pour un anneau de 9 px. Choisissez des tailles impaires.
-5. **Plein = structure, pointillé = repère**, et une seule règle forte pour finir le dessin. Un pointillé
-   a besoin d'environ deux fois plus d'encre.
-6. **`minmax(0, 1fr)`**, **`aspect-ratio`**, **`clamp()`**, **`ch`**, **`text-wrap`** : la grille et le
-   texte s'adaptent sans casser.
+1. **Je lis le CSS de ma référence**, et je garde le principe, pas la recette. Chaque écart a sa
+   raison.
+2. **La gouttière** est `max(marge minimale, (100% − contenu) / 2)`. `100%` plutôt que `100vw` évite
+   le piège de la barre de défilement.
+3. **Les rails sont une seule boîte** à deux bordures. Le contenu se place avec la même gouttière,
+   plus un padding.
+4. **Un marqueur se centre au demi-pixel près** : une bordure est dessinée hors de la boîte de
+   padding, d'où `bottom: -5px` pour un anneau de 9 px. Je choisis des tailles impaires.
+5. **Plein = structure, pointillé = repère**, et une seule règle forte pour finir le dessin. Un
+   pointillé a besoin d'environ deux fois plus d'encre.
+6. **`minmax(0, 1fr)`**, **`aspect-ratio`**, **`clamp()`**, **`ch`**, **`text-wrap`** : la grille et
+   le texte s'adaptent sans casser.
 7. **`order` pour alterner à l'écran**, sans toucher à l'ordre de lecture.
-8. **Peu de points de rupture**, et à 640 px on change les tokens, pas les règles.
+8. **Peu de points de rupture**, et à 640 px je change les tokens, pas les règles.
