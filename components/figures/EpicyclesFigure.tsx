@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Figure from "./Figure";
 import Grid from "./Grid";
 import s from "./figure.module.css";
+import { onWake } from "./onWake";
 import type { Lang } from "@/lib/i18n";
 import { round } from "@/lib/geometry";
 
@@ -62,7 +63,10 @@ export default function EpicyclesFigure({ step = EPICYCLE_STEPS, lang = "en" }: 
   // Final step: respect reduced motion (start paused) and pause while scrolled out of view.
   useEffect(() => {
     if (!final) return;
-    setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const moves = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const picture = onWake(wrapRef.current, (awake) => setPlaying(awake && moves));
+    if (picture) return picture; // on the lessons list it only turns while it is pointed at
+    setPlaying(moves);
     const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
     if (wrapRef.current) io.observe(wrapRef.current);
     return () => io.disconnect();

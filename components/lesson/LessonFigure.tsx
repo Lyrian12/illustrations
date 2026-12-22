@@ -22,7 +22,7 @@ import VisibilityFigure from "@/components/figures/VisibilityFigure";
 import WalletStatesFigure from "@/components/figures/WalletStatesFigure";
 
 /** The drawing that stands for each lesson: the finished figure it teaches, wherever there is one. */
-const FINISHED: Record<string, (lang: Lang) => ReactNode> = {
+const FINISHED: Record<string, (lang: Lang, still: boolean) => ReactNode> = {
   "01-how-mdx-works": (lang) => <PipelineFigure lang={lang} />,
   "02-anatomy-of-a-figure": (lang) => <PaywallFigure step={1} lang={lang} />,
   "03-paywall-and-free": (lang) => <PaywallFigure lang={lang} />,
@@ -41,12 +41,27 @@ const FINISHED: Record<string, (lang: Lang) => ReactNode> = {
   "16-image-kernels": (lang) => <KernelFigure lang={lang} />,
   "17-epicycles": (lang) => <EpicyclesFigure lang={lang} />,
   "18-visibility": (lang) => <VisibilityFigure lang={lang} />,
-  "19-landing-illustrations": (lang) => <LandingFigure name="clock" lang={lang} />,
+  "19-landing-illustrations": (lang, still) => <LandingFigure name="clock" at={still ? 9 : undefined} lang={lang} />,
   "20-landing-structure": (lang) => <FrameFigure lang={lang} />,
-  "21-motion-video": (lang) => <FilmFigure lang={lang} />,
+  // a still of the film rather than the player: the list has no use for a second set of controls
+  "21-motion-video": (lang, still) =>
+    still ? <img src={`/films/404-${lang}.jpg`} alt="" width={1920} height={1080} loading="lazy" /> : <FilmFigure lang={lang} />,
 };
 
 /** A figure to play with: the one given, or else the finished figure of the lesson. */
 export default function LessonFigure({ slug, lang, children }: { slug: string; lang: Lang; children?: ReactNode }) {
-  return <div className="stage">{children ?? FINISHED[slug]?.(lang)}</div>;
+  return <div className="stage">{children ?? FINISHED[slug]?.(lang, false)}</div>;
+}
+
+/**
+ * The same drawing as a picture of the lesson, on the lessons list and at the end of the lesson
+ * before it: no title, no controls, out of the reading and tab order, and at rest until the
+ * [data-wakes] block around it is pointed at (see "As a picture" in figure.module.css).
+ */
+export function LessonPicture({ slug, lang }: { slug: string; lang: Lang }) {
+  return (
+    <div className="picture" data-picture aria-hidden="true" inert>
+      {FINISHED[slug]?.(lang, true)}
+    </div>
+  );
 }

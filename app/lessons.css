@@ -201,5 +201,11 @@
   }
 }
 
+/* ─── A lesson's drawing, as a picture ── */
+.picture { display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); height: 200px; }
+.picture img { display: block; width: 100%; height: 100%; object-fit: cover; border: 1px solid var(--rule-strong); border-radius: 5px; }
+/* in a single column there are no neighbours to line up with: each drawing takes the height it needs */
+@media (max-width: 640px) { .picture { height: auto; } .picture img { height: auto; } }
+
 /* ─── The way on ── */
 .course .pager { margin: 0; padding: 28px calc(var(--gutter) + var(--text-x)); border-top-color: var(--rule); line-height: 24px; }

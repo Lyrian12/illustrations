@@ -294,3 +294,27 @@ rect.unhappy { color: var(--blue); }
 
 /* lines of markup inside a drawing (lesson 06) */
 .markup { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 8.5px; fill: var(--text-secondary); white-space: pre; }
+
+/* ─── As a picture ──────────────────────────────────────────────────
+   A finished figure standing for its lesson, on the lessons list and at the end of the lesson before
+   it (components/lesson/LessonFigure.tsx). Its title and controls stay in the lesson, and the drawing
+   fits the box it is given instead of keeping its labels readable. */
+:global([data-picture]) :is(.head, .controls) { display: none !important; }
+:global([data-picture]) .chart { height: 100%; margin: 0; border: 0; }
+:global([data-picture]) .panel { flex: 1; min-height: 0; margin: 0; padding: 0; overflow: visible; }
+:global([data-picture]) .canvas { height: 100%; min-width: 0; padding: 0; }
+:global([data-picture]) .canvas > :not(svg, canvas) { display: none; } /* captions set in HTML don't scale */
+:global([data-picture]) :is(svg, canvas) { flex: 1; min-width: 0; min-height: 0; height: 100%; object-fit: contain; }
+:global([data-picture]) .panel > div:not(.canvas) { width: auto !important; height: 100%; } /* a drawing with its own frame (lesson 19) */
+@media (max-width: 640px) { /* there the box has no height of its own (.picture in lessons.css) */
+  :global([data-picture]) :is(svg, canvas) { flex: none; width: 100%; height: auto; max-height: 220px; }
+  :global([data-picture]) .panel > div:not(.canvas) { height: 200px; }
+}
+
+/* It rests on the still frame drawn for readers who asked for less motion, and moves while the block
+   around it (the card, the band: [data-wakes]) is pointed at. */
+:global([data-wakes]:not(:hover, :focus-within) [data-picture]) .moving { display: none; }
+:global([data-wakes]:not(:hover, :focus-within) [data-picture]) .still { display: inline; }
+:global([data-wakes]:not(:hover, :focus-within) [data-picture]) :is(.flow, .blocked, .tree, .edge, .node, .popIn) { animation: none; }
+:global([data-wakes]:not(:hover, :focus-within) [data-picture]) :is(.spinCw, .spinCcw) { animation-play-state: paused; }
+:global([data-wakes]:not(:hover, :focus-within) [data-picture]) .edge { stroke-dasharray: none; }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from "react";
 import Figure from "./Figure";
 import s from "./figure.module.css";
+import { onWake } from "./onWake";
 import type { Lang } from "@/lib/i18n";
 import ThoughtSketch from "@/components/landing/ThoughtSketch";
 import StructureGrid from "@/components/landing/StructureGrid";
@@ -78,7 +79,9 @@ export default function LandingFigure({
   const tr = (en: string, fr: string) => (lang === "fr" ? fr : en);
   const ref = useRef<HTMLDivElement>(null);
   const [time, setTime] = useState(at ?? 0);
-  const frozenAt = scrub ? time : at;
+  const [awake, setAwake] = useState(false);
+  useEffect(() => onWake(ref.current, setAwake), []); // on the lessons list, the drawing plays while it is pointed at
+  const frozenAt = scrub ? time : awake ? undefined : at;
 
   useEffect(() => {
     const root = ref.current;
