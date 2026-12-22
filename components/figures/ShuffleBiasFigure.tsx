@@ -24,6 +24,8 @@ const OY = 36;
 const TRIALS = 20000;
 const SATURATE = 0.25; // a bias of ±25% gets full colour
 
+const ORDER = Array.from({ length: N }, (_, i) => i); // 0, 1, …, 11
+
 type Shuffle = (a: number[], rand: () => number) => number[];
 
 /** Correct: walk backwards, swap each slot with a random slot at or before it. */
@@ -43,9 +45,17 @@ function tally(shuffle: Shuffle, trials: number, seed: number) {
   const rand = mulberry32(seed);
   const counts = Array.from({ length: N }, () => new Array<number>(N).fill(0));
   for (let t = 0; t < trials; t++) {
-    const a = shuffle(Array.from({ length: N }, (_, i) => i), rand);
+    const a = shuffle([...ORDER], rand);
     a.forEach((before, after) => counts[before][after]++);
   }
+  return counts;
+}
+
+/** Same seed, same counts: the figures of a page (and the pictures of this lesson elsewhere) share one run of each. */
+const runs = new Map<Shuffle, number[][]>();
+function run(shuffle: Shuffle) {
+  const counts = runs.get(shuffle) ?? tally(shuffle, TRIALS, 1);
+  runs.set(shuffle, counts);
   return counts;
 }
 
@@ -113,11 +123,13 @@ export default function ShuffleBiasFigure({ step = SHUFFLE_STEPS, lang = "en" }:
 
   useEffect(() => {
     if (step < 3) return;
-    setFy(tally(fisherYates, TRIALS, 1));
-    if (step >= 5) setRs(tally(randomSort, TRIALS, 1));
+    // each run in a task of its own, once the page has been painted: together they would hold it up
+    const timers = [setTimeout(() => setFy(run(fisherYates)))];
+    if (step >= 5) timers.push(setTimeout(() => setRs(run(randomSort))));
+    return () => timers.forEach(clearTimeout);
   }, [step]);
 
-  const single = step === 2 ? fisherYates(Array.from({ length: N }, (_, i) => i), mulberry32(7)) : null;
+  const single = step === 2 ? fisherYates([...ORDER], mulberry32(7)) : null;
   const two = step >= 5;
   const origins = two ? [64, VIEW.width - 64 - SIZE + 8] : [(VIEW.width - SIZE) / 2];
   const mode = step <= 2 ? "none" : step === 3 ? "raw" : "bias";
