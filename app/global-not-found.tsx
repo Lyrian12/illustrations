@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import "./globals.css";
 import NotFoundScene from "@/components/not-found/NotFoundScene";
 import SiteHeader from "@/components/site/SiteHeader";
-import { THEME_SCRIPT } from "@/components/site/ThemeSwitch";
+import { ThemeScript } from "@/components/site/ThemeSwitch";
 import { allo } from "@/lib/fonts";
 import { DEFAULT_LANG, UI, isLang, type Lang } from "@/lib/i18n";
 
@@ -27,10 +27,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function GlobalNotFound() {
   const lang = await requestLang();
   return (
-    // data-theme is set by THEME_SCRIPT before React hydrates, hence suppressHydrationWarning
+    // data-theme is set by ThemeScript before React hydrates, hence suppressHydrationWarning
     <html lang={lang} className={allo.variable} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <ThemeScript />
       </head>
       <body>
         <SiteHeader lang={lang} />

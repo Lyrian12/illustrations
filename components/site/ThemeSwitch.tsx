@@ -2,11 +2,23 @@
 
 import { useLayoutEffect } from "react";
 
+/** Applies a saved theme. It must be tiny and must never throw (storage can be blocked). */
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+
 /**
- * Inline script for <head>: applies a saved theme *before* the first paint, so a reader who chose
- * dark never sees a white flash. It must be tiny and must never throw (storage can be blocked).
+ * For <head>: runs *before* the first paint, so a reader who chose dark never sees a white flash.
+ * Only the browser reading the HTML runs it. A script that React adds later never does: there it is
+ * marked as plain text, and the switch below does the job.
  */
-export const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+export function ThemeScript() {
+  return (
+    <script
+      type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
+    />
+  );
+}
 
 /** The theme in effect right now: the reader's choice if they made one, else the system's. */
 function current(): "light" | "dark" {
@@ -23,7 +35,7 @@ function current(): "light" | "dark" {
  */
 export default function ThemeSwitch({ label }: { label: string }) {
   // Changing language changes the root layout: React takes <html> back with only the attributes it
-  // knows, and the script above doesn't run again. The reader's choice is put back before the paint.
+  // knows, and ThemeScript doesn't run again. The reader's choice is put back before the paint.
   useLayoutEffect(() => {
     try {
       const saved = localStorage.getItem("theme");

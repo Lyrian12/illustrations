@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import "../lessons.css";
 import SiteHeader from "@/components/site/SiteHeader";
-import { THEME_SCRIPT } from "@/components/site/ThemeSwitch";
+import { ThemeScript } from "@/components/site/ThemeSwitch";
 import { allo } from "@/lib/fonts";
 import { LANGS, UI, isLang } from "@/lib/i18n";
 
@@ -27,10 +27,10 @@ export default async function RootLayout({ children, params }: { children: React
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   return (
-    // data-theme is set by THEME_SCRIPT before React hydrates, hence suppressHydrationWarning
+    // data-theme is set by ThemeScript before React hydrates, hence suppressHydrationWarning
     <html lang={lang} className={allo.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <ThemeScript />
       </head>
       <body>
         <SiteHeader lang={lang} />
