@@ -1,8 +1,11 @@
 # Illustrations
 
-A small course in two parts: how MDX files are compiled, and how to build quiet, animated
-SVG figures step by step. The figures are inspired by the "Paywall and Free",
-"Copies Spreading" and "Wallet States" figures on raphaelsalaja.com.
+The best explanations hide their process. Interactive essays show the finished figure, and the
+decisions that made it clear are buried in minified code. I read the real SVG, take it apart, and
+write every step down in plain words.
+
+This is the source of **[illustrationsgallery.vercel.app](https://illustrationsgallery.vercel.app)**:
+twenty-one lessons and a catalog, in English and in French. Every figure is plain SVG, CSS or canvas.
 
 ```bash
 bun install
