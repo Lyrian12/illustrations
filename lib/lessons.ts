@@ -7,7 +7,7 @@ export type Source = { author: string; title: string; url: string; year?: number
 
 /**
  * Lesson order. Each slug has content/lessons/en/<slug>.mdx and content/lessons/fr/<slug>.mdx.
- * `sources` is empty only for lessons written for this course from scratch (01, 02, 19).
+ * `sources` is empty only for lessons written for this course from scratch (01, 02, 19, 21).
  */
 export const LESSONS: { slug: string; title: Text; blurb: Text; sources: Source[] }[] = [
   { slug: "01-how-mdx-works",
@@ -45,7 +45,7 @@ export const LESSONS: { slug: string; title: Text; blurb: Text; sources: Source[
   { slug: "09-bloom-filter",
     sources: [{ author: "Sam Rose", title: "Bloom Filters", url: "https://samwho.dev/bloom-filters/", year: 2024 }],
     title: { en: "Bloom Filter, step by step", fr: "Filtre de Bloom, étape par étape" },
-    blurb: { en: "32 bits, three hashes, live input and honest maths.", fr: "32 bits, trois hachages, une saisie en direct et des maths honnêtes." } },
+    blurb: { en: "32 bits, three hashes, live input and maths you can check.", fr: "32 bits, trois hachages, une saisie en direct et des maths que tu peux vérifier." } },
   { slug: "10-line-on-a-grid",
     sources: [{ author: "Amit Patel", title: "Line drawing on a grid", url: "https://www.redblobgames.com/grids/line-drawing/", year: 2014 }],
     title: { en: "Line on a Grid, step by step", fr: "Ligne sur une grille, étape par étape" },
@@ -65,7 +65,7 @@ export const LESSONS: { slug: string; title: Text; blurb: Text; sources: Source[
   { slug: "14-segregation",
     sources: [{ author: "Vi Hart, Nicky Case", title: "Parable of the Polygons", url: "https://ncase.me/polygons/", year: 2014 }],
     title: { en: "Segregation, step by step", fr: "Ségrégation, étape par étape" },
-    blurb: { en: "Agents, one rule, and a metric over time.", fr: "Des agents, une règle et une mesure dans le temps." } },
+    blurb: { en: "Residents, one rule, and a metric over time.", fr: "Des habitants, une règle et une mesure dans le temps." } },
   { slug: "15-compositing",
     sources: [{ author: "Bartosz Ciechanowski", title: "Alpha Compositing", url: "https://ciechanow.ski/alpha-compositing/", year: 2019 }],
     title: { en: "Compositing, step by step", fr: "Composition, étape par étape" },
@@ -104,7 +104,7 @@ export const PARTS: { id: string; title: Text; blurb: Text; lessons: typeof LESS
     lessons: LESSONS.slice(0, 6) },
   { id: "answering",
     title: { en: "Figures that answer", fr: "Des figures qui répondent" },
-    blurb: { en: "A slider, a word to type, a handle to drag: the reader takes part.", fr: "Un curseur, un mot à taper, une poignée à déplacer : le lecteur entre dans la figure." },
+    blurb: { en: "A slider, a word to type, a handle to drag: you take part.", fr: "Un curseur, un mot à taper, une poignée à déplacer : tu entres dans la figure." },
     lessons: LESSONS.slice(6, 12) },
   { id: "algorithms",
     title: { en: "Watching an algorithm work", fr: "Regarder un algorithme travailler" },
