@@ -3,10 +3,11 @@ export const metadata = { title: "Extraire depuis un site en ligne" };
 
 # Extraire depuis un site en ligne
 
-Quand une figure vous plaît sur un site, ne décalquez pas une capture d'écran. Si c'est un SVG en
-ligne, les coordonnées exactes, les classes et les keyframes sont déjà dans la page. C'est ainsi que
-les trois premières figures de ce cours ont été étudiées. Collez chaque extrait dans la console des
-DevTools.
+Quand une figure me plaît sur un site, je ne décalque pas une capture d'écran. Si c'est un SVG dans
+la page, tout est déjà là : les coordonnées exactes, les classes, les keyframes.
+
+C'est comme ça que j'ai étudié les trois premières figures de ce cours. Tu peux faire pareil avec
+celles qui te plaisent : colle chaque extrait dans la console des DevTools.
 
 ## 1. Trouver les figures
 
@@ -21,9 +22,9 @@ DevTools.
   }));
 ```
 
-Vous apprenez ainsi de quel type est chaque figure (`svg`, `video`, `canvas`, `img`) et quels sont
-ses noms de classe. Des préfixes hachés comme `_5IXara_svg` signalent des **CSS modules** : un module
-par composant, ce qui donne une idée de l'organisation du code d'origine.
+Tu sais maintenant de quel type est chaque figure (`figure`, `svg`, `video`, `canvas`) et quels sont
+ses noms de classe. Un préfixe haché comme `_5IXara_svg` trahit des **CSS modules** : un module par
+composant. Tu devines déjà comment le code d'origine est rangé.
 
 ## 2. Copier le balisage
 
@@ -31,14 +32,15 @@ par composant, ce qui donne une idée de l'organisation du code d'origine.
 copy(document.querySelectorAll("figure")[1].outerHTML);
 ```
 
-`copy()` est une fonction des DevTools qui place le résultat dans le presse-papiers. Vous avez
-maintenant la viewBox, chaque coordonnée et les détails en ligne comme `style="animation-delay:-3s"`.
+`copy()` est une fonction des DevTools qui met le résultat dans le presse-papiers. Tu as maintenant
+la viewBox, chaque coordonnée, et même les détails écrits en ligne, comme
+`style="animation-delay:-3s"`.
 
 ## 3. Copier les règles CSS, pas les styles calculés
 
-Le panneau Styles et `getComputedStyle` montrent des valeurs **résolues** : `rgb(109, 109, 109)` au
-lieu de `var(--gray-9)`, sans media queries ni keyframes. Parcourez les feuilles de style pour
-obtenir les règles d'origine :
+L'onglet Computed et `getComputedStyle` montrent des valeurs **résolues** : `rgb(109, 109, 109)` au
+lieu de `var(--gray-9)`, sans media queries ni keyframes. Tu vois le résultat, mais tu perds la
+règle, et c'est elle que je cherche. Alors je parcours les feuilles de style :
 
 ```js
 const re = /(_5IXara_|b_SPhq_)/;   // les préfixes de classe trouvés à l'étape 1
@@ -53,10 +55,12 @@ const out = [];
 copy(out.join("\n"));
 ```
 
-Le préfixe `ctx` retient de quel bloc `@media` vient chaque règle : vous voyez ainsi que les
+Le préfixe `ctx` retient de quel bloc `@media` vient chaque règle. C'est lui qui te montre que les
 animations n'existent que sous `(prefers-reduced-motion: no-preference)`.
 
 ## 4. Copier les tokens
+
+Il manque encore les couleurs. Je les cherche dans `:root` et dans le bloc du mode sombre :
 
 ```js
 [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } })
@@ -66,16 +70,18 @@ animations n'existent que sous `(prefers-reduced-motion: no-preference)`.
 
 ## 5. Reconstruire, pas coller
 
-Le but n'est pas une copie, mais de comprendre pourquoi chaque nombre vaut ce qu'il vaut. Donc :
+Coller ne m'apprend rien. Ce que je veux, c'est comprendre pourquoi chaque nombre vaut ce qu'il
+vaut. Alors :
 
-1. Transformez les coordonnées répétées en **constantes nommées** (`START`, `END`, `WALL`).
-2. Remplacez les positions tapées à la main par **la règle qui les génère** (`top + i * gap`).
-3. Refaites les calculs du mouvement. Si deux vitesses sont égales, c'est un choix, pas une coïncidence.
-4. Branchez les couleurs sur **vos propres** tokens.
+1. Je transforme les coordonnées répétées en **constantes nommées** (`START`, `END`, `WALL`).
+2. Je remplace les positions tapées à la main par **la règle qui les génère** (`top + i * gap`).
+3. Je refais les calculs du mouvement. Si deux vitesses sont égales, ce n'est pas un hasard :
+   quelqu'un l'a décidé.
+4. Je branche les couleurs sur **mes propres** tokens.
 
 ## 6. Comparer avec l'original
 
-Affichez la géométrie de votre SVG et celle de l'original, puis comparez :
+J'affiche la géométrie de mon SVG et celle de l'original, puis je compare :
 
 ```js
 [...svg.querySelectorAll("path,circle,rect,text")].map((e) => e.tagName + " " +
@@ -83,11 +89,10 @@ Affichez la géométrie de votre SVG et celle de l'original, puis comparez :
     .filter((k) => e.hasAttribute(k)).map((k) => `${k}=${e.getAttribute(k)}`).join(" "));
 ```
 
-Si chaque ligne correspond, les dessins correspondent. Quand quelque chose semble légèrement faux,
-c'est ainsi qu'on en trouve la cause en quelques secondes.
+Si chaque ligne correspond, les dessins correspondent. Et quand quelque chose me semble légèrement
+faux, j'en trouve la cause en quelques secondes.
 
-<Note title="Soyez bon joueur">
-Étudier comment une chose est construite, c'est ainsi que la plupart d'entre nous ont appris. Servez-vous
-de ce que vous extrayez pour apprendre et créer vos propres figures, et citez le travail dont vous vous
-êtes inspiré.
+<Note title="Rends à chacun ce qui lui revient">
+J'ai fait ce cours en étudiant le travail des autres. Sers-toi de ce que tu extrais pour apprendre
+et pour créer tes propres figures, et cite toujours le travail dont tu t'es inspiré.
 </Note>
