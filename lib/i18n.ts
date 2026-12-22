@@ -7,6 +7,9 @@ export const isLang = (v: string): v is Lang => (LANGS as readonly string[]).inc
 /** Prefix an internal path with the language: ("fr", "/catalog") → "/fr/catalog". */
 export const localHref = (lang: Lang, path: string) => `/${lang}${path === "/" ? "" : path}`;
 
+/** French sets a space before : ; ! ? » and after «, but a line must not break there (same rule in lib/mdx/rehype-lesson.mjs). */
+export const unbroken = (text: string) => text.replace(/ (?=[:;!?»])/g, "\u00a0").replace(/« /g, "«\u00a0");
+
 export const UI = {
   en: {
     site: "Illustrations",

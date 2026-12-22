@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LessonPicture } from "./LessonFigure";
 import { Remember } from "./Progress";
 import { neighbours, shortTitle } from "@/lib/lessons";
-import { UI, localHref, type Lang } from "@/lib/i18n";
+import { UI, localHref, unbroken, type Lang } from "@/lib/i18n";
 
 /**
  * The end of a lesson: the next one with its drawing, then the ways back. The whole band is the link
@@ -22,7 +22,7 @@ export default function LessonEnd({ slug, lang }: { slug: string; lang: Lang }) 
       <Remember slug={slug} />
       <div className="band-text">
         <h2>{before} <Link href={localHref(lang, href)}>{title}</Link></h2>
-        <p>{body}</p>
+        <p>{unbroken(body)}</p>
         <p className="onward-back">
           {prev && <Link href={localHref(lang, `/lessons/${prev.slug}`)}>{t.previous(shortTitle(prev, lang))}</Link>}
           <Link href={localHref(lang, "/lessons")}>{t.all}</Link>
