@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { headers } from "next/headers";
 import "./globals.css";
-import BrokenPath from "@/components/not-found/BrokenPath";
-import s from "@/components/not-found/not-found.module.css";
+import NotFoundScene from "@/components/not-found/NotFoundScene";
 import SiteHeader from "@/components/site/SiteHeader";
 import { THEME_SCRIPT } from "@/components/site/ThemeSwitch";
 import { allo } from "@/lib/fonts";
-import { DEFAULT_LANG, UI, isLang, localHref, type Lang } from "@/lib/i18n";
+import { DEFAULT_LANG, UI, isLang, type Lang } from "@/lib/i18n";
 
 /**
  * The 404 page, for every URL that matches no page: /fr/nope, /en/lessons/nope, /de…
@@ -28,7 +26,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function GlobalNotFound() {
   const lang = await requestLang();
-  const t = UI[lang].notFound;
   return (
     // data-theme is set by THEME_SCRIPT before React hydrates, hence suppressHydrationWarning
     <html lang={lang} className={allo.variable} suppressHydrationWarning>
@@ -37,15 +34,7 @@ export default async function GlobalNotFound() {
       </head>
       <body>
         <SiteHeader lang={lang} />
-        <main className={s.page}>
-          <BrokenPath />
-          <h1 className={s.title}>{t.title}</h1>
-          <p className={s.body}>{t.body}</p>
-          <div className={s.actions}>
-            <Link href={localHref(lang, "/")} className="button button--primary">{t.home}</Link>
-            <Link href={localHref(lang, "/lessons")} className="button">{t.lessons}</Link>
-          </div>
-        </main>
+        <NotFoundScene lang={lang} />
       </body>
     </html>
   );

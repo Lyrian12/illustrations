@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
+import { useSvgDrag } from "@/components/figures/useSvgDrag";
 import s from "./not-found.module.css";
 import { startBead } from "./bead";
 
@@ -13,13 +14,25 @@ import { startBead } from "./bead";
  *
  * A green bead lives on the path (bead.ts): it follows the curve, reaches the loose end, falls,
  * bumps into the last 4 and hops back to start again. With reduced motion it sits still at the end.
+ *
+ * The loose end can be dragged: the path follows it, and so does the bead. Let go and it springs
+ * back; bring it close to R and it snaps on, the 0 is whole, and the bead goes round for good.
+ * Enter or Space on the loose end mends it too.
  */
 const FOUR = "M112 36L40 128H144M112 36V172";
 const FOUR_ANCHORS = [[112, 36], [40, 128], [144, 128], [112, 172]] as const;
 const MISSING = "M240 36C266.5 36 288 66.4 288 104";
 
-const LOOSE = { x: 264, y: 45.1 }; // where the path breaks off: on the ellipse, 30° after T
 const f = (n: number) => +n.toFixed(2);
+
+const LOOSE = { x: 264, y: 45.1 }; // where the path breaks off: on the ellipse, 30° after T
+const JOIN = { x: 288, y: 104 }; // R, where it should have ended
+const SNAP = 18; // how close to R is close enough
+const CONFETTI = Array.from({ length: 12 }, (_, i) => {
+  const a = (i / 12) * 2 * Math.PI;
+  const r = i % 2 ? 46 : 30;
+  return { "--dx": `${f(Math.cos(a) * r)}px`, "--dy": `${f(Math.sin(a) * r)}px`, "--turn": `${i * 40}deg` } as CSSProperties;
+});
 
 /**
  * The 0, from R round to T, then one more segment from T to its end `e`. The segment's handles go
@@ -50,19 +63,87 @@ function Four({ x, d, ref }: { x: number; d: number; ref?: React.Ref<SVGGElement
   );
 }
 
-export default function BrokenPath() {
+type Props = { mended: boolean; onMend: () => void; grabLabel: string };
+
+export default function BrokenPath({ mended, onMend, grabLabel }: Props) {
   const svg = useRef<SVGSVGElement>(null);
   const path = useRef<SVGPathElement>(null);
+  const ink = useRef<SVGPathElement>(null);
+  const grip = useRef<SVGGElement>(null);
   const bead = useRef<SVGGElement>(null);
   const lastFour = useRef<SVGGElement>(null);
+  const end = useRef({ ...LOOSE }); // where the path ends right now
+  const spring = useRef(0); // the animation frame bringing the end back
+  const life = useRef<ReturnType<typeof startBead>>(null);
 
-  useEffect(
-    () => startBead({ svg: svg.current!, path: path.current!, bead: bead.current!, wall: lastFour.current! }),
-    [],
-  );
+  /** Move the end of the path: both copies of the 0, and the grip on it. */
+  const moveEnd = (x: number, y: number) => {
+    end.current = { x, y };
+    path.current?.setAttribute("d", zero(end.current));
+    ink.current?.setAttribute("d", zero(end.current));
+    grip.current?.setAttribute("transform", `translate(${f(x)} ${f(y)})`);
+    life.current?.pathChanged();
+  };
+
+  /** A damped spring back to where the path broke off. */
+  const springBack = () => {
+    cancelAnimationFrame(spring.current);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return moveEnd(LOOSE.x, LOOSE.y);
+    const v = { x: 0, y: 0 };
+    let last = performance.now();
+    const frame = (now: number) => {
+      const dt = Math.min(0.02, Math.max(0, now - last) / 1000);
+      last = now;
+      const { x, y } = end.current;
+      v.x += ((LOOSE.x - x) * 260 - v.x * 11) * dt;
+      v.y += ((LOOSE.y - y) * 260 - v.y * 11) * dt;
+      const still = Math.hypot(v.x, v.y) < 1 && Math.hypot(LOOSE.x - x, LOOSE.y - y) < 0.2;
+      if (still) return moveEnd(LOOSE.x, LOOSE.y);
+      moveEnd(x + v.x * dt, y + v.y * dt);
+      spring.current = requestAnimationFrame(frame);
+    };
+    spring.current = requestAnimationFrame(frame);
+  };
+
+  const mend = () => {
+    if (mended) return;
+    life.current?.hold(false);
+    onMend();
+  };
+
+  const drag = useSvgDrag(svg, (p) => {
+    if (mended) return;
+    // stays inside the drawing
+    moveEnd(Math.min(472, Math.max(8, p.x)), Math.min(204, Math.max(4, p.y)));
+    if (Math.hypot(p.x - JOIN.x, p.y - JOIN.y) < SNAP) mend();
+  });
+  const letGo = () => {
+    drag.onPointerUp();
+    life.current?.hold(false);
+    if (!mended) springBack();
+  };
+
+  useEffect(() => {
+    life.current = startBead({ svg: svg.current!, path: path.current!, bead: bead.current!, wall: lastFour.current! });
+    return () => {
+      life.current?.stop();
+      cancelAnimationFrame(spring.current);
+    };
+  }, []);
+
+  // the 0 closes on R, or breaks again
+  const wasMended = useRef(mended);
+  useEffect(() => {
+    if (wasMended.current === mended) return;
+    wasMended.current = mended;
+    cancelAnimationFrame(spring.current);
+    life.current?.close(mended);
+    if (mended) moveEnd(JOIN.x, JOIN.y);
+    else springBack();
+  }, [mended]);
 
   return (
-    <svg ref={svg} className={s.drawing} viewBox="0 0 480 208" role="img" aria-label="404">
+    <svg ref={svg} className={s.drawing} viewBox="0 0 480 208" role="group" aria-label="404" data-mended={mended || undefined}>
       <path className={s.guide} d="M8 36H472M8 172H472" />
 
       <Four x={0} d={0.1} />
@@ -71,11 +152,47 @@ export default function BrokenPath() {
       <path className={s.missing} d={MISSING} />
       {/* the visible line animates with pathLength=1; the bead measures the plain copy under it */}
       <path ref={path} d={zero(LOOSE)} fill="none" />
-      <path className={s.line} pathLength={1} d={zero(LOOSE)} style={delay(0.3)} />
+      <path ref={ink} className={s.line} pathLength={1} d={zero(LOOSE)} style={delay(0.3)} />
 
       {[[240, 172], [192, 104], [240, 36], [288, 104]].map(([cx, cy], i) => (
         <rect key={i} className={s.anchor} x={cx - 3} y={cy - 3} width="6" height="6" style={delay(0.4 + i * 0.1)} />
       ))}
+
+      {mended && (
+        <g transform={`translate(${JOIN.x} ${JOIN.y})`} aria-hidden="true">
+          {CONFETTI.map((style, i) => (
+            <rect key={i} className={s.confetti} x="-2" y="-2" width="4" height={i % 3 ? 4 : 7} style={style} />
+          ))}
+        </g>
+      )}
+
+      {/* the loose end: a ring that asks to be grabbed */}
+      <g
+        ref={grip}
+        className={s.grip}
+        transform={`translate(${LOOSE.x} ${LOOSE.y})`}
+        role="button"
+        tabIndex={mended ? -1 : 0}
+        aria-label={grabLabel}
+        aria-hidden={mended || undefined}
+        {...drag}
+        onPointerDown={(e) => {
+          cancelAnimationFrame(spring.current);
+          life.current?.hold(true);
+          drag.onPointerDown(e);
+        }}
+        onPointerUp={letGo}
+        onPointerCancel={letGo}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          mend();
+        }}
+      >
+        <circle r="20" fill="transparent" />
+        <circle className={s.gripPulse} r="6" />
+        <circle className={s.gripRing} r="6" />
+      </g>
 
       {/* the bead: placed by bead.ts; its parts are found by data-part */}
       <g ref={bead} className={s.bead} transform="translate(288 104)" aria-hidden="true">

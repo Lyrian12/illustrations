@@ -9,6 +9,9 @@ import { toSvgPoint } from "@/components/figures/useSvgDrag";
  *   dizzy → its eyes go round
  *   hop   → one arc back to the start of the path
  *
+ * The path can change under it: it walks on as soon as there is more of it, waits at the edge while
+ * someone holds the end, and once the path is closed it never reaches an edge again.
+ *
  * It writes straight to the DOM: 60 updates a second have no business going through React.
  */
 type Phase = "walk" | "edge" | "fall" | "dizzy" | "hop";
@@ -36,6 +39,8 @@ export function startBead(el: { svg: SVGSVGElement; path: SVGPathElement; bead: 
   let angle = 0; // rolling, in degrees
   let squash = 0; // 1 = flattened, springs back to 0
   let look: Pt = { x: 0, y: 0 };
+  let closed = false; // the path is a loop
+  let held = false; // someone is holding its end
   let pointer: (Pt & { until: number }) | null = null;
 
   const enter = (next: Phase) => { phase = next; t = 0; };
@@ -59,11 +64,15 @@ export function startBead(el: { svg: SVGSVGElement; path: SVGPathElement; bead: 
     t += dt;
     const total = el.path.getTotalLength();
     if (phase === "walk") {
-      d += SPEED * dt;
-      if (d >= total) { d = total; enter("edge"); }
+      d += SPEED * (closed ? 1.7 : 1) * dt; // relieved, it runs
+      if (closed) d %= total;
+      else if (d >= total) { d = total; enter("edge"); }
       p = el.path.getPointAtLength(d);
     } else if (phase === "edge") {
-      p = el.path.getPointAtLength(total);
+      if (closed || total > d + 1) enter("walk"); // there is more path
+      d = Math.min(d, total);
+      p = el.path.getPointAtLength(d);
+      if (held) t = Math.min(t, 1); // it waits and watches
       if (t > 1.35) p = { x: p.x + Math.sin(t * 70) * 0.7, y: p.y }; // trembling
       if (t > 1.9) { v = { x: 88, y: -110 }; enter("fall"); }
     } else if (phase === "fall") {
@@ -114,12 +123,14 @@ export function startBead(el: { svg: SVGSVGElement; path: SVGPathElement; bead: 
   }
 
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    d = el.path.getTotalLength();
-    p = el.path.getPointAtLength(d);
-    look = { x: 0.4, y: 1 };
-    phase = "edge";
-    draw(1, 0);
-    return () => {};
+    const sit = () => {
+      p = el.path.getPointAtLength(el.path.getTotalLength());
+      look = { x: closed ? 0 : 0.4, y: closed ? 0 : 1 };
+      phase = "edge";
+      draw(1, 0);
+    };
+    sit();
+    return { stop() {}, hold() {}, pathChanged: sit, close(is: boolean) { closed = is; sit(); } };
   }
 
   const onPointer = (e: PointerEvent) => {
@@ -141,8 +152,15 @@ export function startBead(el: { svg: SVGSVGElement; path: SVGPathElement; bead: 
   };
   raf = requestAnimationFrame(frame);
 
-  return () => {
-    cancelAnimationFrame(raf);
-    removeEventListener("pointermove", onPointer);
+  return {
+    stop() {
+      cancelAnimationFrame(raf);
+      removeEventListener("pointermove", onPointer);
+    },
+    /** Someone took hold of the loose end, or let go of it. */
+    hold(is: boolean) { held = is; },
+    /** The path was closed into a loop, or broken again. */
+    close(is: boolean) { closed = is; squash = is ? 0.8 : squash; },
+    pathChanged() {}, // measured every frame anyway
   };
 }

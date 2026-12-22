@@ -6,18 +6,27 @@
   text-align: center;
 }
 .title {
-  margin: 48px 0 0; max-width: 18ch;
+  margin: 48px auto 0; max-width: 18ch;
   font-size: clamp(30px, 4vw, 44px); font-weight: 500; line-height: 1.08; letter-spacing: -0.03em;
   color: var(--text-primary); text-wrap: balance;
 }
 .body {
-  margin: 16px 0 0; max-width: 44ch;
+  margin: 16px auto 0; max-width: 44ch;
   font-size: 17px; line-height: 26px; color: var(--text-tertiary); text-wrap: balance;
 }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 32px; }
 
-/* ─── The drawing (BrokenPath.tsx) ── same strokes as the hero: ink, dashed guides, anchors, knobs. */
-.drawing { display: block; width: min(100%, 480px); height: auto; overflow: visible; }
+/* under the buttons: what can be done with the drawing */
+.hint { margin: 28px 0 0; min-height: 30px; font-size: 13px; line-height: 30px; color: var(--text-tertiary); }
+.again {
+  font: inherit; padding: 0; border: 0; background: none; cursor: pointer; color: inherit;
+  text-decoration: underline; text-decoration-color: var(--border-secondary); text-underline-offset: 3px;
+}
+.again:hover { color: var(--text-primary); }
+.again:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 3px; }
+
+/* ─── The drawing (BrokenPath.tsx) ── same strokes as the hero: ink, dashed guides, anchors. */
+.drawing { display: block; width: min(100%, 480px); height: auto; overflow: visible; user-select: none; }
 
 .guide { fill: none; stroke: var(--rule-strong); stroke-width: 1; stroke-dasharray: 2 4; }
 .missing {
@@ -45,11 +54,38 @@
 .beadIn { animation: pop 0.45s cubic-bezier(0.34, 1.5, 0.64, 1) 1.4s both; }
 .beadBody { fill: var(--green); }
 
+/* the loose end */
+.grip { cursor: grab; touch-action: none; outline: none; animation: appear 0.4s ease-out 1.5s both; }
+.grip:active { cursor: grabbing; }
+.gripRing { fill: var(--background-primary); stroke: var(--green); stroke-width: 1.8; transition: r 0.15s ease; }
+.grip:hover .gripRing, .grip:active .gripRing { r: 7.5px; }
+.grip:focus-visible .gripRing { stroke: var(--blue); stroke-width: 3; }
+.gripPulse { fill: none; stroke: var(--green); stroke-width: 1.2; animation: pulse 1.8s ease-out 2s infinite both; }
+.drawing[data-mended] .grip { display: none; }
+.drawing[data-mended] .missing { visibility: hidden; }
+
+/* mended: confetti from the join, and both 4s jump for joy */
+.confetti {
+  fill: var(--green);
+  animation: burst 0.9s cubic-bezier(0.15, 0.7, 0.3, 1) both;
+}
+.confetti:nth-child(3n) { fill: var(--blue); }
+.confetti:nth-child(3n + 1) { fill: var(--text-primary); }
+.drawing[data-mended] .four { animation: joy 0.7s cubic-bezier(0.3, 0, 0.4, 1) 0.1s; }
+
+@keyframes pulse { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(2.8); } }
+@keyframes burst { to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--turn)); } }
+@keyframes joy {
+  25% { transform: scale(1.08, 0.86); }
+  50% { transform: translateY(-16px) scale(0.96, 1.06); }
+  78% { transform: scale(1.06, 0.92); }
+}
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes pop { from { opacity: 0; transform: scale(0); } }
 @keyframes appear { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .line, .anchor, .missing, .beadIn { animation: none; }
+  .line, .anchor, .missing, .beadIn, .grip, .gripPulse, .drawing[data-mended] .four { animation: none; }
   .line { stroke-dashoffset: 0; }
+  .gripPulse, .confetti { display: none; }
 }
