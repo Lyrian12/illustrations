@@ -3,18 +3,19 @@ export const metadata = { title: "Biais de mélange, étape par étape" };
 
 # Biais de mélange, étape par étape
 
-**L'idée à montrer :** un mélange peut *sembler* aléatoire à chaque exécution et pourtant être
-biaisé. On ne le voit pas sur un résultat, seulement sur des milliers, disposés pour que le motif saute aux yeux.
+Un mélange peut *sembler* aléatoire à chaque fois et pourtant être biaisé. Tu ne le verras jamais
+sur un seul résultat. **Il en faut des milliers, rangés de façon que le motif te saute aux yeux.**
 
-**Inspiré de** [Visualizing Algorithms](https://bost.ocks.org/mike/algorithms/) de Mike Bostock
-([catalogue](/catalog/mike-visualizing-algorithms)), dont la matrice du biais de mélange est un
-classique. Voici notre version : elle exécute **20 000 vrais mélanges dans votre navigateur** et
-dessine le résultat. Code : `components/figures/ShuffleBiasFigure.tsx`.
+La matrice que tu vas voir est un classique : elle vient de
+[Visualizing Algorithms](https://bost.ocks.org/mike/algorithms/), de Mike Bostock
+([catalogue](/catalog/mike-visualizing-algorithms)). Ma version fait **20 000 vrais mélanges dans
+ton navigateur** et dessine le résultat. Le code est dans
+`components/figures/ShuffleBiasFigure.tsx`.
 
 ## Étape 1 : avant → après
 
-Un mélange déplace chaque élément d'une position *avant* vers une position *après*. Avec 12 éléments,
-cela fait une grille de 12 × 12 déplacements possibles :
+Un mélange déplace chaque élément d'une position *avant* vers une position *après*. Avec 12
+éléments, ça fait une grille de 12 × 12 déplacements possibles :
 
 ```tsx
 const N = 12, C = 14;            // 12 cases de 14 unités = une matrice de 168 × 168
@@ -22,17 +23,18 @@ const x = ox + before * C;       // colonne : là où l'élément commençait
 const y = OY + after * C;        // ligne :   là où il a fini
 ```
 
-- **Des axes en texte simple.** « position avant → » en bas et « ← après » tourné le long du côté avec
-  `transform="rotate(-90 x y)"`, où x, y est le point d'ancrage du texte : il tourne sur place.
-- **Des cases sans espace.** Contrairement aux compartiments de hachage, une matrice doit se lire comme
-  une surface continue : on y cherche des diagonales et des bandes, pas des cases à compter.
+- **Des axes en texte simple.** « position avant → » en bas, et « ← après » tourné le long du côté
+  avec `transform="rotate(-90 x y)"`. Ici, x et y sont le point d'ancrage du texte : il tourne sur
+  place.
+- **Des cases sans espace.** Dans les compartiments de hachage, je voulais que tu puisses compter.
+  Ici, je veux une surface continue, parce que je cherche des diagonales et des bandes.
 
 <ShuffleBiasFigure step={1} />
 
 ## Étape 2 : un mélange
 
-Fisher–Yates parcourt le tableau à l'envers et échange chaque case avec une case au hasard, elle-même
-ou une précédente :
+Je prends le mélange de Fisher–Yates. Il parcourt le tableau à l'envers et échange chaque case avec
+une case au hasard, elle-même ou une précédente :
 
 ```ts
 for (let i = a.length - 1; i > 0; i--) {
@@ -41,15 +43,16 @@ for (let i = a.length - 1; i > 0; i--) {
 }
 ```
 
-Un mélange, c'est un anneau par **colonne** : chaque élément finit quelque part, une seule fois. Les
-anneaux sont rentrés de 1,5 unité (`x + 1.5`, `width − 3`) pour que deux anneaux voisins ne fusionnent
-pas en une tache. Un seul mélange ne dit rien de l'équité. C'est tout l'intérêt de cette étape.
+Un mélange, c'est un anneau par **colonne** : chaque élément finit quelque part, une seule fois. Je
+rentre les anneaux de 1,5 unité (`x + 1.5`, `width − 3`), pour que deux voisins ne fusionnent pas en
+une tache. Et que dit ce mélange sur l'équité ? Rien. C'est justement ce que je voulais te montrer
+ici.
 
 <ShuffleBiasFigure step={2} />
 
 ## Étape 3 : 20 000 mélanges
 
-Comptez chaque déplacement sur de nombreux mélanges :
+Alors je recommence, 20 000 fois, et je compte chaque déplacement :
 
 ```ts
 function tally(shuffle, trials, seed) {
@@ -63,77 +66,85 @@ function tally(shuffle, trials, seed) {
 }
 ```
 
-- **Un générateur aléatoire à graine** (`mulberry32`, 8 lignes) au lieu de `Math.random()`. La figure
-  est identique à chaque visite, et vous pouvez reproduire chaque nombre de cette leçon.
-- **Exécuté après le montage** (`useEffect`), pas pendant le rendu. 40 000 mélanges prennent quelques
-  dizaines de millisecondes ; le faire dans un effet garde la page réactive, et permet à l'étape 5 de
-  tourner dans *votre* navigateur.
-- Teintée selon le **compte brut** (`opacity = count / max`), la matrice paraît presque uniforme.
-  Chaque case est proche de 20 000 / 12 ≈ 1 667. Les comptes bruts cachent les petites différences.
-  Il faut une meilleure échelle.
+- **Un générateur aléatoire à graine** (`mulberry32`, 8 lignes) au lieu de `Math.random()`. La
+  figure est la même à chaque visite, et tu peux retrouver chaque nombre de cette leçon.
+- **Un calcul fait après l'affichage**, pas pendant. Chaque série de 20 000 mélanges prend quelques
+  dizaines de millisecondes. Je la lance dans un effet (`useEffect`), une fois la page peinte : tu
+  vois la page d'abord, les mélanges viennent après. C'est aussi ce qui permet à l'étape 5 de
+  tourner dans *ton* navigateur.
+- Je teinte d'abord selon le **compte brut** (`opacity = count / max`), et la matrice paraît presque
+  uniforme : chaque case est proche de 20 000 / 12 ≈ 1 667. Un compte brut cache les petites
+  différences. Il me faut une meilleure échelle.
 
 <ShuffleBiasFigure step={3} />
 
 ## Étape 4 : au-dessus ou en dessous de l'attendu
 
-Ce qui nous intéresse, c'est à quelle distance chaque compte est **de l'équité**. Calculez le biais :
+Ce qui m'intéresse, ce n'est pas le compte, c'est sa distance à **un mélange équitable**. Je calcule
+donc le biais :
 
 ```ts
 const expected = TRIALS / N;          // 1 666,7
 const bias = count / expected - 1;    // 0 = équitable, +0,1 = 10 % trop souvent, −0,1 = 10 % trop rarement
 ```
 
-Puis utilisez une **échelle de couleurs divergente** : deux teintes pour les deux sens, et aucune
-couleur pour « équitable » :
+Puis je prends une **échelle de couleurs divergente** : une teinte pour chaque sens, et aucune
+couleur quand c'est équitable :
 
 ```tsx
 <rect className={bias > 0 ? s.pos : s.neg}
       fillOpacity={Math.min(Math.abs(bias) / 0.25, 1) * 0.9} />
 ```
 
-- **Bleu pour trop souvent, rouge pour trop rarement.** Ce sont deux tokens (`--blue`, `--red`) avec
-  des valeurs claires et sombres.
-- **Saturation à ±25 %.** Au-delà, couleur pleine : quelques cases extrêmes ne délavent pas le reste.
-- **Opacité plafonnée à 0,9** pour que les contours des cases restent visibles.
+- **Bleu pour trop souvent, rouge pour trop rarement.** Ce sont deux tokens (`--blue`, `--red`),
+  avec une valeur claire et une valeur sombre.
+- **Je sature à ±25 %.** Au-delà, la couleur est pleine : quelques cases extrêmes ne délavent pas
+  tout le reste.
+- **Je plafonne l'opacité à 0,9**, pour que le contour des cases reste visible.
 
-Fisher–Yates ne montre que des mouchetures légères et éparses (dans les ±7 % environ). C'est du
-**bruit** : avec environ 1 667 attendus par case, la variation aléatoire est d'environ √1 667 ≈ 41,
+Fisher–Yates ne montre que des mouchetures, légères et éparses (dans les ±7 % environ). C'est du **bruit** :
+avec environ 1 667 attendus par case, le hasard seul fait varier le compte d'environ √1 667 ≈ 41,
 soit ±2,5 %. Pas de motif, donc équitable.
 
 <ShuffleBiasFigure step={4} />
 
 ## Étape 5 : un mélange défectueux
 
-Voici maintenant le mélange qu'on écrit souvent, un tri avec un comparateur aléatoire :
+Voici maintenant le mélange qu'on croise souvent, un tri avec un comparateur aléatoire :
 
 ```ts
 a.sort(() => Math.random() - 0.5);
 ```
 
-Il a l'air raisonnable, mais un algorithme de tri suppose un comparateur *cohérent*, et celui-ci ne
-l'est pas. Le résultat dépend de **la manière dont votre navigateur implémente le tri** : le motif du
-biais change d'un moteur à l'autre. Mêmes données, même échelle, côte à côte : la matrice de droite
-s'illumine de bandes franches. Certains déplacements arrivent plus de deux fois plus souvent qu'ils ne
-devraient, d'autres beaucoup trop rarement.
+Il a l'air raisonnable. Mais un algorithme de tri attend un comparateur *cohérent*, et celui-ci ne
+l'est pas. Le résultat dépend alors de **la façon dont ton navigateur trie** : le motif change d'un
+moteur à l'autre. Regarde la matrice de droite : mêmes données, même échelle, et des bandes franches
+s'allument. Certains déplacements arrivent plus de deux fois plus souvent qu'ils ne devraient,
+d'autres beaucoup trop rarement.
 
-Deux choses gardent la comparaison honnête :
+Je compare les deux à armes égales :
 
 1. **Même graine, même nombre d'essais, même échelle** (±25 %) pour les deux matrices.
-2. **Calculé dans votre navigateur**, parce que c'est son tri qu'on teste. Le texte le dit.
+2. **Un calcul fait dans ton navigateur**, parce que c'est son tri que je teste. Je l'écris dans la
+   figure finale.
 
 <ShuffleBiasFigure step={5} />
 
 ## Étape 6 : la légende
 
-Une échelle divergente a besoin d'une légende, car la couleur seule ne dit pas quel sens signifie
-« plus ». Trois pastilles : rouge à pleine intensité (« 25 % moins souvent »), une case vide
-(« comme attendu »), bleu (« 25 % plus souvent »). Une note indique ce qui a tourné, et où.
+Une échelle divergente a besoin d'une légende : la couleur seule ne dit pas dans quel sens va « plus ».
+J'en fais trois pastilles : rouge à pleine intensité (« 25 % moins souvent »), une case vide («
+comme attendu »), bleu (« 25 % plus souvent »). Et une note te dit ce qui a tourné, et où.
 
 <ShuffleBiasFigure />
 
-## Ce que vous avez appris
+## Ce que je retiens
 
-1. **Les matrices montrent les relations entre deux positions.** Les axes sont l'encodage : étiquetez-les.
-2. **L'aléatoire à graine** rend les figures de données reproductibles.
-3. **Comparez à la valeur attendue, pas au compte brut**, avec une échelle divergente neutre à « équitable ».
-4. **Connaissez votre bruit** (√n) pour ne pas lire de motifs dans des mouchetures.
+1. **Une matrice montre la relation entre deux positions.** Tout son sens est dans les axes : je
+   leur donne un nom.
+2. **Un hasard à graine** rend une figure de données reproductible.
+3. **Je compare à la valeur attendue, pas au compte brut**, avec une échelle qui reste neutre quand
+   c'est équitable.
+4. **Je mesure mon bruit** (√n), pour ne pas voir des motifs dans des mouchetures.
+
+Au bout du compte, un mélange ne se juge pas sur un résultat. Il se juge sur des milliers.

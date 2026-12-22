@@ -3,18 +3,18 @@ export const metadata = { title: "Shuffle Bias, step by step" };
 
 # Shuffle Bias, step by step
 
-**The idea to show:** a shuffle can *look* random every time you run it and still be unfair.
-You can't see that in one result, only in thousands of them, laid out so the pattern jumps out.
+A shuffle can *look* random every time and still be biased. You'll never see it in a single result. **It
+takes thousands, laid out so that the pattern jumps out at you.**
 
-**Inspired by** Mike Bostock's [Visualizing Algorithms](https://bost.ocks.org/mike/algorithms/)
-([catalog](/catalog/mike-visualizing-algorithms)), whose shuffle-bias matrix is a classic. This is our own
-version: it runs **20,000 real shuffles in your browser** and draws the result. Code:
-`components/figures/ShuffleBiasFigure.tsx`.
+The matrix you're about to see is a classic: it comes from Mike Bostock's
+[Visualizing Algorithms](https://bost.ocks.org/mike/algorithms/)
+([catalog](/catalog/mike-visualizing-algorithms)). My version runs **20,000 real shuffles in your
+browser** and draws the result. The code is in `components/figures/ShuffleBiasFigure.tsx`.
 
 ## Step 1: Before → after
 
-A shuffle moves each element from a position *before* to a position *after*. With 12 elements
-that's a 12 × 12 grid of possible moves:
+A shuffle moves each element from a position *before* to a position *after*. With 12 elements, that
+makes a 12 × 12 grid of possible moves:
 
 ```tsx
 const N = 12, C = 14;            // 12 cells of 14 units = a 168 × 168 matrix
@@ -22,16 +22,18 @@ const x = ox + before * C;       // column: where the element started
 const y = OY + after * C;        // row:    where it ended up
 ```
 
-- **Axes as plain text.** "position before →" along the bottom and "← after" rotated up the side
-  with `transform="rotate(-90 x y)"`, where x, y is the text's own anchor point, so it rotates in place.
-- **Cells with no gap.** Unlike the hash buckets, a matrix should read as one continuous surface:
-  we're looking for diagonals and bands across it, not counting individual cells.
+- **Axes in plain text.** "position before →" along the bottom, and "← after" rotated up the side
+  with `transform="rotate(-90 x y)"`. Here, x and y are the text's own anchor point: it rotates in
+  place.
+- **Cells with no gap.** In the hash buckets, I wanted you to be able to count. Here I want one
+  continuous surface, because I'm looking for diagonals and bands.
 
 <ShuffleBiasFigure step={1} />
 
 ## Step 2: One shuffle
 
-Fisher–Yates walks backwards and swaps each slot with a random slot at or before it:
+I take the Fisher–Yates shuffle. It walks through the array backwards and swaps each slot with a
+random one, itself or an earlier one:
 
 ```ts
 for (let i = a.length - 1; i > 0; i--) {
@@ -40,15 +42,15 @@ for (let i = a.length - 1; i > 0; i--) {
 }
 ```
 
-One shuffle is one ring per **column**: every element ends up somewhere, exactly once. The rings
-are inset 1.5 units (`x + 1.5`, `width − 3`) so neighbouring rings don't merge into a blob. One
-shuffle tells you nothing about fairness. That's the point of this step.
+One shuffle is one ring per **column**: every element ends up somewhere, exactly once. I inset the
+rings by 1.5 units (`x + 1.5`, `width − 3`), so that two neighbours don't merge into a blob. And
+what does this shuffle say about fairness? Nothing. That's exactly what I wanted to show you here.
 
 <ShuffleBiasFigure step={2} />
 
 ## Step 3: 20,000 shuffles
 
-Count every move over many shuffles:
+So I start again, 20,000 times, and I count every move:
 
 ```ts
 function tally(shuffle, trials, seed) {
@@ -63,71 +65,81 @@ function tally(shuffle, trials, seed) {
 ```
 
 - **A seeded random generator** (`mulberry32`, 8 lines) instead of `Math.random()`. The figure is
-  the same on every visit, and you can reproduce any number in this lesson.
-- **Run after mount** (`useEffect`), not during render. 40,000 shuffles take a few dozen
-  milliseconds; doing it in an effect keeps the page interactive, and lets step 5 run in *your* browser.
-- Shaded by **raw count** (`opacity = count / max`), the matrix looks almost flat. Every cell is
-  near 20,000 / 12 ≈ 1,667. Raw counts hide small differences. We need a better scale.
+  the same on every visit, and you can find every number of this lesson again.
+- **Computed after the page is shown**, not during. Each run of 20,000 shuffles takes a few dozen
+  milliseconds. I start it from an effect (`useEffect`), once the page is painted: you see the page
+  first, the shuffles come after. It's also what lets step 5 run in *your* browser.
+- I first shade by **raw count** (`opacity = count / max`), and the matrix looks almost flat: every
+  cell is near 20,000 / 12 ≈ 1,667. A raw count hides small differences. I need a better scale.
 
 <ShuffleBiasFigure step={3} />
 
 ## Step 4: Above or below expected
 
-What we care about is how far each count is **from fair**. Compute the bias:
+What interests me isn't the count, it's how far it is from **a fair shuffle**. So I compute the
+bias:
 
 ```ts
 const expected = TRIALS / N;          // 1,666.7
 const bias = count / expected - 1;    // 0 = fair, +0.1 = 10% too often, −0.1 = 10% too rarely
 ```
 
-Then use a **diverging colour scale**: two hues for the two directions, and no colour at all for "fair":
+Then I use a **diverging colour scale**: one hue for each direction, and no colour at all when it's
+fair:
 
 ```tsx
 <rect className={bias > 0 ? s.pos : s.neg}
       fillOpacity={Math.min(Math.abs(bias) / 0.25, 1) * 0.9} />
 ```
 
-- **Blue for too often, red for too rarely.** Both are tokens (`--blue`, `--red`) with light and dark values.
-- **Saturate at ±25%.** Anything beyond is full colour, so a few extreme cells don't wash out the rest.
-- **Capped at 0.9 opacity** so the cell outlines stay visible.
+- **Blue for too often, red for too rarely.** They're two tokens (`--blue`, `--red`), each with a
+  light and a dark value.
+- **I saturate at ±25%.** Beyond that, the colour is full: a few extreme cells don't wash out all
+  the rest.
+- **I cap the opacity at 0.9**, so that the cell outlines stay visible.
 
-Fisher–Yates shows only faint, scattered speckles (within about ±7%). That's **noise**: with
-~1,667 expected per cell, random variation is about √1,667 ≈ 41, or ±2.5%. No pattern means fair.
+Fisher–Yates only shows faint, scattered speckles (within about ±7%). That's **noise**: with about
+1,667 expected per cell, chance alone makes the count vary by about √1,667 ≈ 41, or ±2.5%. No
+pattern, so it's fair.
 
 <ShuffleBiasFigure step={4} />
 
 ## Step 5: A broken shuffle
 
-Now the shuffle people often write, sorting with a random comparator:
+Now here's a shuffle you often come across, a sort with a random comparator:
 
 ```ts
 a.sort(() => Math.random() - 0.5);
 ```
 
-It looks reasonable, but a sort algorithm assumes its comparator is *consistent*, and this one
-isn't. The result depends on **how your browser's sort is implemented**, so the bias pattern differs
-between engines. Same data, same scale, side by side: the right-hand matrix lights up with strong
-bands. Some moves happen more than twice as often as they should, and some far too rarely.
+It looks reasonable. But a sort algorithm expects a *consistent* comparator, and this one isn't. The
+result then depends on **how your browser sorts**: the pattern changes from one engine to another.
+Look at the matrix on the right: same data, same scale, and strong bands light up. Some moves happen
+more than twice as often as they should, others far too rarely.
 
-Two things keep the comparison honest:
+I compare the two on equal terms:
 
-1. **Same seed, same trials, same scale** (±25%) for both matrices.
-2. **Computed in your browser**, because that's whose sort we're testing. The text says so.
+1. **Same seed, same number of trials, same scale** (±25%) for both matrices.
+2. **Computed in your browser**, because its sort is the one I'm testing. I write it in the final
+   figure.
 
 <ShuffleBiasFigure step={5} />
 
 ## Step 6: Legend
 
-A diverging scale needs a legend, because colour alone doesn't say which way is "more". Three swatches:
-red at full strength ("25% less often"), an empty cell ("as expected"), blue ("25% more often").
-A note states what ran and where.
+A diverging scale needs a legend: colour alone doesn't say which way is "more". I make it three
+swatches: red at full strength ("25% less often"), an empty cell ("as expected"), blue ("25% more
+often"). And a note tells you what ran, and where.
 
 <ShuffleBiasFigure />
 
-## What you learned
+## What I take away
 
-1. **Matrices show relationships between two positions.** Axes are the encoding; label them.
-2. **Seeded randomness** makes data figures reproducible.
-3. **Compare to the expected value, not the raw count**, with a diverging scale that's neutral at "fair".
-4. **Know your noise** (√n) so you don't read patterns into speckles.
+1. **A matrix shows the relationship between two positions.** All its meaning is in the axes: I give
+   them a name.
+2. **Seeded randomness** makes a data figure reproducible.
+3. **I compare to the expected value, not to the raw count**, with a scale that stays neutral when
+   it's fair.
+4. **I measure my noise** (√n), so I don't see patterns in speckles.
 
+At the end of the day, you don't judge a shuffle on one result. You judge it on thousands.
