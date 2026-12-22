@@ -8,7 +8,7 @@ import { isLang, localHref, type Lang } from "@/lib/i18n";
 import { figuresIn } from "@/components/figures/registry";
 import CodeBlock from "@/components/lesson/CodeBlock";
 import LessonEnd from "@/components/lesson/LessonEnd";
-import LessonFigure from "@/components/lesson/LessonFigure";
+import { LessonOpening } from "@/components/lesson/LessonFigure";
 import { LessonFacts, LessonPlan } from "@/components/lesson/LessonPlan";
 
 export function generateStaticParams() {
@@ -63,7 +63,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lang: s
           pre: (props: ComponentProps<"pre">) => <CodeBlock {...props} lang={l.lang} />,
           // …and the three parts of the opening the plugin leaves to the page
           LessonFacts: () => <LessonFacts {...at} />,
-          LessonFigure: ({ children }: { children?: ReactNode }) => <LessonFigure {...at}>{children}</LessonFigure>,
+          LessonFigure: ({ children }: { children?: ReactNode }) => <LessonOpening {...at}>{children}</LessonOpening>,
           LessonPlan: () => <LessonPlan {...at} />,
         }}
       />

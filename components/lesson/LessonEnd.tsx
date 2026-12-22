@@ -26,7 +26,7 @@ export default function LessonEnd({ slug, lang }: { slug: string; lang: Lang }) 
           <Link href={localHref(lang, "/lessons")}>{t.all}</Link>
         </p>
       </div>
-      {next && <div className="band-figure"><LessonPicture slug={next.slug} lang={lang} /></div>}
+      {next && <div className="band-figure"><LessonPicture slug={next.slug} lang={lang} on="end" /></div>}
     </footer>
   );
 }

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import type { Lang } from "@/lib/i18n";
 import BloomFilterFigure from "@/components/figures/BloomFilterFigure";
 import CompositingFigure from "@/components/figures/CompositingFigure";
@@ -58,10 +58,34 @@ export default function LessonFigure({ slug, lang, children }: { slug: string; l
  * before it: no title, no controls, out of the reading and tab order, and at rest until the
  * [data-wakes] block around it is pointed at (see "As a picture" in figure.module.css).
  */
-export function LessonPicture({ slug, lang }: { slug: string; lang: Lang }) {
+export function LessonPicture({ slug, lang, on }: { slug: string; lang: Lang; on: Place }) {
   return (
-    <div className="picture" data-picture aria-hidden="true" inert>
-      {FINISHED[slug]?.(lang, true)}
-    </div>
+    <Travels slug={slug} from={on}>
+      <div className="picture" data-picture aria-hidden="true" inert>
+        {FINISHED[slug]?.(lang, true)}
+      </div>
+    </Travels>
   );
 }
+
+/**
+ * The opening of a lesson. Its drawing arrives from the picture the reader clicked: the browser moves
+ * it from one page to the other instead of replacing it (::view-transition in lessons.css). The two
+ * places a picture can be go by two names, because a lesson and the list both show its neighbour.
+ */
+export function LessonOpening({ slug, lang, children }: { slug: string; lang: Lang; children?: ReactNode }) {
+  return (
+    <Travels slug={slug} from="list">
+      <div>
+        <Travels slug={slug} from="end">
+          <LessonFigure slug={slug} lang={lang}>{children}</LessonFigure>
+        </Travels>
+      </div>
+    </Travels>
+  );
+}
+
+type Place = "list" | "end";
+const Travels = ({ slug, from, children }: { slug: string; from: Place; children: ReactNode }) => (
+  <ViewTransition name={`${from}-${slug}`} share="morph" default="none">{children}</ViewTransition>
+);

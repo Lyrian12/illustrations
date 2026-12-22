@@ -45,7 +45,7 @@ export default async function LessonsIndex({ params }: { params: Promise<{ lang:
           <ol className="cards" start={LESSONS.indexOf(part.lessons[0]) + 1}>
             {part.lessons.map((l) => (
               <li key={l.slug} className="card" data-wakes>
-                <LessonPicture slug={l.slug} lang={lang} />
+                <LessonPicture slug={l.slug} lang={lang} on="list" />
                 <h3>
                   <span className="card-n">{LESSONS.indexOf(l) + 1}</span>
                   <Link href={localHref(lang, `/lessons/${l.slug}`)}>{shortTitle(l, lang)}</Link>

@@ -209,6 +209,14 @@
 /* in a single column there are no neighbours to line up with: each drawing takes the height it needs */
 @media (max-width: 640px) { .picture { height: auto; } .picture img { height: auto; } }
 
+/* The drawing you click grows into the opening of its lesson. Both versions fill the width, one is
+   taller: centred on each other, they read as a single drawing. */
+::view-transition-group(.morph) { animation-duration: 450ms; animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1); }
+::view-transition-old(.morph), ::view-transition-new(.morph) { top: 50%; translate: 0 -50%; animation-duration: 200ms; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
 /* ─── The end ──
    The next lesson, announced in two tones, beside its drawing. The band is the link. */
 .course .onward h2 { margin: 0 0 16px; font-size: clamp(28px, 3vw, 40px); line-height: 1.1; letter-spacing: -0.03em; color: var(--gray-10); }
