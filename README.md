@@ -61,7 +61,7 @@ references to the original article, source code and demos.
 ```bash
 bun run inspect content/example.mdx          # every stage: mdast → hast → JavaScript
 bun run inspect content/example.mdx js       # just the compiled module
-bun run inspect app/lessons/03-paywall-and-free/page.mdx mdast
+bun run inspect content/lessons/en/03-paywall-and-free.mdx mdast
 ```
 
 ## Layout
