@@ -3,16 +3,18 @@ export const metadata = { title: "Copies qui se propagent, étape par étape" };
 
 # Copies qui se propagent, étape par étape
 
-L'idée à montrer : **une personne partage ce qu'elle sait, et cela double à chaque génération :
-1 → 2 → 4 → 8 → 16.** L'original ne disparaît jamais. Le code est dans
-`components/figures/CopiesFigure.tsx`.
+Je me rappelle toujours une chose : celui qui apprend peut transmettre. C'est ce que je veux
+dessiner ici. **Une personne partage ce qu'elle sait, et cela double à chaque génération : 1 → 2 → 4
+→ 8 → 16.** L'original, lui, ne disparaît jamais.
+
+Le code est dans `components/figures/CopiesFigure.tsx`.
 
 ## Étape 1 : la racine et les premières copies
 
-La racine est en (40, 88), au milieu vertical du dessin. Les générations sont des colonnes
-**espacées de 100 unités** : x = 140, 240, 340, 440.
+Je place la racine en (40, 88), au milieu de la hauteur. Les générations sont des colonnes **espacées
+de 100 unités** : x = 140, 240, 340, 440.
 
-La génération 1 compte deux nœuds, répartis régulièrement dans une **bande** verticale de 56 à 120 :
+La génération 1 compte deux nœuds, répartis dans une **bande** verticale de 56 à 120 :
 
 ```tsx
 const ROOT = { x: 40, y: 88 };
@@ -26,15 +28,15 @@ function generation(g) {
 }
 ```
 
-Reliés par des droites, ça fonctionne, mais c'est raide :
+Je les relie d'abord par des droites. Ça marche, mais c'est raide.
 
 <CopiesFigure step={1} />
 
 ## Étape 2 : des courbes, pas des lignes
 
-Remplacez chaque ligne par une courbe de Bézier cubique dont **les deux points de contrôle sont au
+Je remplace chaque droite par une courbe de Bézier cubique, avec **les deux points de contrôle au
 milieu horizontal** : l'un à la hauteur du parent, l'autre à celle de l'enfant. La courbe quitte le
-parent à l'horizontale et arrive à l'enfant à l'horizontale, comme un câble.
+parent à l'horizontale et arrive chez l'enfant à l'horizontale, comme un câble.
 
 ```tsx
 const curve = (a, b) => {
@@ -43,14 +45,14 @@ const curve = (a, b) => {
 };
 ```
 
-Dans la figure, les points bleus sont les points de contrôle.
+Les points bleus de la figure sont ces points de contrôle.
 
 <CopiesFigure step={2} />
 
 ## Étape 3 : seize copies
 
-Chaque enfant `i` est rattaché au parent `i >> 1` (division entière par 2). Cette seule règle
-construit tout l'arbre binaire :
+Chaque enfant `i` est rattaché au parent `i >> 1` (une division entière par 2). Cette seule règle
+construit tout l'arbre :
 
 ```tsx
 const EDGES = GENS.flatMap((nodes, g) => {
@@ -59,17 +61,17 @@ const EDGES = GENS.flatMap((nodes, g) => {
 });
 ```
 
-Regardez les bandes : 64 → 112 → 140 → 152 de haut. Elles s'élargissent vite, puis presque plus :
-l'éventail *donne l'impression* de continuer à s'ouvrir tout en restant dans le cadre. Les points
-de la dernière génération passent de r = 2,5 à r = 2 pour que seize d'entre eux tiennent.
+Regarde la hauteur des bandes : 64 → 112 → 140 → 152. Elles s'élargissent vite, puis presque plus.
+L'éventail *donne l'impression* de s'ouvrir encore, et pourtant il reste dans le cadre. Pour que
+seize points tiennent dans la dernière colonne, je les fais passer de r = 2,5 à r = 2.
 
 <CopiesFigure step={3} />
 
 ## Étape 4 : dessiner par vagues
 
-Pour qu'un tracé se dessine tout seul, ajoutez `pathLength="1"`. Le navigateur considère alors
-**chaque courbe comme longue de 1**, quelle que soit sa longueur réelle. Utilisez ensuite un seul
-tiret de la longueur du tracé, et faites-le glisser :
+Je veux que chaque trait se dessine tout seul. Pour ça, j'ajoute `pathLength="1"` : le navigateur
+considère alors **chaque courbe comme longue de 1**, quelle que soit sa vraie longueur. Il ne me
+reste qu'à prendre un seul tiret, aussi long que le tracé, et à le faire glisser :
 
 ```tsx
 <path d={curve(from, to)} pathLength={1} className={`${s.line} ${s.edge} ${s.a}`} />
@@ -86,20 +88,20 @@ tiret de la longueur du tracé, et faites-le glisser :
 ```
 
 - `stroke-dashoffset: 1` cache le tracé derrière son vide, et `0` montre le tiret en entier.
-- `step-end` sur le premier segment garde le tracé invisible jusqu'à son tour, ce qui évite
-  qu'un point de 1 px apparaisse au départ.
-- Chaque génération a ses propres keyframes, de `draw-a` à `draw-d`, avec des créneaux **espacés
-  de 11 %** : 4–14 %, 15–25 %, 26–36 %, 37–47 % d'une boucle de 6 s. Tout le minutage vit dans le
-  CSS ; le balisage dit seulement à quelle vague appartient chaque arête.
+- `step-end` sur le premier segment garde le tracé invisible jusqu'à son tour. Sans lui, un point de
+  1 px apparaît au départ.
+- Chaque génération a ses propres keyframes, de `draw-a` à `draw-d`, avec des créneaux **espacés de
+  11 %** : 4–14 %, 15–25 %, 26–36 %, 37–47 % d'une boucle de 6 s. Je garde tout le minutage dans le
+  CSS. Le balisage dit seulement à quelle vague appartient chaque arête.
 
 <CopiesFigure step={4} />
 
 ## Étape 5 : les nœuds apparaissent, l'arbre se réinitialise, la racine reste
 
-- **Les nœuds** passent d'une échelle de 0 à 1 quand leur arête est tracée à environ 85 %, avec une
-  courbe qui dépasse, `cubic-bezier(0.34, 1.56, 0.64, 1)`, pour un petit rebond à l'arrivée.
-  `transform-box: fill-box; transform-origin: 50% 50%` fait grandir chaque cercle depuis son propre
-  centre plutôt que depuis l'origine du SVG.
+- **Les nœuds** passent d'une échelle de 0 à 1 quand leur arête est tracée à environ 85 %. J'ai
+  choisi une courbe qui dépasse, `cubic-bezier(0.34, 1.56, 0.64, 1)`, parce qu'elle donne un petit
+  rebond à l'arrivée. `transform-box: fill-box; transform-origin: 50% 50%` fait grandir chaque
+  cercle depuis son propre centre, et non depuis l'origine du SVG.
 
 ```css
 @keyframes pop-a {
@@ -108,15 +110,15 @@ tiret de la longueur du tracé, et faites-le glisser :
 }
 ```
 
-- **Réinitialisation.** Tout l'arbre est dans un seul `<g class="tree">` qui s'efface entre 84 % et
-  94 %, puis la boucle recommence.
-- **La racine est en dehors de ce groupe.** Elle est dessinée après le `<g>`, donc elle ne s'efface
-  jamais. C'est tout le propos de la figure : *le premier point est toujours là après seize copies.*
-  La structure du SVG porte le sens.
-- Les légendes sont en HTML sous le SVG, pas en texte SVG : elles s'adaptent à la largeur et
-  utilisent la police de la page à 12 px fixes.
+- **L'arbre s'efface.** Il est tout entier dans un seul `<g class="tree">`, qui disparaît entre 84 %
+  et 94 %, puis la boucle recommence.
+- **La racine, elle, est en dehors de ce groupe.** Je la dessine après le `<g>`, donc elle ne
+  s'efface jamais. C'est toute la raison d'être de cette figure : *le premier point est toujours là
+  après seize copies.* Tu as partagé ce que tu sais, et tu n'as rien perdu.
+- Les légendes sont en HTML sous le SVG, pas en texte SVG : elles s'adaptent à la largeur et gardent
+  la police de la page, à 12 px fixes.
 
 <CopiesFigure />
 
-Avec la réduction des animations, aucune des règles `.edge`/`.node` ne s'applique (elles sont dans la
-media query) : vous voyez l'arbre complet et fixe de l'étape 3.
+Si tu réduis les animations, aucune des règles `.edge`/`.node` ne s'applique, puisqu'elles sont dans
+la media query : tu vois l'arbre complet et fixe de l'étape 3.
