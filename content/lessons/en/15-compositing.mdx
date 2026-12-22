@@ -3,27 +3,30 @@ export const metadata = { title: "Compositing, step by step" };
 
 # Compositing, step by step
 
-**The idea to show:** when one shape is drawn onto another, "on top" is only one of many possible
-rules. Porter–Duff operators decide, pixel by pixel, which of the two survives. Six panels, the same
-two shapes, six rules.
+When you draw one shape on another, it goes "on top". That seems obvious. But "on top" is only one
+rule among others: Porter–Duff operators decide, pixel by pixel, which of the two survives. **Six
+panels, the same two shapes, six rules.** Watch what changes.
 
-**Inspired by** Bartosz Ciechanowski's [Alpha Compositing](https://ciechanow.ski/alpha-compositing/)
-([catalog](/catalog/bartosz-alpha-compositing)), which explains the maths behind each operator. Ours
-is the course's **first canvas figure**: the operators are built into the 2D canvas API, so here
-canvas is the natural tool, not SVG. Code: `components/figures/CompositingFigure.tsx`.
+If you want the maths behind each operator, read Bartosz Ciechanowski's
+[Alpha Compositing](https://ciechanow.ski/alpha-compositing/)
+([catalog](/catalog/bartosz-alpha-compositing)): that's where I started. My figure is the **first
+one in the course on canvas**. Why not SVG, like the others? Because these operators are part of the
+2D canvas API: here, it's the natural tool. The code is in
+`components/figures/CompositingFigure.tsx`.
 
 <Note title="SVG or canvas?">
-**SVG** is a tree of shapes: each one is a DOM element you can style, inspect, animate with CSS and
-make accessible. **Canvas** is a grid of pixels you paint with JavaScript: nothing is remembered, so
-you redraw everything when anything changes. Use canvas for per-pixel effects (like compositing) or for
-tens of thousands of marks; use SVG for everything else.
+**SVG** is a tree of shapes. Each one is a DOM element you can style, inspect, animate with CSS and
+make accessible. **Canvas** is a grid of pixels you paint with JavaScript. It remembers nothing: as
+soon as anything changes, you redraw everything. I take canvas for per-pixel effects (like
+compositing) or for tens of thousands of marks, and SVG for everything else.
 </Note>
 
 ## Step 1: A crisp canvas
 
-A canvas has two sizes: its **backing store** (real pixels, set by the `width`/`height` attributes)
-and its **display size** (CSS). On a 2× screen, a 480-pixel canvas stretched to 480 CSS pixels looks
-blurry, because each canvas pixel covers four screen pixels. The fix is three lines:
+A canvas has two sizes: its **backing store** (the real pixels, set by the `width`/`height`
+attributes) and its **display size** (CSS). On a 2× screen, a 480-pixel canvas stretched to 480 CSS
+pixels looks blurry, because each of its pixels covers four on the screen. I fix that in a few
+lines:
 
 ```ts
 const dpr = window.devicePixelRatio || 1;   // 2 on most phones and Retina laptops
@@ -32,18 +35,19 @@ canvas.height = Math.round(h   * dpr);
 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);     // …but draw in logical units, like a viewBox
 ```
 
-From here on we draw in a **480-unit-wide coordinate system**, exactly like our SVGs, and the canvas
-gets the same CSS class as them (`width: 100%`, the same minimum width). `aspect-ratio` in CSS keeps
-its height in proportion.
+From here on, I draw in a **480-unit-wide coordinate system**, exactly as in my SVGs. The canvas
+even gets the same CSS class as them (`width: 100%`, the same minimum width), and `aspect-ratio`
+keeps its height in proportion.
 
-The destination is a rounded square: `ctx.roundRect(28, 17, 44, 44, 6)`, then `fill()`.
+My first shape is a rounded square: `ctx.roundRect(28, 17, 44, 44, 6)`, then `fill()`. The figure
+calls it "destination". You're about to see why.
 
 <CompositingFigure step={1} />
 
 ## Step 2: Source over destination
 
-In compositing language the shape already on the canvas is the **destination**, and the one being
-drawn is the **source**. The default rule is `source-over`: the source covers the destination.
+Compositing has its own vocabulary. The shape already on the canvas is the **destination**. The one
+I'm drawing is the **source**. The default rule is `source-over`: the source covers the destination.
 
 ```ts
 ctx.globalCompositeOperation = "source-over";   // the default
@@ -56,11 +60,11 @@ ctx.fill();
 
 ## Step 3: One operator, offscreen
 
-Change the rule to `source-in` (keep the source only where the destination is), and you hit the
-first canvas trap: **the operator applies to everything already on the canvas**, including other
-panels, borders and labels. With `source-in`, everything outside the circle would be erased.
+I change the rule to `source-in`: keep the source only where the destination is. And I fall into the
+first canvas trap: **the operator applies to everything already drawn**, including the other panels,
+the borders and the labels. Everything outside the circle would be erased.
 
-So each panel is painted on its own **offscreen canvas**, then copied into place:
+So I paint each panel on its own **offscreen canvas**, then I copy it into place:
 
 ```ts
 const off = document.createElement("canvas");      // never added to the page
@@ -69,14 +73,14 @@ const o = off.getContext("2d")!;
 ctx.drawImage(off, x, y, PANEL.w, PANEL.h);         // copy the finished panel with normal rules
 ```
 
-`drawImage` itself uses the main canvas's normal `source-over`, so the panel's result is pasted
-cleanly. Reset the offscreen canvas (`clearRect`, operator back to `source-over`) before each panel.
+`drawImage` uses the main canvas's normal `source-over`, so the finished panel is pasted cleanly.
+Before each panel, I reset the offscreen canvas (`clearRect`, operator back to `source-over`).
 
 <CompositingFigure step={3} />
 
 ## Step 4: Six operators
 
-The same function, six times. A loop over the operator names lays out a 3 × 2 grid of panels
+The same function, six times. A loop over the operator names lays out a 3 × 2 grid of panels for me
 (136 × 78 units each, 16 apart, with 34 units below each one for two lines of caption):
 
 | Operator | What survives |
@@ -88,15 +92,16 @@ The same function, six times. A loop over the operator names lays out a 3 × 2 g
 | `source-atop` | the square, with the circle painted on it (clipped to the square) |
 | `xor` | each shape, minus their overlap |
 
-Each panel has two captions: the **operator name** in monospace (it's code you'd type) and **what it
-means** in plain words. Canvas text has no layout engine, so positions are explicit (`fillText(text, x, y)`)
-and the font is set before each call.
+Under each panel, I write two things: the **operator name**, in monospace because it's code you'd
+type, and **what it means**, in plain words. Canvas can't lay out text: I give every position
+(`fillText(text, x, y)`) and I set the font before each call.
 
 <CompositingFigure step={4} />
 
 ## Step 5: Drag the circle
 
-Canvas has no elements, so there's no "handle" to attach events to. **You hit-test yourself**:
+A canvas has no elements, so there's no "handle" to attach events to. **It's up to me to find out
+where the pointer is**:
 
 ```ts
 const r = canvas.getBoundingClientRect();
@@ -105,17 +110,17 @@ const py = ((e.clientY - r.top) * h) / r.height;
 // which panel is (px, py) in? is it within 30 units of the circle's centre?
 ```
 
-The circle's position lives in **panel coordinates** (one `{x, y}` shared by all six panels), so dragging
-in *any* panel moves the circle in *all* of them, making it easy to compare the operators. The cursor
-switches to `grab` only near the circle, because there's no element to put a CSS cursor on.
-`touch-action: none` stops touch screens from scrolling the page mid-drag.
+I keep the circle's position in **panel coordinates**: one single `{x, y}`, shared by all six
+panels. Move the circle in *any* of them, it moves in *all* of them: you compare the operators in
+one gesture. The cursor only switches to `grab` near the circle, since there's no element to put a
+CSS cursor on. And `touch-action: none` stops a touch screen from scrolling the page mid-drag.
 
 <CompositingFigure step={5} />
 
 ## Step 6: Theme-aware colours
 
-Canvas doesn't read CSS. A `fillStyle` is just a string, so dark mode won't reach the canvas by itself.
-We read the page's colour tokens at draw time and **redraw when the colour scheme changes**:
+Canvas doesn't read CSS. A `fillStyle` is just a string, and dark mode doesn't reach it on its own.
+So I read the page's colours at draw time, and I **redraw when the theme changes**:
 
 ```ts
 const token = (el, name) => getComputedStyle(el).getPropertyValue(name).trim();
@@ -126,19 +131,19 @@ new MutationObserver(redraw).observe(document.documentElement, { attributeFilter
 window.addEventListener("resize", redraw);   // also catches zoom, which changes devicePixelRatio
 ```
 
-Two things can change the theme: the system setting (`prefers-color-scheme`) and the reader's choice in
-the switch at the top of the page, stored in `<html data-theme>`. A `MutationObserver` on that attribute
+Two things can change the theme: your system setting (`prefers-color-scheme`) and your choice in the
+switch at the top of the page, stored in `<html data-theme>`. A `MutationObserver` on that attribute
 triggers the redraw.
 
-Finally, the canvas gets `role="img"` and an `aria-label`. Unlike SVG it has no shapes for assistive
-technology to find, so the label is the only description it has.
+Finally, I give the canvas `role="img"` and an `aria-label`. An SVG has shapes that assistive
+technology can find. A canvas has none: this label is the only description it has.
 
 <CompositingFigure />
 
-## What you learned
+## What I take away
 
-1. **Canvas = pixels you repaint.** Choose it for per-pixel effects; SVG for everything else.
-2. **Scale the backing store by `devicePixelRatio`**, then draw in logical units.
-3. **Composite operators affect everything drawn so far**: isolate them on offscreen canvases.
-4. **You own hit-testing, cursors, theming and accessibility** on a canvas; SVG gives them to you for free.
-
+1. **A canvas is pixels I repaint.** I choose it for per-pixel effects; SVG for everything else.
+2. **I scale the backing store by `devicePixelRatio`**, then I draw in logical units.
+3. **A composite operator touches everything drawn so far**: I isolate it on an offscreen canvas.
+4. **On a canvas, the pointer, the cursor, the theme and accessibility are up to me.** SVG gives
+   them to me for free.

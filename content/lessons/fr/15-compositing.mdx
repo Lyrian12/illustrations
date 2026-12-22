@@ -3,28 +3,32 @@ export const metadata = { title: "Composition, étape par étape" };
 
 # Composition, étape par étape
 
-**L'idée à montrer :** quand une forme est dessinée sur une autre, « par-dessus » n'est qu'une règle
-parmi d'autres. Les opérateurs de Porter–Duff décident, pixel par pixel, laquelle des deux survit. Six
-panneaux, les deux mêmes formes, six règles.
+Quand tu dessines une forme sur une autre, elle passe « par-dessus ». Ça semble évident. Mais «
+par-dessus » n'est qu'une règle parmi d'autres : les opérateurs de Porter–Duff décident, pixel par
+pixel, laquelle des deux survit. **Six panneaux, les deux mêmes formes, six règles.** Regarde ce qui
+change.
 
-**Inspiré de** [Alpha Compositing](https://ciechanow.ski/alpha-compositing/) de Bartosz Ciechanowski
-([catalogue](/catalog/bartosz-alpha-compositing)), qui explique les maths derrière chaque opérateur.
-La nôtre est la **première figure du cours sur canvas** : les opérateurs sont intégrés à l'API canvas
-2D, donc ici le canvas est l'outil naturel, pas le SVG. Code : `components/figures/CompositingFigure.tsx`.
+Si tu veux les maths derrière chaque opérateur, lis
+[Alpha Compositing](https://ciechanow.ski/alpha-compositing/) de Bartosz Ciechanowski
+([catalogue](/catalog/bartosz-alpha-compositing)) : c'est de là que je suis parti. Ma figure est la **première
+du cours sur canvas**. Pourquoi pas en SVG, comme les autres ? Parce que ces opérateurs font partie
+de l'API canvas 2D : ici, c'est l'outil naturel. Le code est dans
+`components/figures/CompositingFigure.tsx`.
 
 <Note title="SVG ou canvas ?">
-Le **SVG** est un arbre de formes : chacune est un élément du DOM qu'on peut styler, inspecter, animer
-en CSS et rendre accessible. Le **canvas** est une grille de pixels qu'on peint en JavaScript : rien
-n'est mémorisé, donc on redessine tout dès que quelque chose change. Choisissez le canvas pour les
-effets au pixel près (comme la composition) ou pour des dizaines de milliers de marques ; le SVG pour tout le reste.
+Le **SVG** est un arbre de formes. Chacune est un élément du DOM, que tu peux styler, inspecter,
+animer en CSS et rendre accessible. Le **canvas** est une grille de pixels que tu peins en
+JavaScript. Il ne retient rien : dès que quelque chose change, tu redessines tout. Je prends le
+canvas pour les effets au pixel près (comme la composition) ou pour des dizaines de milliers de
+marques, et le SVG pour tout le reste.
 </Note>
 
 ## Étape 1 : un canvas net
 
 Un canvas a deux tailles : sa **mémoire de pixels** (les vrais pixels, fixés par les attributs
 `width`/`height`) et sa **taille d'affichage** (le CSS). Sur un écran 2×, un canvas de 480 pixels
-étiré sur 480 pixels CSS est flou : chaque pixel du canvas couvre quatre pixels de l'écran. La
-correction tient en trois lignes :
+étiré sur 480 pixels CSS est flou, parce que chacun de ses pixels en couvre quatre à l'écran. Je
+corrige ça en quelques lignes :
 
 ```ts
 const dpr = window.devicePixelRatio || 1;   // 2 sur la plupart des téléphones et des écrans Retina
@@ -33,18 +37,20 @@ canvas.height = Math.round(h   * dpr);
 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);     // …mais on dessine en unités logiques, comme une viewBox
 ```
 
-À partir de là, on dessine dans un **système de coordonnées de 480 unités de large**, exactement
-comme nos SVG, et le canvas reçoit la même classe CSS qu'eux (`width: 100%`, la même largeur minimale).
-`aspect-ratio` en CSS garde sa hauteur proportionnelle.
+À partir de là, je dessine dans un **système de coordonnées de 480 unités de large**, exactement
+comme dans mes SVG. Le canvas reçoit d'ailleurs la même classe CSS qu'eux (`width: 100%`, la même
+largeur minimale), et `aspect-ratio` garde sa hauteur proportionnelle.
 
-La destination est un carré arrondi : `ctx.roundRect(28, 17, 44, 44, 6)`, puis `fill()`.
+Ma première forme est un carré arrondi : `ctx.roundRect(28, 17, 44, 44, 6)`, puis `fill()`. La
+figure l'appelle « destination ». Tu vas voir pourquoi.
 
 <CompositingFigure step={1} />
 
 ## Étape 2 : la source sur la destination
 
-Dans le vocabulaire de la composition, la forme déjà présente sur le canvas est la **destination**, et
-celle qu'on dessine est la **source**. La règle par défaut est `source-over` : la source recouvre la destination.
+La composition a son vocabulaire. La forme déjà présente sur le canvas, c'est la **destination**.
+Celle que je dessine, c'est la **source**. La règle par défaut est `source-over` : la source
+recouvre la destination.
 
 ```ts
 ctx.globalCompositeOperation = "source-over";   // la valeur par défaut
@@ -57,12 +63,12 @@ ctx.fill();
 
 ## Étape 3 : un opérateur, hors écran
 
-Changez la règle pour `source-in` (ne garder la source que là où se trouve la destination) et vous
-tombez dans le premier piège du canvas : **l'opérateur s'applique à tout ce qui est déjà sur le
-canvas**, y compris les autres panneaux, les bordures et les libellés. Avec `source-in`, tout ce qui
-est hors du cercle serait effacé.
+Je change la règle pour `source-in` : ne garder la source que là où se trouve la destination. Et je
+tombe dans le premier piège du canvas : **l'opérateur s'applique à tout ce qui est déjà dessiné**, y
+compris les autres panneaux, les bordures et les libellés. Tout ce qui est hors du cercle serait
+effacé.
 
-Chaque panneau est donc peint sur son propre **canvas hors écran**, puis copié à sa place :
+Alors je peins chaque panneau sur son propre **canvas hors écran**, puis je le copie à sa place :
 
 ```ts
 const off = document.createElement("canvas");      // jamais ajouté à la page
@@ -71,16 +77,16 @@ const o = off.getContext("2d")!;
 ctx.drawImage(off, x, y, PANEL.w, PANEL.h);         // copier le panneau fini, avec les règles normales
 ```
 
-`drawImage` utilise lui-même le `source-over` normal du canvas principal : le résultat du panneau est
-collé proprement. Réinitialisez le canvas hors écran (`clearRect`, opérateur remis à `source-over`)
-avant chaque panneau.
+`drawImage` utilise le `source-over` normal du canvas principal, donc le panneau fini se colle
+proprement. Avant chaque panneau, je remets le canvas hors écran à zéro (`clearRect`, opérateur
+remis à `source-over`).
 
 <CompositingFigure step={3} />
 
 ## Étape 4 : six opérateurs
 
-La même fonction, six fois. Une boucle sur les noms des opérateurs dispose une grille de 3 × 2 panneaux
-(136 × 78 unités chacun, espacés de 16, avec 34 unités dessous pour deux lignes de légende) :
+La même fonction, six fois. Une boucle sur les noms des opérateurs me dispose une grille de 3 × 2
+panneaux (136 × 78 unités chacun, espacés de 16, avec 34 unités dessous pour deux lignes de légende) :
 
 | Opérateur | Ce qui survit |
 |---|---|
@@ -91,16 +97,17 @@ La même fonction, six fois. Une boucle sur les noms des opérateurs dispose une
 | `source-atop` | le carré, avec le cercle peint dessus (rogné au carré) |
 | `xor` | chaque forme, moins leur intersection |
 
-Chaque panneau a deux légendes : le **nom de l'opérateur** en police à chasse fixe (c'est du code
-qu'on taperait) et **sa signification** en mots simples. Le texte du canvas n'a aucun moteur de mise
-en page : les positions sont explicites (`fillText(text, x, y)`) et la police est réglée avant chaque appel.
+Sous chaque panneau, j'écris deux choses : le **nom de l'opérateur**, en chasse fixe parce que c'est
+du code que tu taperais, et **ce qu'il veut dire**, en mots simples. Le canvas ne sait pas mettre du
+texte en page : je donne chaque position (`fillText(text, x, y)`) et je règle la police avant chaque
+appel.
 
 <CompositingFigure step={4} />
 
 ## Étape 5 : déplacer le cercle
 
-Le canvas n'a pas d'éléments, donc pas de « poignée » à laquelle accrocher des événements. **C'est à
-vous de tester où est le pointeur** :
+Un canvas n'a pas d'éléments, donc pas de « poignée » à laquelle accrocher des événements. **C'est à
+moi de chercher où est le pointeur** :
 
 ```ts
 const r = canvas.getBoundingClientRect();
@@ -109,19 +116,19 @@ const py = ((e.clientY - r.top) * h) / r.height;
 // dans quel panneau est (px, py) ? est-ce à moins de 30 unités du centre du cercle ?
 ```
 
-La position du cercle vit en **coordonnées de panneau** (un seul `{x, y}` partagé par les six
-panneaux) : le déplacer dans *n'importe quel* panneau le déplace dans *tous*, ce qui facilite la
-comparaison des opérateurs. Le curseur passe à `grab` seulement près du cercle, puisqu'il n'y a aucun
-élément sur lequel poser un curseur CSS. `touch-action: none` empêche les écrans tactiles de faire
+Je garde la position du cercle en **coordonnées de panneau** : un seul `{x, y}`, partagé par les six
+panneaux. Déplace le cercle dans *n'importe lequel*, il bouge dans *tous* : tu compares les
+opérateurs d'un seul geste. Le curseur ne passe à `grab` que près du cercle, puisqu'il n'y a aucun
+élément sur lequel poser un curseur CSS. Et `touch-action: none` empêche un écran tactile de faire
 défiler la page en plein glisser.
 
 <CompositingFigure step={5} />
 
 ## Étape 6 : des couleurs qui suivent le thème
 
-Le canvas ne lit pas le CSS. Un `fillStyle` n'est qu'une chaîne : le mode sombre n'atteint pas le canvas
-tout seul. On lit les tokens de couleur de la page au moment de dessiner, et on **redessine quand le
-thème change** :
+Le canvas ne lit pas le CSS. Un `fillStyle` n'est qu'une chaîne de caractères, et le mode sombre
+n'arrive pas tout seul jusqu'à lui. Je lis donc les couleurs de la page au moment de dessiner, et je **redessine
+quand le thème change** :
 
 ```ts
 const token = (el, name) => getComputedStyle(el).getPropertyValue(name).trim();
@@ -132,19 +139,21 @@ new MutationObserver(redraw).observe(document.documentElement, { attributeFilter
 window.addEventListener("resize", redraw);   // attrape aussi le zoom, qui change devicePixelRatio
 ```
 
-Deux sources peuvent changer le thème : le réglage du système (`prefers-color-scheme`) et le choix du
-lecteur dans le sélecteur en haut de page, rangé dans `<html data-theme>`. Un `MutationObserver` sur
-cet attribut déclenche le nouveau dessin.
+Deux choses peuvent changer le thème : le réglage de ton système (`prefers-color-scheme`) et ton
+choix dans le sélecteur en haut de page, rangé dans `<html data-theme>`. Un `MutationObserver` sur
+cet attribut relance le dessin.
 
-Enfin, le canvas reçoit `role="img"` et un `aria-label`. Contrairement au SVG, il n'a aucune forme que
-les technologies d'assistance pourraient trouver : le libellé est sa seule description.
+Enfin, je donne au canvas `role="img"` et un `aria-label`. Un SVG a des formes que les technologies
+d'assistance peuvent trouver. Un canvas n'en a aucune : ce libellé est sa seule description.
 
 <CompositingFigure />
 
-## Ce que vous avez appris
+## Ce que je retiens
 
-1. **Canvas = des pixels qu'on repeint.** Choisissez-le pour les effets au pixel près ; le SVG pour tout le reste.
-2. **Multipliez la mémoire de pixels par `devicePixelRatio`**, puis dessinez en unités logiques.
-3. **Les opérateurs de composition affectent tout ce qui est déjà dessiné** : isolez-les sur des canvas hors écran.
-4. **Sur un canvas, la détection du pointeur, les curseurs, le thème et l'accessibilité sont à votre
-   charge** ; le SVG vous les offre.
+1. **Un canvas, ce sont des pixels que je repeins.** Je le choisis pour les effets au pixel près ;
+   le SVG pour tout le reste.
+2. **Je multiplie la mémoire de pixels par `devicePixelRatio`**, puis je dessine en unités logiques.
+3. **Un opérateur de composition touche tout ce qui est déjà dessiné** : je l'isole sur un canvas
+   hors écran.
+4. **Sur un canvas, le pointeur, le curseur, le thème et l'accessibilité sont à ma charge.** Le SVG
+   me les offre.
