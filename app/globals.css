@@ -409,20 +409,20 @@ body { margin: 0; background: var(--background-primary); }
   .step-visual, .step--flip .step-visual { order: 0; border: 0; padding: 0 var(--frame-pad) 64px; }
 }
 
-/* ─── Skill ──
+/* ─── Install ──
    One command between the explanation and the footer: a title, a sentence, and the command in a
    container like the hero's (1px strong rule, 5px radius) with a copy button. */
-.skill .section-inner {
+.install .section-inner {
   display: flex; flex-direction: column; align-items: center; text-align: center;
   padding-block: 120px;
 }
-.skill-title {
+.install-title {
   margin: 0; max-width: 18ch;
   font-family: var(--font-allo), ui-sans-serif, system-ui, sans-serif;
   font-size: clamp(30px, 4vw, 44px); font-weight: 500; line-height: 1.08; letter-spacing: -0.03em;
   color: var(--text-primary); text-wrap: balance;
 }
-.skill-body {
+.install-body {
   margin: 20px 0 0; max-width: 46ch;
   font-size: 17px; line-height: 26px; color: rgb(57, 57, 57); text-wrap: pretty;
 }

@@ -31,7 +31,7 @@ export const UI = {
       title: "Design vectors at the speed of thought.",
       sub: "Learn the exact process behind beautiful SVG illustrations through easy-to-follow written breakdowns.",
     },
-    skill: {
+    install: {
       title: "Design every illustration you want.",
       body: "The process behind these breakdowns, packaged as an agent skill. Install it, describe the figure you have in mind, and let your agent sketch it, structure it, draw its curves and set it in motion.",
       add: "add Lyrian12/skills --skill svg-illustrations",
@@ -142,7 +142,7 @@ export const UI = {
       title: "Dessinez des vecteurs à la vitesse de la pensée.",
       sub: "Apprenez le processus exact derrière de belles illustrations SVG, grâce à des explications écrites faciles à suivre.",
     },
-    skill: {
+    install: {
       title: "Dessinez toutes les illustrations que vous voulez.",
       body: "La méthode derrière ces explications, réunie dans un skill pour agent. Installez-le, décrivez la figure que vous imaginez, et laissez votre agent l'esquisser, la structurer, tracer ses courbes et la mettre en mouvement.",
       add: "add Lyrian12/skills --skill svg-illustrations",

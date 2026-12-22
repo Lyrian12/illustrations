@@ -12,7 +12,7 @@ import FrameCurrent from "@/components/landing/FrameCurrent";
 
 /**
  * The landing page, drawn inside the frame (see "Frame" in globals.css):
- * navbar | hero | explanation | skill | footer, each band closed by a rule with a ring on each rail.
+ * navbar | hero | explanation | install | footer, each band closed by a rule with a ring on each rail.
  * The footer's rule is the only strong one: the drawing ends there.
  * Inside a band, dashed lines are guides: they split the explanation into its three steps and
  * each step into its two columns.
@@ -62,19 +62,19 @@ export default async function Landing({ params }: { params: Promise<{ lang: stri
         <span className="joint joint--end" aria-hidden="true" />
       </section>
 
-      {/* ── The skill: the same process, for your agent ── */}
-      <section className="section skill" aria-labelledby="skill-title">
+      {/* ── Install: a title, a sentence, one command ── */}
+      <section className="section install" aria-labelledby="install-title">
         <div className="section-inner">
-          <h2 id="skill-title" className="skill-title">{t.skill.title}</h2>
-          <p className="skill-body">{t.skill.body}</p>
+          <h2 id="install-title" className="install-title">{t.install.title}</h2>
+          <p className="install-body">{t.install.body}</p>
           <CopyCommand
             runners={[
-              { id: "npm", label: "npm", command: `npx skills ${t.skill.add}` },
-              { id: "bun", label: "bun", command: `bunx skills ${t.skill.add}` },
+              { id: "npm", label: "npm", command: `npx skills ${t.install.add}` },
+              { id: "bun", label: "bun", command: `bunx skills ${t.install.add}` },
             ]}
-            group={t.skill.runnerGroup}
-            label={t.skill.copy}
-            done={t.skill.copied}
+            group={t.install.runnerGroup}
+            label={t.install.copy}
+            done={t.install.copied}
           />
         </div>
       </section>
